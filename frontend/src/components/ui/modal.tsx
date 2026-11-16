@@ -170,7 +170,7 @@ export function Modal({
             </header>
           )}
           {description && <span id={descriptionId} className="sr-only">{description}</span>}
-          {children}
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
           {footer && <div className="flex shrink-0 gap-2 border-t border-border px-5 py-3">{footer}</div>}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateQuestionForImport, clearQuestions } from "../src/lib/data.ts";
+import { validateQuestionForImport, clearQuestions, createQuestion, updateQuestion, deleteQuestions } from "../src/lib/data.ts";
 import { run, all, transaction, flush, isDirty } from "../src/lib/db/sqlite.ts";
 
 test("import validation: MCQ with zero correct options is rejected", () => {
@@ -93,6 +93,8 @@ test("clearQuestions only deletes the given course", async () => {
     ["atb-1"]
   );
 
+  await run("DELETE FROM practice_attempt WHERE question_id IN ('qa-1', 'qb-1')");
+  await run("DELETE FROM question WHERE course_id IN (?, ?)", [a, b]);
   await run("DELETE FROM course WHERE course_id IN (?, ?)", [a, b]);
 });
 
@@ -110,4 +112,130 @@ test("flush defers while a transaction is open", async () => {
   await flush();
   assert.equal(isDirty(), false);
   await run("DROP TABLE IF EXISTS flush_probe");
+});
+
+test("questions from the same paper share one source row, removed when unused", async () => {
+  const courseId = "test-course-source";
+  await run(
+    "INSERT OR IGNORE INTO course (course_id, name, created_at, updated_at) VALUES (?, ?, datetime('now'), datetime('now'))",
+    [courseId, courseId]
+  );
+  await run("INSERT OR IGNORE INTO question_type (type_key, display_name) VALUES ('short_answer', 'Short answer')");
+
+  const payload = {
+    course_id: courseId,
+    type_key: "short_answer",
+    marks: 1,
+    source_name: "Trial Paper",
+    source_year: 2024,
+    source_institution: "Example High",
+  };
+  const first = await createQuestion(payload);
+  const second = await createQuestion(payload);
+
+  const sources = await all("SELECT source_id FROM source WHERE name = 'Trial Paper'");
+  assert.equal(sources.length, 1);
+  const owners = await all("SELECT source_id FROM question WHERE question_id IN (?, ?)", [
+    first.question_id,
+    second.question_id,
+  ]);
+  assert.equal(owners.length, 2);
+  assert.equal(owners[0].source_id, sources[0].source_id);
+  assert.equal(owners[1].source_id, sources[0].source_id);
+
+  await deleteQuestions([first.question_id]);
+  assert.equal(
+    (await all("SELECT COUNT(*) AS n FROM source WHERE name = 'Trial Paper'"))[0].n,
+    1,
+    "source stays while a question still uses it"
+  );
+  await deleteQuestions([second.question_id]);
+  assert.equal(
+    (await all("SELECT COUNT(*) AS n FROM source WHERE name = 'Trial Paper'"))[0].n,
+    0,
+    "source is cleaned up with its last question"
+  );
+  await run("DELETE FROM course WHERE course_id = ?", [courseId]);
+});
+
+test("flush keeps foreign keys enforced after exporting", async () => {
+  const courseId = "test-course-fk";
+  await run(
+    "INSERT OR IGNORE INTO course (course_id, name, created_at, updated_at) VALUES (?, ?, datetime('now'), datetime('now'))",
+    [courseId, courseId]
+  );
+  await run(
+    "INSERT INTO question (question_id, course_id, type_key, created_at, updated_at) VALUES ('fk-parent', ?, 'short_answer', datetime('now'), datetime('now')), ('fk-part', ?, 'short_answer', datetime('now'), datetime('now'))",
+    [courseId, courseId]
+  );
+  await run("UPDATE question SET parent_question_id = 'fk-parent' WHERE question_id = 'fk-part'");
+
+  await flush();
+  assert.equal((await all("PRAGMA foreign_keys"))[0].foreign_keys, 1, "export resets PRAGMAs unless re-applied");
+
+  await run("DELETE FROM question WHERE question_id = 'fk-parent'");
+  assert.equal(
+    (await all("SELECT question_id FROM question WHERE question_id = 'fk-part'")).length,
+    0,
+    "deleting a parent still cascades to its parts"
+  );
+  await run("DELETE FROM course WHERE course_id = ?", [courseId]);
+});
+
+test("deleting a question deletes its parts' asset rows too", async () => {
+  const courseId = "test-course-tree";
+  await run(
+    "INSERT OR IGNORE INTO course (course_id, name, created_at, updated_at) VALUES (?, ?, datetime('now'), datetime('now'))",
+    [courseId, courseId]
+  );
+  await run("INSERT OR IGNORE INTO question_type (type_key, display_name) VALUES ('short_answer', 'Short answer')");
+  const parent = await createQuestion({ course_id: courseId, type_key: "short_answer", marks: 3 });
+  const part = await createQuestion({
+    course_id: courseId,
+    type_key: "short_answer",
+    marks: 1,
+    parent_question_id: parent.question_id,
+    part_label: "a",
+  });
+  await run(
+    "INSERT INTO asset (asset_id, question_id, file_path, mime_type) VALUES ('sha-part-image', ?, 'sha-part-image', 'image/png')",
+    [part.question_id]
+  );
+
+  await deleteQuestions([parent.question_id]);
+
+  assert.equal((await all("SELECT question_id FROM question WHERE course_id = ?", [courseId])).length, 0);
+  assert.equal((await all("SELECT asset_id FROM asset WHERE asset_id = 'sha-part-image'")).length, 0);
+  await run("DELETE FROM course WHERE course_id = ?", [courseId]);
+});
+
+test("updateQuestion releases the old image asset row when the image is gone", async () => {
+  const courseId = "test-course-assets";
+  await run(
+    "INSERT OR IGNORE INTO course (course_id, name, created_at, updated_at) VALUES (?, ?, datetime('now'), datetime('now'))",
+    [courseId, courseId]
+  );
+  await run("INSERT OR IGNORE INTO question_type (type_key, display_name) VALUES ('short_answer', 'Short answer')");
+  const created = await createQuestion({ course_id: courseId, type_key: "short_answer", marks: 1 });
+  const questionId = created.question_id;
+
+  await run(
+    "INSERT INTO asset (asset_id, question_id, file_path, mime_type) VALUES ('sha-old-image', ?, 'sha-old-image', 'image/png')",
+    [questionId]
+  );
+  await run(
+    "INSERT INTO content_block (block_id, question_id, slot, position, block_type, content_json) VALUES ('blk-old', ?, 'body', 0, 'image', ?)",
+    [questionId, JSON.stringify({ asset_path: "sha-old-image" })]
+  );
+
+  await updateQuestion(questionId, { body: [{ block_type: "text", content: { text: "no image now" } }] });
+
+  assert.equal(
+    (await all("SELECT asset_id FROM asset WHERE asset_id = 'sha-old-image'")).length,
+    0,
+    "unreferenced asset row is released"
+  );
+
+  await deleteQuestions([questionId]);
+  await run("DELETE FROM course WHERE course_id = ?", [courseId]);
 });

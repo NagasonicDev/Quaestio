@@ -8,9 +8,31 @@ import { createRenderer, type RenderInput } from "./paperRenderer.ts";
 import { logTiming } from "./timing.ts";
 
 const urlCache = new Map<string, string>();
+const MAX_URL_CACHE = 512;
 
 function key(testId: string, which: TestFile): string {
   return `${testId}:${which}`;
+}
+
+/** Register a blob URL, evicting the oldest entry so a long session cannot grow forever. */
+function registerUrl(cacheKey: string, blob: Blob): string {
+  const existing = urlCache.get(cacheKey);
+  if (existing) {
+    URL.revokeObjectURL(existing);
+    urlCache.delete(cacheKey);
+  }
+  while (urlCache.size >= MAX_URL_CACHE) {
+    const oldest = urlCache.keys().next().value;
+    if (oldest === undefined) break;
+    const stale = urlCache.get(oldest);
+    if (stale) {
+      try { URL.revokeObjectURL(stale); } catch { /* ignore */ }
+    }
+    urlCache.delete(oldest);
+  }
+  const url = URL.createObjectURL(blob);
+  urlCache.set(cacheKey, url);
+  return url;
 }
 
 function revokeUrl(testId: string, which: TestFile): void {
@@ -33,7 +55,7 @@ export async function storeTestFiles(
   // IndexedDB immediately after writing can race the transaction commit and
   // yield empty download/preview links.
   for (const which of ["test", "preview"] as const) {
-    urlCache.set(key(testId, which), URL.createObjectURL(files[which]));
+    registerUrl(key(testId, which), files[which]);
   }
 }
 
@@ -43,9 +65,7 @@ export async function ensureTestFileUrl(testId: string, which: TestFile): Promis
   if (cached) return cached;
   const blob = await idb.getTestFile(testId, which);
   if (!blob) return null;
-  const url = URL.createObjectURL(blob);
-  urlCache.set(key(testId, which), url);
-  return url;
+  return registerUrl(key(testId, which), blob);
 }
 
 export function clearTestUrlCache(): void {
@@ -99,7 +119,7 @@ export async function downloadTestFile(
 export async function storeTestSolutionFile(testId: string, blob: Blob): Promise<void> {
   revokeUrl(testId, "solutions");
   await idb.putTestFile(testId, "solutions", blob);
-  urlCache.set(key(testId, "solutions"), URL.createObjectURL(blob));
+  registerUrl(key(testId, "solutions"), blob);
 }
 
 /** Remove a test's files from IndexedDB and revoke its object URLs. */

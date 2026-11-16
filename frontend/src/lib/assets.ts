@@ -205,14 +205,17 @@ export async function deleteUnreferencedAssetBlob(assetId: string): Promise<void
   await idb.deleteAsset(assetId);
 }
 
-/** All asset ids still referenced anywhere in course content, in a single pass. */
-export async function referencedAssetIds(): Promise<Set<string>> {
+/** All asset ids still referenced anywhere in course content, in a single pass.
+ *  Pass false to ignore the asset table itself (used when releasing a row). */
+export async function referencedAssetIds(includeAssetRows = true): Promise<Set<string>> {
   const used = new Set<string>();
   const [blockRows, optionRows, stimulusRows, assetRows] = await Promise.all([
     all<{ content_json: string }>("SELECT content_json FROM content_block WHERE block_type IN ('image', 'diagram', 'graph')"),
     all<{ content_json: string }>("SELECT content_json FROM mcq_option"),
     all<{ content_json: string }>("SELECT content_json FROM stimulus_block"),
-    all<{ asset_id: string }>("SELECT asset_id FROM asset"),
+    includeAssetRows
+      ? all<{ asset_id: string }>("SELECT asset_id FROM asset")
+      : Promise.resolve([] as Array<{ asset_id: string }>),
   ]);
   for (const row of assetRows) {
     if (row.asset_id) used.add(String(row.asset_id));
@@ -302,8 +305,10 @@ export async function countAssetReferences(assetId: string): Promise<number> {
 }
 
 export async function deleteUnclaimedAssetBlobs(assetIds: string[]): Promise<void> {
-  for (const assetId of assetIds) {
-    const row = await getAssetRow(assetId);
-    if (!row) await deleteAssetBlob(assetId);
+  // One pass over all content rows, not one scan per staged blob: a failed
+  // large import can carry hundreds of assets.
+  const referenced = await referencedAssetIds();
+  for (const assetId of new Set(assetIds)) {
+    if (!referenced.has(assetId)) await deleteUnreferencedAssetBlob(assetId);
   }
 }

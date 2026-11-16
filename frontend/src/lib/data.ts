@@ -2,7 +2,6 @@ import { all, flush, getFirst, run, runMany, transaction } from "./db/sqlite.ts"
 import { claimQuestionId, newId, newQuestionId, nowUtc } from "./id.ts";
 import { resolveStimulusLinks } from "./stimulus.ts";
 import {
-  deleteAssetBlob,
   deleteUnreferencedAssetBlob,
   finalizeQuestionAssets,
   findUnreferencedAssetIds,
@@ -10,8 +9,9 @@ import {
 } from "./assets.ts";
 import { buildTestOutputs, deleteTestOutputs, ensureTestFileUrl, storeTestFiles, storeTestSolutionFile } from "./tests.ts";
 import { buildExamDocument, parseExamDocument } from "./examDocument.ts";
-import { dedupeQuestion } from "./questionDedupe.ts";
-import { getTestFile } from "./db/indexeddb.ts";
+import { dedupeQuestion, dedupeQuestions, questionFingerprint } from "./questionDedupe.ts";
+import { getAsset, getTestFile } from "./db/indexeddb.ts";
+import { contentHash } from "./storage.ts";
 import type { DocSection } from "./docx.ts";
 import { createRenderer } from "./paperRenderer.ts";
 import { logTiming } from "./timing.ts";
@@ -243,7 +243,7 @@ export async function createCourse(payload: {
       payload.subject ?? null,
       payload.curriculum ?? null,
       payload.version_year ?? null,
-      payload.allow_multi_classification ?? true ? 1 : 0,
+      payload.allow_multi_classification === false ? 0 : 1,
       payload.is_sample ? 1 : 0,
       now,
       now,
@@ -1397,13 +1397,13 @@ export interface QuestionCreatePayload {
 
 const SLOTS = ["body", "hint", "answer", "solution", "marking_criteria"] as const;
 
-async function insertBlocks(
+function insertBlocks(
   questionId: string,
   slot: string,
   blocks: BlockPayload[] | undefined,
   statements: Array<[string, any[]]>,
   idPrefix = "blk"
-): Promise<string[]> {
+): string[] {
   const ids: string[] = [];
   (blocks ?? []).forEach((b, i) => {
     const blockId = newId(idPrefix);
@@ -1416,12 +1416,12 @@ async function insertBlocks(
   return ids;
 }
 
-async function insertStimulusBlocks(
+function insertStimulusBlocks(
   stimulusId: string,
   blocks: BlockPayload[] | undefined,
   statements: Array<[string, any[]]>,
   idPrefix = "blk"
-): Promise<string[]> {
+): string[] {
   const ids: string[] = [];
   (blocks ?? []).forEach((b, i) => {
     const blockId = newId(idPrefix);
@@ -1434,13 +1434,40 @@ async function insertStimulusBlocks(
   return ids;
 }
 
-async function getOrCreateTag(courseId: string, name: string): Promise<string> {
+async function requireTagId(courseId: string, name: string): Promise<string> {
   const row = await getFirst<SqlRow>("SELECT tag_id FROM tag WHERE course_id = ? AND name = ?", [
     courseId,
     name,
   ]);
   if (row) return row.tag_id;
   throw new Error(`Tag '${name}' is not in this course's allowed tag list. Update the list in Course Settings first.`);
+}
+
+/** Reuse an identical source row so saving or importing the same paper twice
+ *  does not add duplicate rows. */
+async function sourceIdFor(
+  name: string,
+  year?: number | null,
+  institution?: string | null,
+  originalQuestionNo?: string | null
+): Promise<string | null> {
+  const trimmedName = name.trim();
+  if (!trimmedName) return null;
+  const cleanedInstitution = institution?.trim() || null;
+  const cleanedNumber = originalQuestionNo?.trim() || null;
+  const row = await getFirst<SqlRow>(
+    `SELECT source_id FROM source
+     WHERE name = ? AND year IS ? AND institution IS ? AND original_question_no IS ?
+     LIMIT 1`,
+    [trimmedName, year ?? null, cleanedInstitution, cleanedNumber]
+  );
+  if (row) return String(row.source_id);
+  const sourceId = newId("src");
+  await run(
+    "INSERT INTO source (source_id, name, year, institution, original_question_no) VALUES (?, ?, ?, ?, ?)",
+    [sourceId, trimmedName, year ?? null, cleanedInstitution, cleanedNumber]
+  );
+  return sourceId;
 }
 
 export async function updateCourseName(courseId: string, name: string): Promise<void> {
@@ -1509,85 +1536,80 @@ export async function createQuestion(payload: QuestionCreatePayload): Promise<Qu
   );
   if (!type) throw new Error(`Unknown question type '${payload.type_key}'`);
 
-  let sourceId: string | null = null;
-  if (payload.source_name && payload.source_name.trim()) {
-    sourceId = newId("src");
+  const questionId = newQuestionId();
+  // One transaction: a failed tag lookup or quota error must not leave a
+  // question with no blocks, nodes or tags behind.
+  await transaction(async () => {
+    const sourceId = payload.source_name?.trim()
+      ? await sourceIdFor(
+          payload.source_name,
+          payload.source_year ?? null,
+          payload.source_institution ?? null,
+          payload.source_original_question_no ?? null
+        )
+      : null;
+    const now = nowUtc();
     await run(
-      `INSERT INTO source (source_id, name, year, institution, original_question_no) VALUES (?, ?, ?, ?, ?)`,
+      `INSERT INTO question (question_id, course_id, type_key, difficulty, marks, parent_question_id,
+          part_label, notes, review_status, classification_confidence, source_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
+        questionId,
+        payload.course_id,
+        payload.type_key,
+        payload.difficulty ?? null,
+        payload.marks ?? null,
+        payload.parent_question_id ?? null,
+        payload.part_label ?? null,
+        payload.notes ?? null,
+        payload.review_status ?? "approved",
+        payload.classification_confidence ?? null,
         sourceId,
-        payload.source_name.trim(),
-        payload.source_year ?? null,
-        payload.source_institution ?? null,
-        payload.source_original_question_no ?? null,
+        now,
+        now,
       ]
     );
-  }
 
-  const questionId = newQuestionId();
-  const now = nowUtc();
-  await run(
-    `INSERT INTO question (question_id, course_id, type_key, difficulty, marks, parent_question_id,
-        part_label, notes, review_status, classification_confidence, source_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      questionId,
-      payload.course_id,
-      payload.type_key,
-      payload.difficulty ?? null,
-      payload.marks ?? null,
-      payload.parent_question_id ?? null,
-      payload.part_label ?? null,
-      payload.notes ?? null,
-      payload.review_status ?? "approved",
-      payload.classification_confidence ?? null,
-      sourceId,
-      now,
-      now,
-    ]
-  );
-
-  const statements: Array<[string, any[]]> = [];
-  (payload.node_ids ?? []).forEach((nodeId, i) => {
-    statements.push([
-      "INSERT INTO question_classification (question_id, node_id, is_primary) VALUES (?, ?, ?)",
-      [questionId, nodeId, i === 0 ? 1 : 0],
-    ]);
+    const statements: Array<[string, any[]]> = [];
+    (payload.node_ids ?? []).forEach((nodeId, i) => {
+      statements.push([
+        "INSERT INTO question_classification (question_id, node_id, is_primary) VALUES (?, ?, ?)",
+        [questionId, nodeId, i === 0 ? 1 : 0],
+      ]);
+    });
+    const insertedTagNames = new Set<string>();
+    for (const rawTagName of payload.tag_names ?? []) {
+      const tagName = rawTagName.trim();
+      if (!tagName || insertedTagNames.has(tagName)) continue;
+      insertedTagNames.add(tagName);
+      const tagId = await requireTagId(payload.course_id!, tagName.trim());
+      statements.push([
+        "INSERT INTO question_tag (question_id, tag_id) VALUES (?, ?)",
+        [questionId, tagId],
+      ]);
+    }
+    for (const slot of SLOTS) {
+      insertBlocks(questionId, slot, (payload as any)[slot], statements);
+    }
+    (payload.mcq_options ?? []).forEach((opt, i) => {
+      statements.push([
+        "INSERT INTO mcq_option (option_id, question_id, position, content_json, is_correct) VALUES (?, ?, ?, ?, ?)",
+        [
+          newId("opt"),
+          questionId,
+          i,
+          JSON.stringify(opt.content ?? []),
+          opt.is_correct ? 1 : 0,
+        ],
+      ]);
+    });
+    await runMany(statements);
+    await finalizeAssetsForStatements(questionId, statements);
+    for (const part of payload.parts ?? []) {
+      const { question_id: _questionId, ...partPayload } = part;
+      await createQuestion({ ...partPayload, course_id: payload.course_id, parent_question_id: questionId });
+    }
   });
-  const insertedTagNames = new Set<string>();
-  for (const rawTagName of payload.tag_names ?? []) {
-    const tagName = rawTagName.trim();
-    if (!tagName || insertedTagNames.has(tagName)) continue;
-    insertedTagNames.add(tagName);
-    const tagId = await getOrCreateTag(payload.course_id!, tagName.trim());
-    statements.push([
-      "INSERT INTO question_tag (question_id, tag_id) VALUES (?, ?)",
-      [questionId, tagId],
-    ]);
-  }
-  const blockIds: string[] = [];
-  for (const slot of SLOTS) {
-    const ids = await insertBlocks(questionId, slot, (payload as any)[slot], statements);
-    blockIds.push(...ids);
-  }
-  (payload.mcq_options ?? []).forEach((opt, i) => {
-    statements.push([
-      "INSERT INTO mcq_option (option_id, question_id, position, content_json, is_correct) VALUES (?, ?, ?, ?, ?)",
-      [
-        newId("opt"),
-        questionId,
-        i,
-        JSON.stringify(opt.content ?? []),
-        opt.is_correct ? 1 : 0,
-      ],
-    ]);
-  });
-  await runMany(statements);
-  await finalizeAssetsForStatements(questionId, statements);
-  for (const part of payload.parts ?? []) {
-    const { question_id: _questionId, ...partPayload } = part;
-    await createQuestion({ ...partPayload, course_id: payload.course_id, parent_question_id: questionId });
-  }
   return hydrateQuestion(questionId);
 }
 
@@ -1601,105 +1623,117 @@ export async function updateQuestion(
   );
   if (!existing) throw new Error("Question not found");
 
-  const sets: string[] = [];
-  const params: any[] = [];
-  const scalarKeys = ["type_key", "difficulty", "marks", "notes", "review_status"] as const;
-  for (const k of scalarKeys) {
-    if (k in payload && (payload as any)[k] !== undefined) {
-      sets.push(`${k} = ?`);
-      params.push((payload as any)[k] ?? null);
-    }
-  }
-  const sourceKeys = ["source_name", "source_year", "source_institution", "source_original_question_no"] as const;
-  if (sourceKeys.some((key) => key in payload)) {
-    const sourceName = (payload.source_name ?? "").trim();
-    if (sourceName) {
-      const sourceId = newId("src");
-      await run(
-        "INSERT INTO source (source_id, name, year, institution, original_question_no) VALUES (?, ?, ?, ?, ?)",
-        [sourceId, sourceName, payload.source_year ?? null, payload.source_institution?.trim() || null, payload.source_original_question_no?.trim() || null]
-      );
-      sets.push("source_id = ?");
-      params.push(sourceId);
-    } else {
-      sets.push("source_id = ?");
-      params.push(null);
-    }
-  }
-  sets.push("updated_at = ?");
-  params.push(nowUtc());
-  params.push(questionId);
-  if (sets.length) {
-    await run(`UPDATE question SET ${sets.join(", ")} WHERE question_id = ?`, params);
-  }
+  // Old blocks/options are about to be replaced; remember their blobs so the
+  // ones nothing still points at can be released after the edit commits.
+  const replacesContent =
+    payload.mcq_options !== undefined || SLOTS.some((slot) => (payload as any)[slot] !== undefined);
+  const staleAssetIds = new Set<string>();
+  if (replacesContent) await collectAssetIds(questionId, staleAssetIds);
 
-  if (payload.node_ids) {
-    await run("DELETE FROM question_classification WHERE question_id = ?", [questionId]);
-    const statements: Array<[string, any[]]> = [];
-    payload.node_ids.forEach((nodeId, i) => {
-      statements.push([
-        "INSERT INTO question_classification (question_id, node_id, is_primary) VALUES (?, ?, ?)",
-        [questionId, nodeId, i === 0 ? 1 : 0],
-      ]);
-    });
-    for (const [s, p] of statements) await run(s, p);
-  }
-  if (payload.tag_names) {
-    await run("DELETE FROM question_tag WHERE question_id = ?", [questionId]);
-    const insertedTagNames = new Set<string>();
-    for (const rawTagName of payload.tag_names) {
-      const tagName = rawTagName.trim();
-      if (!tagName || insertedTagNames.has(tagName)) continue;
-      insertedTagNames.add(tagName);
-      const tagId = await getOrCreateTag(existing.course_id, tagName);
-      await run("INSERT INTO question_tag (question_id, tag_id) VALUES (?, ?)", [
-        questionId,
-        tagId,
-      ]);
-    }
-  }
-  if (payload.mcq_options !== undefined) {
-    await run("DELETE FROM mcq_option WHERE question_id = ?", [questionId]);
-    const options: Array<[string, any[]]> = [];
-    payload.mcq_options.forEach((option, position) => options.push([
-      "INSERT INTO mcq_option (option_id, question_id, position, content_json, is_correct) VALUES (?, ?, ?, ?, ?)",
-      [newId("opt"), questionId, position, JSON.stringify(option.content ?? []), option.is_correct ? 1 : 0],
-    ]));
-    if (options.length) {
-      await runMany(options);
-      await finalizeAssetsForStatements(questionId, options);
-    }
-  }
-  const statements: Array<[string, any[]]> = [];
-  for (const slot of SLOTS) {
-    const value = (payload as any)[slot];
-    if (value !== undefined && value !== null) {
-      await run("DELETE FROM content_block WHERE question_id = ? AND slot = ?", [
-        questionId,
-        slot,
-      ]);
-      await insertBlocks(questionId, slot, value, statements);
-    }
-  }
-  if (statements.length) {
-    await runMany(statements);
-    await finalizeAssetsForStatements(questionId, statements);
-  }
-  if (payload.parts !== undefined) {
-    const existingParts = await all<SqlRow>("SELECT question_id FROM question WHERE parent_question_id = ?", [questionId]);
-    const retainedIds = new Set(payload.parts.map((part) => part.question_id).filter((id): id is string => !!id));
-    for (const part of payload.parts) {
-      const { question_id: partId, ...partPayload } = part;
-      if (partId && existingParts.some((row) => row.question_id === partId)) {
-        await updateQuestion(partId, partPayload);
-      } else {
-        await createQuestion({ ...partPayload, course_id: existing.course_id, parent_question_id: questionId });
+  // One transaction: a failed tag lookup or quota error must not leave half
+  // the edit applied (nodes wiped, marks updated, but no blocks).
+  await transaction(async () => {
+    const sets: string[] = [];
+    const params: any[] = [];
+    const scalarKeys = ["type_key", "difficulty", "marks", "notes", "review_status"] as const;
+    for (const k of scalarKeys) {
+      if (k in payload && (payload as any)[k] !== undefined) {
+        sets.push(`${k} = ?`);
+        params.push((payload as any)[k] ?? null);
       }
     }
-    for (const row of existingParts) {
-      if (!retainedIds.has(String(row.question_id))) await deleteQuestion(String(row.question_id));
+    const sourceKeys = ["source_name", "source_year", "source_institution", "source_original_question_no"] as const;
+    if (sourceKeys.some((key) => key in payload)) {
+      const sourceName = (payload.source_name ?? "").trim();
+      if (sourceName) {
+        const sourceId = await sourceIdFor(
+          sourceName,
+          payload.source_year ?? null,
+          payload.source_institution ?? null,
+          payload.source_original_question_no ?? null
+        );
+        sets.push("source_id = ?");
+        params.push(sourceId);
+      } else {
+        sets.push("source_id = ?");
+        params.push(null);
+      }
     }
-  }
+    sets.push("updated_at = ?");
+    params.push(nowUtc());
+    params.push(questionId);
+    await run(`UPDATE question SET ${sets.join(", ")} WHERE question_id = ?`, params);
+
+    if (payload.node_ids) {
+      await run("DELETE FROM question_classification WHERE question_id = ?", [questionId]);
+      const nodeStatements: Array<[string, any[]]> = [];
+      payload.node_ids.forEach((nodeId, i) => {
+        nodeStatements.push([
+          "INSERT INTO question_classification (question_id, node_id, is_primary) VALUES (?, ?, ?)",
+          [questionId, nodeId, i === 0 ? 1 : 0],
+        ]);
+      });
+      for (const [s, p] of nodeStatements) await run(s, p);
+    }
+    if (payload.tag_names) {
+      await run("DELETE FROM question_tag WHERE question_id = ?", [questionId]);
+      const insertedTagNames = new Set<string>();
+      for (const rawTagName of payload.tag_names) {
+        const tagName = rawTagName.trim();
+        if (!tagName || insertedTagNames.has(tagName)) continue;
+        insertedTagNames.add(tagName);
+        const tagId = await requireTagId(existing.course_id, tagName);
+        await run("INSERT INTO question_tag (question_id, tag_id) VALUES (?, ?)", [
+          questionId,
+          tagId,
+        ]);
+      }
+    }
+    if (payload.mcq_options !== undefined) {
+      await run("DELETE FROM mcq_option WHERE question_id = ?", [questionId]);
+      const options: Array<[string, any[]]> = [];
+      payload.mcq_options.forEach((option, position) => options.push([
+        "INSERT INTO mcq_option (option_id, question_id, position, content_json, is_correct) VALUES (?, ?, ?, ?, ?)",
+        [newId("opt"), questionId, position, JSON.stringify(option.content ?? []), option.is_correct ? 1 : 0],
+      ]));
+      if (options.length) {
+        await runMany(options);
+        await finalizeAssetsForStatements(questionId, options);
+      }
+    }
+    const statements: Array<[string, any[]]> = [];
+    for (const slot of SLOTS) {
+      const value = (payload as any)[slot];
+      if (value !== undefined && value !== null) {
+        await run("DELETE FROM content_block WHERE question_id = ? AND slot = ?", [
+          questionId,
+          slot,
+        ]);
+        insertBlocks(questionId, slot, value, statements);
+      }
+    }
+    if (statements.length) {
+      await runMany(statements);
+      await finalizeAssetsForStatements(questionId, statements);
+    }
+    if (payload.parts !== undefined) {
+      const existingParts = await all<SqlRow>("SELECT question_id FROM question WHERE parent_question_id = ?", [questionId]);
+      const retainedIds = new Set(payload.parts.map((part) => part.question_id).filter((id): id is string => !!id));
+      for (const part of payload.parts) {
+        const { question_id: partId, ...partPayload } = part;
+        if (partId && existingParts.some((row) => row.question_id === partId)) {
+          await updateQuestion(partId, partPayload);
+        } else {
+          await createQuestion({ ...partPayload, course_id: existing.course_id, parent_question_id: questionId });
+        }
+      }
+      for (const row of existingParts) {
+        if (!retainedIds.has(String(row.question_id))) await deleteQuestion(String(row.question_id));
+      }
+    }
+  });
+  await releaseAssets(staleAssetIds);
+  await deleteOrphanSources();
   return hydrateQuestion(questionId);
 }
 
@@ -1750,29 +1784,61 @@ async function collectAssetIds(questionId: string, into: Set<string>): Promise<v
 }
 
 
+/** Release blobs for assets the caller has already ruled out; one reference
+ *  scan for the whole batch, not one full scan per image. */
+async function releaseAssets(assetIds: Set<string>): Promise<void> {
+  if (!assetIds.size) return;
+  // Ignore the asset table: its own row would keep the blob alive forever.
+  const used = await referencedAssetIds(false);
+  for (const assetId of assetIds) {
+    if (used.has(assetId)) continue;
+    await run("DELETE FROM asset WHERE asset_id = ?", [assetId]);
+    await deleteUnreferencedAssetBlob(assetId);
+  }
+}
+
+async function deleteOrphanSources(): Promise<void> {
+  await run(
+    "DELETE FROM source WHERE NOT EXISTS (SELECT 1 FROM question WHERE question.source_id = source.source_id)"
+  );
+}
+
+/** Delete question trees, their attempts and import links, then their blobs. */
+async function deleteQuestionTrees(questionIds: string[]): Promise<void> {
+  const ids = [...new Set(questionIds.map(String))];
+  if (!ids.length) return;
+  // Collect the blobs before the rows go, release them after.
+  const assetIds = new Set<string>();
+  for (const questionId of ids) await collectAssetIds(questionId, assetIds);
+  const placeholders = ids.map(() => "?").join(", ");
+  // Asset rows point at their question without a cascade, so remove them for the
+  // whole tree first; parts would otherwise block the parent's cascade delete.
+  await run(
+    `DELETE FROM asset WHERE question_id IN (
+       WITH RECURSIVE tree(question_id) AS (
+         SELECT question_id FROM question WHERE question_id IN (${placeholders})
+         UNION ALL
+         SELECT q.question_id FROM question q JOIN tree t ON q.parent_question_id = t.question_id
+       ) SELECT question_id FROM tree
+     )`,
+    ids
+  );
+  await runMany([
+    [`DELETE FROM practice_attempt WHERE question_id IN (${placeholders})`, ids],
+    [`UPDATE import_question SET final_question_id = NULL WHERE final_question_id IN (${placeholders})`, ids],
+    [`DELETE FROM question WHERE question_id IN (${placeholders})`, ids],
+  ]);
+  await releaseAssets(assetIds);
+  await deleteOrphanSources();
+}
+
 export async function deleteQuestion(questionId: string): Promise<void> {
   const existing = await getFirst<SqlRow>(
     "SELECT question_id FROM question WHERE question_id = ?",
     [questionId]
   );
   if (!existing) throw new Error("Question not found");
-  // Collect the blobs before the rows go, release them after.
-  const assetIds = new Set<string>();
-  await collectAssetIds(questionId, assetIds);
-  await transaction(async () => {
-    await run("DELETE FROM practice_attempt WHERE question_id = ?", [questionId]);
-    await run("UPDATE import_question SET final_question_id = NULL WHERE final_question_id = ?", [
-      questionId,
-    ]);
-    await run("DELETE FROM question WHERE question_id = ?", [questionId]);
-  });
-  // Release shared content-hash blobs only when no remaining question references them.
-  const usedAssetIds = await referencedAssetIds();
-  for (const assetId of assetIds) {
-    if (usedAssetIds.has(assetId)) continue;
-    await run("DELETE FROM asset WHERE asset_id = ?", [assetId]);
-    await deleteAssetBlob(assetId);
-  }
+  await deleteQuestionTrees([questionId]);
 }
 
 /** Delete several question trees atomically. Deleting one at a time left a
@@ -1785,20 +1851,7 @@ export async function deleteQuestions(questionIds: string[]): Promise<void> {
     `SELECT question_id FROM question WHERE question_id IN (${placeholders})`,
     ids
   );
-  const assetIds = new Set<string>();
-  for (const row of roots) await collectAssetIds(String(row.question_id), assetIds);
-  await runMany([
-    [`DELETE FROM practice_attempt WHERE question_id IN (${placeholders})`, ids],
-    [`UPDATE import_question SET final_question_id = NULL WHERE final_question_id IN (${placeholders})`, ids],
-    [`DELETE FROM question WHERE question_id IN (${placeholders})`, ids],
-  ]);
-  // Release shared content-hash blobs only when no remaining question references them.
-  const usedAfterDelete = await referencedAssetIds();
-  for (const assetId of assetIds) {
-    if (usedAfterDelete.has(assetId)) continue;
-    await run("DELETE FROM asset WHERE asset_id = ?", [assetId]);
-    await deleteAssetBlob(assetId);
-  }
+  await deleteQuestionTrees(roots.map((row) => String(row.question_id)));
 }
 
 /** Remove this course's question content and its related data while preserving course structure. */
@@ -1826,33 +1879,8 @@ export async function clearQuestions(courseId: string): Promise<void> {
   await run("DELETE FROM import_job WHERE course_id = ?", [courseId]);
   await run("DELETE FROM practice_session WHERE course_id = ?", [courseId]);
 
-  const roots = await all<SqlRow>(
-    "SELECT question_id FROM question WHERE parent_question_id IS NULL AND course_id = ?",
-    [courseId]
-  );
-  const assetIds = new Set<string>();
-  for (const row of roots) await collectAssetIds(String(row.question_id), assetIds);
-
-  // Sources have no course of their own; capture this course's and delete only
-  // those no remaining question in any course still references.
-  const sourceRows = await all<SqlRow>(
-    "SELECT DISTINCT source_id FROM question WHERE course_id = ? AND source_id IS NOT NULL",
-    [courseId]
-  );
-  await run("DELETE FROM question WHERE course_id = ?", [courseId]);
-  for (const row of sourceRows) {
-    await run(
-      "DELETE FROM source WHERE source_id = ? AND NOT EXISTS (SELECT 1 FROM question WHERE question.source_id = source.source_id)",
-      [row.source_id]
-    );
-  }
-  // Release shared content-hash blobs only when no remaining question references them.
-  const usedAfterDelete = await referencedAssetIds();
-  for (const assetId of assetIds) {
-    if (usedAfterDelete.has(assetId)) continue;
-    await run("DELETE FROM asset WHERE asset_id = ?", [assetId]);
-    await deleteAssetBlob(assetId);
-  }
+  const questionRows = await all<SqlRow>("SELECT question_id FROM question WHERE course_id = ?", [courseId]);
+  await deleteQuestionTrees(questionRows.map((row) => String(row.question_id)));
   // Settings reloads immediately after this resolves. Persist synchronously so
   // the reload cannot restore the pre-clear database from IndexedDB.
   await flush();
@@ -2045,13 +2073,18 @@ export async function questionCounts(
     questionIdsByNode.set(r.node_id, ids);
   }
   const byId = new Map(nodesRaw.map((n) => [n.node_id, n]));
+  const childrenByParent = new Map<string, SqlRow[]>();
+  for (const node of nodesRaw) {
+    const parent = node.parent_node_id == null ? "" : String(node.parent_node_id);
+    const list = childrenByParent.get(parent) ?? [];
+    list.push(node);
+    childrenByParent.set(parent, list);
+  }
+  for (const list of childrenByParent.values()) list.sort((a, b) => Number(a.sort_order) - Number(b.sort_order));
   const rollup = (id: string): { node: NodeCount; questionIds: Set<string> } => {
     const n = byId.get(id)!;
     const questionIds = new Set(questionIdsByNode.get(id) ?? []);
-    const childResults = nodesRaw
-      .filter((c) => c.parent_node_id === id)
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((c) => rollup(c.node_id));
+    const childResults = (childrenByParent.get(id) ?? []).map((c) => rollup(String(c.node_id)));
     for (const child of childResults) {
       child.questionIds.forEach((questionId) => questionIds.add(questionId));
     }
@@ -2066,10 +2099,7 @@ export async function questionCounts(
       questionIds,
     };
   };
-  const byNode = nodesRaw
-    .filter((n) => n.parent_node_id === null)
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((n) => rollup(n.node_id).node);
+  const byNode = (childrenByParent.get("") ?? []).map((n) => rollup(String(n.node_id)).node);
 
   const byTypeRows = await all<SqlRow>(
     `SELECT type_key, COUNT(*) AS c FROM question q WHERE ${whereSql} GROUP BY type_key`,
@@ -2491,7 +2521,7 @@ interface PoolWhere {
  * Turn the filters the student picked into SQL. Kept in one place so the counts,
  * the pool and the session plan can never disagree about what "matching" means.
  */
-function practiceWhere(filters: PracticeFilters, dueAt: string | null): PoolWhere {
+function practiceWhere(filters: PracticeFilters, dueAt: string | null, applyAvoidRecent = true): PoolWhere {
   const f = buildFilters({
     courseId: filters.course_id,
     approvedOnly: true,
@@ -2513,6 +2543,13 @@ function practiceWhere(filters: PracticeFilters, dueAt: string | null): PoolWher
                          WHERE next_due_at IS NOT NULL AND next_due_at <= ?)`
     );
     params.push(dueAt);
+  }
+  const avoidRecentDays = Number(filters.avoid_recent_days ?? 0);
+  if (applyAvoidRecent && avoidRecentDays > 0) {
+    where.push(
+      `q.question_id NOT IN (SELECT question_id FROM practice_attempt WHERE created_at >= datetime('now', ?))`
+    );
+    params.push(`-${avoidRecentDays} days`);
   }
   return { where, params };
 }
@@ -2549,7 +2586,7 @@ export async function practicePoolCounts(
   filters: PracticeFilters,
   options: PoolCountOptions = {}
 ): Promise<PracticePoolCounts> {
-  const { where, params } = practiceWhere(filters, options.dueAt ?? null);
+  const { where, params } = practiceWhere(filters, options.dueAt ?? null, false);
   const baseWhere = where.join(" AND ");
   const countOf = async (extra: { sql: string; params: any[] }): Promise<number> => {
     const clause = extra.sql ? `${baseWhere} AND ${extra.sql}` : baseWhere;
@@ -2562,10 +2599,12 @@ export async function practicePoolCounts(
 
   const filterMatch = await countOf({ sql: "", params: [] });
   const exclude = (options.excludeIds ?? []).map(String);
-  const eligible = await countOf({
-    sql: exclude.length ? `q.question_id NOT IN (${exclude.map(() => "?").join(", ")})` : "",
-    params: exclude,
-  });
+  const excludeClause = exclude.length
+    ? { sql: `q.question_id NOT IN (${exclude.map(() => "?").join(", ")})`, params: exclude as any[] }
+    : { sql: "", params: [] as any[] };
+  // Session exclusions and the recent-attempt cooldown stay separate so the
+  // numbers the exhausted screen shows do not double-count one question.
+  const seen = await countOf(excludeClause);
   const recentDays = Number(options.avoidRecentDays ?? 0);
   const recentClause =
     recentDays > 0
@@ -2574,12 +2613,16 @@ export async function practicePoolCounts(
           params: [`-${recentDays} days`],
         }
       : { sql: "", params: [] as any[] };
+  const eligible = await countOf({
+    sql: [excludeClause.sql, recentClause.sql].filter(Boolean).join(" AND "),
+    params: [...excludeClause.params, ...recentClause.params],
+  });
   const withRecent = await countOf(recentClause);
 
   return {
     filter_match_count: filterMatch,
     eligible_count: eligible,
-    excluded_seen_count: Math.max(0, filterMatch - eligible),
+    excluded_seen_count: Math.max(0, filterMatch - seen),
     recently_excluded_count: Math.max(0, filterMatch - withRecent),
   };
 }
@@ -2598,8 +2641,8 @@ function planTopicByQuestion(items: SessionPlanItem[]): Map<string, string | nul
 
 /**
  * A session is a stored list of questions, not a pile of filters. Persisting the
- * plan is what lets the app say "you have practised all 12 of these", explain why
- * a question is being shown, and keep an unfinished session across a reload.
+ * plan is what lets the app say "you have practised all 12 of these" and explain why
+ * a question is being shown.
  */
 export async function startPracticeSession(input: StartSessionInput): Promise<PracticeSessionSummary> {
   const course = await courseRow(input.course_id);
@@ -2632,6 +2675,12 @@ export async function startPracticeSession(input: StartSessionInput): Promise<Pr
   const size = input.size ?? suggestedSessionSize(input.mode, pool.length) ?? null;
   const plan = buildSessionPlan(pool, { mode: input.mode, size });
   const sessionId = newId("sess");
+  // Starting a new session retires the previous unfinished one: reload does not
+  // resume it, so leaving it active only accumulates dead rows.
+  await run(
+    "UPDATE practice_session SET status = 'abandoned', updated_at = ? WHERE course_id = ? AND status = 'active'",
+    [at, input.course_id]
+  );
   await run(
     `INSERT INTO practice_session (session_id, course_id, filter_json, mode, created_at,
                                    config_json, plan_json, status, planned_count, completed_count, updated_at)
@@ -2728,20 +2777,6 @@ export async function getPracticeSession(sessionId: string): Promise<PracticeSes
     avoidRecentDays: filters?.avoid_recent_days,
   });
   return sessionSummaryFromRow(row, { items, topic_coverage: plan.topic_coverage }, remaining, pool);
-}
-
-export async function getActiveSession(
-  courseId: string,
-  mode?: SessionMode
-): Promise<PracticeSessionSummary | null> {
-  const row = await getFirst<SqlRow>(
-    `SELECT session_id FROM practice_session
-     WHERE course_id = ? AND status = 'active' ${mode ? "AND mode = ?" : ""}
-     ORDER BY created_at DESC LIMIT 1`,
-    mode ? [courseId, mode] : [courseId]
-  );
-  if (!row) return null;
-  return getPracticeSession(String(row.session_id));
 }
 
 export async function setSessionStatus(sessionId: string, status: "active" | "completed" | "abandoned"): Promise<void> {
@@ -3154,8 +3189,19 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
     [jobId, courseId, data?.source_filename ?? null, now]
   );
 
-  const questions: any[] = (data?.questions ?? []).map(dedupeQuestion);
+  const questions: any[] = dedupeQuestions((data?.questions ?? []).map((question: any) => dedupeQuestion(question)));
   const existingQuestionIds = await all<{ question_id: string }>("SELECT question_id FROM question");
+  // Re-importing a file that is already in this course must not add a second
+  // copy of every question. Ids may have been regenerated, so compare content.
+  const existingCourseRows = await all<{ question_id: string }>(
+    "SELECT question_id FROM question WHERE course_id = ?",
+    [courseId]
+  );
+  const existingFingerprints = new Set(
+    (await hydrateQuestions(existingCourseRows.map((row) => String(row.question_id))))
+      .map((question) => questionFingerprint(question))
+  );
+  let skippedDuplicateCount = 0;
   const usedQuestionIds = new Set(existingQuestionIds.map((row) => String(row.question_id)));
   const questionMap = new Map<string, string>();
   const results: ImportResponse["results"] = [];
@@ -3279,14 +3325,20 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
       results.push({ index: i, status: "error", errors, warnings });
       continue;
     }
-    let sourceId: string | null = null;
-    if (q.source && q.source.name) {
-      sourceId = newId("src");
-      await run(
-        "INSERT INTO source (source_id, name, year, institution, original_question_no) VALUES (?, ?, ?, ?, ?)",
-        [sourceId, q.source.name, q.source.year ?? null, q.source.institution ?? null, q.source.original_question_no ?? null]
-      );
+    const fingerprint = questionFingerprint(q);
+    if (existingFingerprints.has(fingerprint)) {
+      skippedDuplicateCount++;
+      continue;
     }
+    existingFingerprints.add(fingerprint);
+    const sourceId = q.source?.name
+      ? await sourceIdFor(
+          q.source.name,
+          q.source.year ?? null,
+          q.source.institution ?? null,
+          q.source.original_question_no ?? null
+        )
+      : null;
     const parentId = claimQuestionId(q.question_id, usedQuestionIds);
     if (String(q.question_id ?? "").trim()) questionMap.set(String(q.question_id).trim(), parentId);
     await run(
@@ -3302,12 +3354,12 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
       ]);
     });
     for (const tagName of q.tags ?? []) {
-      const tagId = await getOrCreateTag(courseId, tagName);
+      const tagId = await requireTagId(courseId, tagName);
       statements.push(["INSERT INTO question_tag (question_id, tag_id) VALUES (?, ?)", [parentId, tagId]]);
     }
     for (const slot of SLOTS) {
       if (Array.isArray(q[slot])) {
-        await insertBlocks(parentId, slot, q[slot], statements);
+        insertBlocks(parentId, slot, q[slot], statements);
       }
     }
     (q.mcq_options ?? []).forEach((option: any, position: number) => {
@@ -3329,7 +3381,7 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
       const partStatements: Array<[string, any[]]> = [];
       for (const slot of SLOTS) {
         if (Array.isArray(part[slot])) {
-          await insertBlocks(partId, slot, part[slot], partStatements);
+          insertBlocks(partId, slot, part[slot], partStatements);
         }
       }
       await runMany(partStatements);
@@ -3380,7 +3432,7 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
         ],
       ],
     ];
-    await insertStimulusBlocks(newStimulusId, stimulus.blocks, statements);
+    insertStimulusBlocks(newStimulusId, stimulus.blocks, statements);
     await runMany(statements);
     stimulusMap.set(authoredStimulusId, newStimulusId);
   }
@@ -3401,6 +3453,11 @@ export async function importJson(courseId: string, data: any): Promise<ImportRes
     );
   }
 
+  if (skippedDuplicateCount > 0) {
+    jobWarnings.push(
+      `Skipped ${skippedDuplicateCount} duplicate question(s) already present in this course.`
+    );
+  }
   await run("UPDATE import_job SET status = ? WHERE import_job_id = ?", [
     importedCount ? "imported" : "failed",
     jobId,
@@ -3535,36 +3592,16 @@ function resolveOrdering(ordering: unknown): QuestionOrdering {
   if (typeof ordering === "boolean") return ordering ? "random" : "sequential";
   if (typeof ordering === "string") {
     const v = ordering.toLowerCase().trim();
-    if (v === "difficulty" || v === "by_difficulty" || v === "by difficulty" || v === "difficulty (easiest first)") return "difficulty";
-    if (v === "sequential" || v === "sequential (oldest first)" || v === "oldest" || v === "oldest first") return "sequential";
-    if (v === "random" || v === "random selection") return "random";
-    return "random";
-  }
-  if (ordering && typeof ordering === "object") {
-    const o = ordering as { shuffle?: boolean; ordering?: unknown };
-    if (o.ordering !== undefined) return resolveOrdering(o.ordering);
-    if (typeof o.shuffle === "boolean") return o.shuffle ? "random" : "sequential";
+    if (v === "difficulty" || v === "by_difficulty") return "difficulty";
+    if (v === "sequential" || v === "oldest") return "sequential";
   }
   return "random";
 }
 
 export function orderSectionQuestions(
   questions: Question[],
-  ordering: unknown = "random",
-  ...rest: unknown[]
+  ordering: unknown = "random"
 ): Question[] {
-  // Allow orderSectionQuestions(qs, shuffle, ordering) style calls.
-  if (rest.length && typeof rest[rest.length - 1] === "string") {
-    ordering = rest[rest.length - 1];
-  }
-  const random: () => number =
-    (typeof ordering === "object" && ordering && typeof (ordering as { random?: unknown }).random === "function")
-      ? ((ordering as { random: () => number }).random)
-      : (rest.length && typeof rest[0] === "function")
-        ? (rest[0] as () => number)
-        : (rest.length && typeof rest[rest.length - 1] === "object" && rest[rest.length - 1] && typeof (rest[rest.length - 1] as { random?: unknown }).random === "function")
-          ? ((rest[rest.length - 1] as { random: () => number }).random)
-          : Math.random;
   const mode = resolveOrdering(ordering);
   const byTopicThenId = (a: Question, b: Question) =>
     (a.node_ids?.[0] ?? "").localeCompare(b.node_ids?.[0] ?? "") || a.question_id.localeCompare(b.question_id);
@@ -3576,7 +3613,7 @@ export function orderSectionQuestions(
   }
   const shuffled = [...questions];
   for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
+    const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
@@ -3652,7 +3689,6 @@ async function sectionQuestions(
   courseId: string,
   index: number,
   sec: TestSectionInput,
-  config: CourseFullConfig,
   usedQuestionIds: ReadonlySet<string>,
   keepQuestionIds: ReadonlySet<string>,
   onHydrating: () => void,
@@ -3710,8 +3746,6 @@ async function sectionQuestions(
         `Lower the target to ${nearestBelow}${nearestAbove ? ` or raise it to ${nearestAbove}` : ""}, or widen the filters.`
     );
   }
-  const _ = config; // selection is course-scoped already
-  void _;
   return { questions, marks: secMarks, infeasible, nearestBelow, nearestAbove };
 }
 
@@ -3728,6 +3762,34 @@ async function estimateSectionMarks(courseId: string, opts: Parameters<typeof ma
     f.params
   );
   return Number(row?.marks ?? 0);
+}
+
+/** Map each referenced asset path to its content hash, so de-duplication can
+ *  collapse one picture that repeated imports stored under two asset ids. */
+async function assetContentKeys(questions: Question[]): Promise<(assetPath: string) => string> {
+  const paths = new Set<string>();
+  const collect = (question: any) => {
+    for (const slot of [question.body, question.hint, question.answer, question.solution, question.marking_criteria]) {
+      for (const block of slot ?? []) {
+        const path = block?.content?.asset_path;
+        if (typeof path === "string" && path) paths.add(path);
+      }
+    }
+    for (const option of question.mcq_options ?? []) {
+      for (const block of option.content ?? []) {
+        const path = block?.content?.asset_path;
+        if (typeof path === "string" && path) paths.add(path);
+      }
+    }
+    for (const part of question.parts ?? []) collect(part);
+  };
+  questions.forEach(collect);
+  const keys = new Map<string, string>();
+  for (const path of paths) {
+    const blob = await getAsset(path);
+    if (blob) keys.set(path, await contentHash(new Uint8Array(await blob.arrayBuffer())));
+  }
+  return (assetPath) => keys.get(assetPath) ?? assetPath;
 }
 
 export async function generateTest(
@@ -3779,7 +3841,7 @@ export async function generateTest(
   const selected: Array<{ questions: Question[]; marks: number; infeasible: boolean; nearestBelow: number; nearestAbove: number | null }> = [];
   for (let i = 0; i < work.length; i++) {
     selected.push(await sectionQuestions(
-      courseId, i, work[i], config, usedQuestionIds, keepQuestionIds,
+      courseId, i, work[i], usedQuestionIds, keepQuestionIds,
       () => payload.onProgress?.({ phase: "hydrating" }),
       candidateCache,
       `${timingPrefix}:section-${i + 1}`,
@@ -3788,11 +3850,24 @@ export async function generateTest(
     for (const q of selected[i].questions) usedQuestionIds.add(q.question_id);
   }
   recordGenerationTiming(`${timingPrefix}:selection-and-hydration`, selectionStart);
-  const questionCount = selected.reduce((sum, item) => sum + item.questions.length, 0);
+  // Resolve image bytes once, before the paper is built, so the same picture
+  // stored under two asset ids still compares equal.
+  const assetKey = await assetContentKeys(selected.flatMap((item) => item.questions));
+  // Identical questions can still exist under different ids (an older import
+  // stored the whole question twice). Only the first copy reaches the paper;
+  // marks follow what was actually selected.
+  const seenFingerprints = new Set<string>();
   for (let i = 0; i < work.length; i++) {
     const sec = work[i];
-    const { questions, marks } = selected[i];
-    const picked = orderSectionQuestions(questions, payload.ordering ?? payload.shuffle).map(dedupeQuestion);
+    const picked = orderSectionQuestions(selected[i].questions, payload.ordering ?? payload.shuffle)
+      .map((question) => dedupeQuestion(question, assetKey))
+      .filter((question) => {
+        const key = questionFingerprint(question, assetKey);
+        if (seenFingerprints.has(key)) return false;
+        seenFingerprints.add(key);
+        return true;
+      });
+    const marks = round2(picked.reduce((sum, q) => sum + (q.marks ?? 0), 0));
     allQuestions.push(...picked);
     sectionQuestionsByWork.push({ label: sec.label, questions: picked });
     sectionResults.push({
@@ -3804,6 +3879,7 @@ export async function generateTest(
     });
     if (sec.marks !== undefined && sec.marks !== null) targetMarks += sec.marks;
   }
+  const questionCount = allQuestions.length;
 
   if (!allQuestions.length) {
     throw new Error("No questions were selected for this test.");
@@ -3812,8 +3888,9 @@ export async function generateTest(
   const stimulusStart = performance.now();
   const stimulusOrder: string[] = [];
   const stimulusQuestions = new Map<string, Set<number>>();
+  const stimuliByQuestion = await getStimuliForQuestions(allQuestions.map((q) => q.question_id));
   for (let i = 0; i < allQuestions.length; i++) {
-    for (const s of await getStimuliForQuestion(allQuestions[i].question_id)) {
+    for (const s of stimuliByQuestion.get(allQuestions[i].question_id) ?? []) {
       const ids = stimulusQuestions.get(s.stimulus_id);
       if (ids) {
         ids.add(i + 1);
@@ -3926,25 +4003,28 @@ export async function listTests(courseId: string, limit: number = 20): Promise<G
     `SELECT * FROM generated_test WHERE course_id = ? ORDER BY created_at DESC LIMIT ?`,
     [courseId, limit]
   );
-  const out: GeneratedTestMeta[] = [];
-  for (const r of rows) {
-    const testUrl = (await ensureTestFileUrl(r.test_id, "test")) ?? "";
-    const previewUrl = (await ensureTestFileUrl(r.test_id, "preview")) ?? "";
-    out.push({
-      test_id: r.test_id,
-      title: r.title,
-      format: r.format,
-      target_marks: r.target_marks,
-      achieved_marks: r.achieved_marks,
-      question_count: r.question_count,
-      created_at: r.created_at,
-      test_download_url: testUrl,
-      preview_url: previewUrl,
-      solutions_available: Boolean(await getTestFile(r.test_id, "solutions")),
-      settings: savedTestSettings(String(r.filter_json)) ?? undefined,
-    });
-  }
-  return out;
+  return Promise.all(
+    rows.map(async (r) => {
+      const [testUrl, previewUrl, solutions] = await Promise.all([
+        ensureTestFileUrl(r.test_id, "test"),
+        ensureTestFileUrl(r.test_id, "preview"),
+        getTestFile(r.test_id, "solutions"),
+      ]);
+      return {
+        test_id: r.test_id,
+        title: r.title,
+        format: r.format,
+        target_marks: r.target_marks,
+        achieved_marks: r.achieved_marks,
+        question_count: r.question_count,
+        created_at: r.created_at,
+        test_download_url: testUrl ?? "",
+        preview_url: previewUrl ?? "",
+        solutions_available: Boolean(solutions),
+        settings: savedTestSettings(String(r.filter_json)) ?? undefined,
+      };
+    })
+  );
 }
 
 export async function generateTestSolutions(testId: string, onProgress?: (completed: number, total: number) => void): Promise<void> {
@@ -4105,7 +4185,7 @@ export async function createStimulus(payload: StimulusCreatePayload): Promise<St
   );
 
   const statements: Array<[string, any[]]> = [];
-  await insertStimulusBlocks(stimulusId, payload.body, statements);
+  insertStimulusBlocks(stimulusId, payload.body, statements);
   if (statements.length) {
     await runMany(statements);
   }
@@ -4141,7 +4221,7 @@ export async function updateStimulus(
   if (payload.body !== undefined) {
     await run("DELETE FROM stimulus_block WHERE stimulus_id = ?", [stimulusId]);
     const statements: Array<[string, any[]]> = [];
-    await insertStimulusBlocks(stimulusId, payload.body, statements);
+    insertStimulusBlocks(stimulusId, payload.body, statements);
     if (statements.length) {
       await runMany(statements);
     }
@@ -4209,6 +4289,37 @@ export async function getStimuliForQuestion(questionId: string): Promise<Stimulu
     created_at: r.created_at,
     updated_at: r.updated_at,
   }));
+}
+
+export async function getStimuliForQuestions(questionIds: string[]): Promise<Map<string, Stimulus[]>> {
+  const byQuestion = new Map<string, Stimulus[]>();
+  const ids = [...new Set(questionIds.map(String))];
+  if (!ids.length) return byQuestion;
+  const placeholders = ids.map(() => "?").join(", ");
+  const rows = await all<SqlRow>(
+    `SELECT qs.question_id, s.stimulus_id, s.course_id, s.title, s.attach_all, s.created_at, s.updated_at
+     FROM question_stimulus qs JOIN stimulus s ON s.stimulus_id = qs.stimulus_id
+     WHERE qs.question_id IN (${placeholders})
+     UNION
+     SELECT q.question_id, s.stimulus_id, s.course_id, s.title, s.attach_all, s.created_at, s.updated_at
+     FROM question q JOIN stimulus s ON s.course_id = q.course_id AND s.attach_all = 1
+     WHERE q.question_id IN (${placeholders})
+     ORDER BY question_id, created_at DESC, stimulus_id`,
+    [...ids, ...ids]
+  );
+  for (const row of rows) {
+    const list = byQuestion.get(String(row.question_id)) ?? [];
+    list.push({
+      stimulus_id: row.stimulus_id,
+      course_id: row.course_id,
+      title: row.title ?? null,
+      attach_all: Number(row.attach_all) === 1,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+    });
+    byQuestion.set(String(row.question_id), list);
+  }
+  return byQuestion;
 }
 
 export async function linkStimulusToQuestion(stimulusId: string, questionId: string): Promise<void> {

@@ -17,6 +17,7 @@ import { beginTestGeneration, updateTestGeneration, useTestGenerationTask } from
 import type { QuestionCountsResponse } from "../api/types.ts";
 import { notify, startOperationNotification } from "../lib/notifications.ts";
 import { beginHeavyTask, endHeavyTask } from "../lib/db/sqlite.ts";
+import { parseQuestionIdInput } from "../lib/id.ts";
 
 // ---- Section marks configuration (edit these) ----------------------------
 const MIN_MARKS = 5; // lowest marks target allowed for a section
@@ -392,7 +393,7 @@ export function TestGenerator() {
         ordering,
         shuffle: ordering !== "sequential",
         excludeRecentTests,
-        keepQuestionIds: keepQuestionIds.split(/[,\\s]+/).map((s) => s.trim()).filter(Boolean),
+        keepQuestionIds: parseQuestionIdInput(keepQuestionIds),
         sections: sections.map((s) => ({
           name: s.name.trim() || undefined,
           node_ids: s.nodeIds.size ? effectiveNodeFilterIds(config?.nodes ?? [], s.nodeIds) : undefined,

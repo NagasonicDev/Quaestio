@@ -9,7 +9,7 @@ import { PageHeader, Panel } from "../components/system.tsx";
 import { Switch } from "../components/ui/switch.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { useConfirm } from "../components/ui/modal.tsx";
-import { clearAllData, flush } from "../lib/db/sqlite.ts";
+import { clearAllData, databaseSizeBytes, flush } from "../lib/db/sqlite.ts";
 import { clearQuestions } from "../lib/data.ts";
 import { describeStoragePersistence, requestPersistentStorage } from "../lib/storage.ts";
 import { renameInstitutionInSessionFilters } from "../lib/filterState.ts";
@@ -29,6 +29,7 @@ export function Settings() {
   const confirm = useConfirm();
   const { data: config } = useCourseConfig(courseId);
   const [persistence, setPersistence] = useState<boolean | null>(null);
+  const dbBytes = databaseSizeBytes();
   useEffect(() => {
     let cancelled = false;
     void requestPersistentStorage().then((value) => {
@@ -89,6 +90,12 @@ export function Settings() {
          <div className="p-5">
            <p className="font-medium">Storage persistence</p>
            <p className="mt-1 text-sm text-muted-foreground">{describeStoragePersistence(persistence)}</p>
+           {dbBytes > 0 && (
+             <p className="mt-1 text-sm text-muted-foreground">
+               Database size: {(dbBytes / 1048576).toFixed(1)} MB
+               {dbBytes > 25 * 1048576 ? " — large; saving will get slower" : ""}
+             </p>
+           )}
          </div>
        </Panel>
 

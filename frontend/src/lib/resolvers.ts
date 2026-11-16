@@ -126,24 +126,29 @@ export async function resolveImages(
   onProgress?: (completed: number, total: number) => void
 ): Promise<Map<string, ResolvedImage>> {
   const started = performance.now();
-  const map = new Map<string, ResolvedImage>();
-  const jobs = blocks.filter((b) => IMAGE_TYPES.has(b.block_type));
   const functionJobs = blocks.filter((b) => b.block_type === "function");
-  const total = jobs.length + functionJobs.length;
+  const paths = new Set<string>();
+  for (const block of blocks) {
+    if (!IMAGE_TYPES.has(block.block_type)) continue;
+    const path = contentOf(block, "asset_path");
+    if (typeof path === "string" && path) paths.add(path);
+  }
+  // Key figure pixels by asset path, not by block id: the same picture can
+  // appear under several block ids, and two questions can reuse one block id
+  // for different pictures (which made every figure render the last image).
+  const images = new Map<string, ResolvedImage>();
+  const total = paths.size + functionJobs.length;
   let completed = 0;
-  // Skipped assets count too: the decision is the work, so the bar never stalls
-  // short of the plan.
   const done = () => onProgress?.(++completed, total);
   onProgress?.(0, total);
+  const pathList = [...paths];
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, async () => {
-    while (next < jobs.length) {
-      const b = jobs[next++];
+  await Promise.all(Array.from({ length: Math.min(4, pathList.length) }, async () => {
+    while (next < pathList.length) {
+      const path = pathList[next++];
       try {
-        const path = contentOf(b, "asset_path");
-        if (typeof path !== "string" || !path) continue;
         const image = await resolveAsset(path);
-        if (image) map.set(b.block_id, image);
+        if (image) images.set(path, image);
       } finally {
         done();
       }
@@ -152,13 +157,13 @@ export async function resolveImages(
   await Promise.all(functionJobs.map(async (b) => {
     try {
       const png = await renderFunctionGraphPng(normalizedFunctionGraph(b.content));
-      if (png) map.set(b.block_id, { data: png.data, mime: "image/png", widthPx: png.width, heightPx: png.height });
+      if (png) images.set(b.block_id, { data: png.data, mime: "image/png", widthPx: png.width, heightPx: png.height });
     } finally {
       done();
     }
   }));
-  logTiming("resolveImages", started, `${jobs.length} figures, ${functionJobs.length} function graphs`);
-  return map;
+  logTiming("resolveImages", started, `${paths.size} figures, ${functionJobs.length} function graphs`);
+  return images;
 }
 
 export async function resolveEquations(

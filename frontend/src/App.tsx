@@ -6,6 +6,7 @@ import { CourseProvider } from "./hooks/useActiveCourse.tsx";
 import { ConfirmProvider } from "./components/ui/modal.tsx";
 import { TourProvider, ImportTourProvider } from "./components/Tour.tsx";
 import { Layout } from "./components/Layout.tsx";
+import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { GlossaryProvider } from "./components/GlossaryProvider.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Browser } from "./pages/Browser.tsx";
@@ -55,6 +56,7 @@ export default function App() {
                 </button>
               </div>
             )}
+            <ErrorBoundary>
             <Routes>
               <Route element={<TourProvider><ImportTourProvider><GlossaryProvider><Layout /></GlossaryProvider></ImportTourProvider></TourProvider>}>
                 <Route index element={<Dashboard />} />
@@ -70,6 +72,7 @@ export default function App() {
                 <Route path="templates" element={<Suspense fallback={<div className="p-6 text-sm">Loading…</div>}><Templates /></Suspense>} />
               </Route>
             </Routes>
+            </ErrorBoundary>
           </HashRouter>
         </CourseProvider>
       </ConfirmProvider>

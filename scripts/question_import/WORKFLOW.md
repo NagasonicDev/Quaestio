@@ -34,10 +34,11 @@ skill, and `scripts/`.
    splitting part-labelled answer text — and clears duplicate parent copies.
    Review its assignments and use the repaired copy for every later step.
 7. **Remove duplicates**: `python scripts/dedupe_bodies.py output-fixed.qbx
-   --write`. It deletes consecutive duplicate body blocks and identical MCQ
-   options. A question whose every option is identical is reported, not
-   silently collapsed - that means a table was flattened into each option and
-   the source needs fixing.
+   --write`. It deletes duplicate whole questions, identical sibling parts,
+   duplicate blocks in every answer section (body, hint, answer, solution,
+   marking criteria) and identical MCQ options. A question whose every option
+   is identical is reported, not silently collapsed - that means a table was
+   flattened into each option and the source needs fixing.
 8. **Audit**: `python scripts/audit_qbx.py output-fixed.qbx --schema
    import-schema.json`. The audit is the authority. Do not deliver a bundle it
    reports problems for.

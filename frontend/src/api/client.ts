@@ -353,10 +353,6 @@ export const api = {
     return data.getPracticeSession(sessionId);
   },
 
-  getActiveSession(courseId: string, mode?: SessionMode): Promise<PracticeSessionSummary | null> {
-    return data.getActiveSession(courseId, mode);
-  },
-
   resetPracticeSession(sessionId: string): Promise<PracticeSessionSummary | null> {
     return data.resetPracticeSession(sessionId);
   },

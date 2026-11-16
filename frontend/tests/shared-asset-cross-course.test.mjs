@@ -27,6 +27,5 @@ test("shared asset survives deletion of one of two courses", async () => {
   assert.ok(rows.length >= 1, "shared asset should survive course deletion");
 
   // cleanup
-  await run("DELETE FROM question WHERE course_id = ?", [courseIdB]);
-  await run("DELETE FROM course WHERE course_id = ?", [courseIdB]);
+  await deleteCourse(courseIdB);
 });

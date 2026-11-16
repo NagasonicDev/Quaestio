@@ -61,7 +61,7 @@ Rate each question and Quaestio spaces your reviews out over days and weeks:
 
 - 💡 **Reveal help gradually.** Hints appear one step at a time before the marking guide, answer, and solution. Multiple-choice questions are scored objectively; free-text answers are self-assessed.
 - 📈 **See your progress.** The overview shows practice coverage across the course tree and your recent activity. A session that runs out tells you whether to broaden filters, reset, or repeat, so it's never a dead end.
-- ⏱️ **Take a timed quiz.** Pick up to 30 questions, set a timer or go untimed, and flag questions as you go. Finish with an exam summary: score breakdown, per-question outcomes, and a review against the marking criteria.
+- ⏱️ **Take a timed quiz.** Pick up to 30 questions and answer against a stopwatch. Finish with an exam summary: score breakdown, per-question outcomes, and a review against the marking criteria.
 
 ## 📝 Make test papers
 
@@ -111,7 +111,7 @@ A matching DOCX/PDF of solutions and marking guide, with criteria tables, is gen
 
 ### Option 2: Run it on your computer
 
-**Requirements:** [Node.js](https://nodejs.org/) 20.19 or later (or 22.12 or later).
+**Requirements:** [Node.js](https://nodejs.org/) 22.18 or later.
 
 1. Download or clone this repository.
 2. Open the project folder.
@@ -130,7 +130,7 @@ A matching DOCX/PDF of solutions and marking guide, with criteria tables, is gen
 
 ## 🔒 Your courses and privacy
 
-Quaestio stores course content, images, stimuli, practice history, review schedules, and generated tests in **browser storage on your device**. The app does not use a Quaestio account or sync your data to a Quaestio server. It may send anonymous, page-level usage statistics, but your course data stays on your device.
+Quaestio stores course content, images, stimuli, practice history, review schedules, and generated tests in **browser storage on your device**. The app does not use a Quaestio account or sync your data to a Quaestio server, and it does not send usage statistics.
 
 Each browser profile has its own copy. Use **Export course** to download a `.qb` backup, then import that file in another browser or keep it somewhere safe.
 
@@ -166,7 +166,7 @@ Smoke-test the preview at 320 / 375 / 768 / 1024 / 1440 px widths in light and d
 
 Found a problem or have an idea that would make studying better? [**Open an issue**](https://github.com/NagasonicDev/quaestio/issues).
 
----s
+---
 
 <div align="center">
 <sub>Quaestio is a browser-based study tool. Your question bank is yours to organise and back up.</sub>

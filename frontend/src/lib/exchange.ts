@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import { questionImportScripts, questionImportSkillTemplate, questionImportWorkflow } from "./questionImportAssets.ts";
 import { importConventionsMarkdown, checkConventionsScript, importAuthoringRules } from "./importConventions.ts";
 import * as idb from "./db/indexeddb.ts";
-import { deleteUnclaimedAssetBlobs } from "./assets.ts";
+import { deleteUnclaimedAssetBlobs, deleteUnreferencedAssetBlob, findUnreferencedAssetIds } from "./assets.ts";
 import { all, getFirst, run, runMany, transaction } from "./db/sqlite.ts";
 import { claimQuestionId, newId, nowUtc } from "./id.ts";
 import * as data from "./data.ts";
@@ -11,7 +11,9 @@ import { contentHash } from "./storage.ts";
 import type { DrawingNotebook, DrawingPage } from "../api/types.ts";
 import { MAX_DRAWING_NOTEBOOK_PAGES, validateDrawingNotebooks, validateDrawingPage } from "./drawingNotebook.ts";
 import type { CourseFullConfig, CourseNode, Question } from "../api/types.ts";
-import { dedupeQuestion } from "./questionDedupe.ts";
+import { dedupeQuestion, dedupeQuestions } from "./questionDedupe.ts";
+import { deleteTestOutputs } from "./tests.ts";
+import { zipUncompressedBytes } from "./zipLimits.ts";
 
 // ---------- helpers ----------
 
@@ -754,6 +756,10 @@ export interface ParsedBundle {
   stimuli?: StimulusExport[];
   question_stimuli?: QuestionStimulusLink[];
   drawing_notebooks?: DrawingNotebook[];
+  /** Rollback-only snapshot fields; file exports never carry these. */
+  generated_tests?: Array<Record<string, any>>;
+  test_files?: Map<string, Blob>;
+  practice_sessions?: Array<Record<string, any>>;
 }
 
 const MAX_COURSE_BUNDLE_FILE_BYTES = 250 * 1024 * 1024;
@@ -771,14 +777,14 @@ export async function parseCourseBundle(file: File): Promise<ParsedBundle> {
   } catch {
     throw new Error("This file is not a valid .qb course bundle.");
   }
-  let uncompressed = 0;
-  for (const path in archive.files) {
-    const entry = archive.files[path];
-    if (entry.dir) continue;
-    uncompressed += (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize ?? 0;
-    if (uncompressed > MAX_COURSE_BUNDLE_UNCOMPRESSED_BYTES) {
-      throw new Error("This .qb bundle is too large when unzipped.");
-    }
+  let uncompressed: number;
+  try {
+    uncompressed = zipUncompressedBytes(archive);
+  } catch {
+    throw new Error("This .qb bundle's size cannot be checked, so it was not loaded.");
+  }
+  if (uncompressed > MAX_COURSE_BUNDLE_UNCOMPRESSED_BYTES) {
+    throw new Error("This .qb bundle is too large when unzipped.");
   }
   const courseJsonFile = archive.file("course.json");
   if (!courseJsonFile) {
@@ -822,9 +828,10 @@ export async function parseCourseBundle(file: File): Promise<ParsedBundle> {
     for (const part of Array.isArray(question?.parts) ? question.parts : []) checkQuestionBounds(part, depth + 1);
   };
   for (const question of courseJson.questions ?? []) checkQuestionBounds(question, 0);
-  // Repeated imports can leave the same body block or MCQ option twice. Clean
-  // the parsed tree before validation so the database never receives a copy.
-  courseJson.questions = (courseJson.questions ?? []).map(dedupeQuestion);
+  // Repeated imports can leave the same body block, option or whole question
+  // twice. Clean the parsed tree before validation so the database never
+  // receives a copy.
+  courseJson.questions = dedupeQuestions((courseJson.questions ?? []).map((question: any) => dedupeQuestion(question)));
   for (const question of courseJson.questions ?? []) {
     const problems = data.validateQuestionForImport(question);
     if (problems.length) throw new Error(`This .qb bundle is invalid: ${problems[0]}`);
@@ -965,10 +972,16 @@ async function insertSourceIfNeeded(question: Question): Promise<string | null> 
 }
 
 async function insertQuestion(
-  question: Question,
+  initialQuestion: Question,
   ctx: ImportCtx,
   sourceAlready: Map<string, string | null>
 ): Promise<string> {
+  // Identical image bytes are stored once, so resolve asset paths through the
+  // import map before de-duplicating: two paths for the same picture collapse.
+  const question = dedupeQuestion(
+    initialQuestion,
+    (assetPath) => ctx.assetMap.get(assetPath) ?? assetPath
+  );
   // Bundled questions may omit optional columns; sql.js rejects `undefined` binds,
   // so normalise to the column defaults/nulls before binding.
   const questionId = claimQuestionId(question.question_id, ctx.usedQuestionIds);
@@ -1290,6 +1303,7 @@ export async function applyCourseBundle(
   await restoreLearningData(bundle.learning, ctx);
   await restoreStimuli(bundle, ctx);
   await data.importDrawingNotebooks(bundle.drawing_notebooks ?? [], ctx.questionMap);
+  await restoreRollbackData(bundle);
   });
   } catch (error) {
     // Blobs were written to IndexedDB inside the transaction; a rollback
@@ -1297,6 +1311,20 @@ export async function applyCourseBundle(
     // claims.
     await deleteUnclaimedAssetBlobs([...new Set([...bundle.assetBlobs.keys()].map((assetId) => ctx.assetMap.get(assetId) ?? assetId))]);
     throw error;
+  }
+  if (mode === "replace") {
+    // The old course's rows went with it; their blobs did not. Delete any blob
+    // or generated-test file no remaining row references so a replace does not
+    // grow storage.
+    const orphaned = await findUnreferencedAssetIds(await idb.listAssetIds());
+    await Promise.all(orphaned.map(deleteUnreferencedAssetBlob));
+    const liveTests = new Set(
+      (await all<{ test_id: string }>("SELECT test_id FROM generated_test")).map((row) => String(row.test_id))
+    );
+    for (const key of await idb.getAllTestKeys()) {
+      const testId = key.slice(0, key.lastIndexOf(":"));
+      if (!liveTests.has(testId)) await deleteTestOutputs(testId);
+    }
   }
   onProgress?.(100);
   return courseId;
@@ -1435,6 +1463,35 @@ async function restoreStimuli(bundle: ParsedBundle, ctx: ImportCtx): Promise<voi
   }
 }
 
+async function restoreRollbackData(bundle: ParsedBundle): Promise<void> {
+  for (const row of bundle.practice_sessions ?? []) {
+    await run(
+      `INSERT OR REPLACE INTO practice_session (session_id, course_id, filter_json, mode, created_at,
+         config_json, plan_json, status, planned_count, completed_count, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [row.session_id, row.course_id, row.filter_json, row.mode, row.created_at,
+       row.config_json ?? null, row.plan_json ?? null, row.status, row.planned_count, row.completed_count,
+       row.updated_at ?? null]
+    );
+  }
+  for (const row of bundle.generated_tests ?? []) {
+    await run(
+      `INSERT OR REPLACE INTO generated_test (test_id, course_id, title, format, target_marks, achieved_marks,
+         question_count, filter_json, question_ids_json, test_file_path, solutions_file_path, preview_file_path,
+         created_at, document_json, seed, solutions_generated)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [row.test_id, row.course_id, row.title, row.format, row.target_marks, row.achieved_marks,
+       row.question_count, row.filter_json, row.question_ids_json, row.test_file_path, row.solutions_file_path,
+       row.preview_file_path, row.created_at, row.document_json ?? null, row.seed ?? 0, row.solutions_generated ?? 0]
+    );
+  }
+  for (const [key, blob] of bundle.test_files ?? []) {
+    const split = key.lastIndexOf(":");
+    if (split < 0) continue;
+    await idb.putTestFile(key.slice(0, split), key.slice(split + 1) as any, blob);
+  }
+}
+
 async function backupCourseToBundle(courseId: string): Promise<ParsedBundle | null> {
   // In-memory snapshot of an existing course, shaped so applyCourseBundle can
   // re-import it. Captured before a replace-mode delete so a failed import
@@ -1474,6 +1531,21 @@ async function backupCourseToBundle(courseId: string): Promise<ParsedBundle | nu
   }
   const drawingNotebooks = await data.listDrawingNotebooksForCourse(courseId);
   const learning = await readLearningData(courseId, true);
+  const generatedTests = await all<Record<string, any>>(
+    "SELECT * FROM generated_test WHERE course_id = ?",
+    [courseId]
+  );
+  const testFiles = new Map<string, Blob>();
+  for (const test of generatedTests) {
+    for (const which of ["test", "preview", "solutions"]) {
+      const blob = await idb.getTestFile(String(test.test_id), which as any);
+      if (blob) testFiles.set(`${test.test_id}:${which}`, blob);
+    }
+  }
+  const practiceSessions = await all<Record<string, any>>(
+    "SELECT * FROM practice_session WHERE course_id = ?",
+    [courseId]
+  );
   const referenced = collectReferencedAssetIdsWithStimuli(questions, stimuli);
   const assetBlobs = new Map<string, Blob>();
   for (const assetId of referenced) {
@@ -1499,6 +1571,9 @@ async function backupCourseToBundle(courseId: string): Promise<ParsedBundle | nu
     stimuli,
     question_stimuli: questionStimuli,
     drawing_notebooks: drawingNotebooks,
+    generated_tests: generatedTests,
+    test_files: testFiles,
+    practice_sessions: practiceSessions,
   };
 }
 

@@ -4,6 +4,7 @@ import { all } from "./db/sqlite.ts";
 import { newId } from "./id.ts";
 import { contentHash } from "./storage.ts";
 import { ensureAssetUrl } from "./assets.ts";
+import { zipUncompressedBytes } from "./zipLimits.ts";
 
 const MAX_BUNDLE_FILE_BYTES = 250 * 1024 * 1024;
 const MAX_BUNDLE_UNCOMPRESSED_BYTES = 500 * 1024 * 1024;
@@ -11,15 +12,8 @@ const MAX_BUNDLE_QUESTIONS = 5000;
 const MAX_PART_DEPTH = 8;
 
 function assertZipSize(archive: JSZip): void {
-  let total = 0;
-  for (const path in archive.files) {
-    const entry = archive.files[path];
-    if (entry.dir) continue;
-    const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize ?? 0;
-    total += size;
-    if (total > MAX_BUNDLE_UNCOMPRESSED_BYTES) {
-      throw new Error("This bundle is too large when unzipped.");
-    }
+  if (zipUncompressedBytes(archive) > MAX_BUNDLE_UNCOMPRESSED_BYTES) {
+    throw new Error("This bundle is too large when unzipped.");
   }
 }
 

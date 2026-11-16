@@ -100,12 +100,22 @@ function inlineHtml(
 
 // ---------- block rendering ----------
 
-function renderBlock(block: ContentBlock, images: Map<string, ResolvedImage>, indent: number): string {
+function assetLookup(block: ContentBlock, images: Map<string, ResolvedImage>): ResolvedImage | undefined {
+  // Prefer the asset path: block ids repeat across questions for different pictures.
+  const path = contentOf(block, "asset_path");
+  return (typeof path === "string" ? images.get(path) : undefined) ?? images.get(block.block_id);
+}
+
+function renderBlock(
+  block: ContentBlock,
+  images: Map<string, ResolvedImage>,
+  indent: number
+): string {
   const style = indent ? ` style="margin-left:${indent}in"` : "";
   switch (block.block_type) {
     case "text":
     case "heading": {
-      const resolved = images.get(block.block_id);
+      const resolved = assetLookup(block, images);
       if (resolved) return `<p class="figure">${imageHtml(resolved)}</p>`;
       const text = contentOf(block, "text", "");
       if (typeof text !== "string" || !text) return "";
@@ -115,7 +125,7 @@ function renderBlock(block: ContentBlock, images: Map<string, ResolvedImage>, in
     case "equation": {
       const latex = contentOf(block, "latex", "");
       const display = contentOf(block, "display", true) !== false;
-      const resolved = images.get(block.block_id);
+      const resolved = assetLookup(block, images);
       const body = resolved
         ? imageHtml(resolved, display ? "math" : "math-inline")
         : esc(typeof latex === "string" ? latexToPlain(latex) : "");
@@ -125,7 +135,7 @@ function renderBlock(block: ContentBlock, images: Map<string, ResolvedImage>, in
     case "diagram":
     case "graph":
     case "function": {
-      const resolved = images.get(block.block_id);
+      const resolved = assetLookup(block, images);
       const caption = contentOf(block, "caption");
       if (!resolved) {
         const missing = block.block_type === "function"

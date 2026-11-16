@@ -42,6 +42,14 @@ export function isValidQuestionId(value: string): boolean {
   return /^[A-Z0-9]{6}$/.test(value) && /[A-Z]/.test(value) && /[0-9]/.test(value);
 }
 
+/** Split a comma- or space-separated id list, e.g. "AB12CD, EF34GH". */
+export function parseQuestionIdInput(value: string): string[] {
+  return value
+    .split(/[,\s]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 export function nowUtc(): string {
   const d = new Date();
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(

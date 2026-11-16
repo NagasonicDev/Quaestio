@@ -157,14 +157,15 @@ function blocksOfQuestion(question: Question): ContentBlock[] {
 
 function renderBlock(
   block: ContentBlock,
-  opts: { indentIn: number; images: Map<string, ResolvedImage> }
+  opts: { indentIn: number; images: Map<string, ResolvedImage>; lookup?: (block: ContentBlock) => ResolvedImage | undefined }
 ): Array<Paragraph | Table> {
   const { indentIn, images } = opts;
+  const lookup = opts.lookup ?? ((candidate: ContentBlock) => images.get(candidate.block_id));
   const out: Array<Paragraph | Table> = [];
   const left = inches(indentIn);
   switch (block.block_type) {
     case "text": {
-      const resolvedEq = images.get(block.block_id);
+      const resolvedEq = lookup(block);
       if (resolvedEq) {
         out.push(new Paragraph({ children: [imageRun(resolvedEq)], alignment: AlignmentType.CENTER }));
         break;
@@ -178,7 +179,7 @@ function renderBlock(
       break;
     }
     case "heading": {
-      const resolvedEq = images.get(block.block_id);
+      const resolvedEq = lookup(block);
       if (resolvedEq) {
         out.push(new Paragraph({ children: [imageRun(resolvedEq)], alignment: AlignmentType.CENTER }));
         break;
@@ -197,7 +198,7 @@ function renderBlock(
     case "equation": {
       const latex = contentOf(block, "latex", "");
       const display = contentOf(block, "display", true) !== false;
-      const resolved = images.get(block.block_id);
+      const resolved = lookup(block);
       if (resolved) {
         const para = new Paragraph({
           children: [display ? imageRun(resolved) : inlineMathRun(resolved)],
@@ -228,7 +229,7 @@ function renderBlock(
     case "function": {
       const path = contentOf(block, "asset_path");
       const caption = contentOf(block, "caption");
-      const resolved = images.get(block.block_id);
+      const resolved = lookup(block);
       if (!resolved) {
         out.push(
           new Paragraph({
@@ -409,8 +410,12 @@ function renderBlocks(
   opts: { indentIn: number; images: Map<string, ResolvedImage> }
 ): Array<Paragraph | Table> {
   const sorted = [...blocks].sort((a, b) => a.position - b.position);
+  const lookup = (block: ContentBlock) => {
+    const path = contentOf(block, "asset_path");
+    return (typeof path === "string" ? opts.images.get(path) : undefined) ?? opts.images.get(block.block_id);
+  };
   const out: Array<Paragraph | Table> = [];
-  for (const b of sorted) out.push(...renderBlock(b, opts));
+  for (const b of sorted) out.push(...renderBlock(b, { ...opts, lookup }));
   return out;
 }
 

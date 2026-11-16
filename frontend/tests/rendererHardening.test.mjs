@@ -160,7 +160,7 @@ test("a missing image is named in the DOCX instead of silently disappearing", as
 test("a present image is embedded in both formats and never referenced by path", async () => {
   const image = { data: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), mime: "image/png", widthPx: 12, heightPx: 8 };
   const paper = doc({ sections: [{ label: null, questions: [question(FIGURE)] }] });
-  // Images are keyed by block_id, not by asset path.
+  // A map keyed by block id still resolves (asset path missing, block id found).
   const assets = new Map([["fig", image]]);
   const html = await (await htmlRenderer.renderPaper(paper, assets)).text();
   assert.match(html, /src="data:image\/png;base64,/);
@@ -170,7 +170,30 @@ test("a present image is embedded in both formats and never referenced by path",
   assert.ok(Object.keys(zip.files).some((name) => /^word\/media\//.test(name)), "the DOCX has no embedded media part");
 });
 
-// ---------- integrity: editing a source question must not change an issued paper ----------
+test("two questions that reuse one image block id render their own picture", async () => {
+  // Practice papers repeat block ids across questions; before the fix the
+  // images map was keyed by block id, so every figure showed the last picture.
+  const a = { data: new Uint8Array([1, 2, 3, 4]), mime: "image/png", widthPx: 4, heightPx: 4 };
+  const b = { data: new Uint8Array([9, 8, 7, 6]), mime: "image/png", widthPx: 4, heightPx: 4 };
+  const fig = (path) => [{ block_id: "fig", slot: "body", position: 0, block_type: "image", content: { asset_path: path } }];
+  const paper = doc({ sections: [{ label: null, questions: [
+    question({ body: fig("a.png") }),
+    question({ question_id: "q2", body: fig("b.png") }),
+  ] }] });
+  const assets = new Map([["a.png", a], ["b.png", b]]);
+  const html = await (await htmlRenderer.renderPaper(paper, assets)).text();
+  assert.ok(html.includes(Buffer.from(a.data).toString("base64")), "the first question's picture is missing");
+  assert.ok(html.includes(Buffer.from(b.data).toString("base64")), "the second question's picture is missing");
+  const docxBlob = await docxRenderer.renderPaper({ ...paper, format: "docx" }, assets);
+  const zip = await JSZip.loadAsync(await docxBlob.arrayBuffer());
+  const media = await Promise.all(
+    Object.keys(zip.files).filter((name) => /^word\/media\//.test(name) && !zip.files[name].dir).map((name) => zip.file(name).async("uint8array"))
+  );
+  const embedded = (bytes) => media.some((part) => part.length === bytes.length && bytes.every((v, i) => part[i] === v));
+  assert.ok(embedded(a.data), "the DOCX did not embed the first picture");
+  assert.ok(embedded(b.data), "the DOCX did not embed the second picture");
+});
+
 
 test("editing a source question after generation leaves the paper and solutions untouched", async () => {
   const original = question();
@@ -235,4 +258,11 @@ test("the docx footer contains native PAGE and NUMPAGES fields", async () => {
   const xml = await zip.file("word/footer1.xml").async("string");
   assert.ok(xml.includes("PAGE"), "PAGE field missing");
   assert.ok(xml.includes("NUMPAGES"), "NUMPAGES field missing");
+});
+
+test("the zip size guard sums entries and fails closed without a size", async () => {
+  const { zipUncompressedBytes } = await import("../src/lib/zipLimits.ts");
+  const entry = (uncompressedSize) => ({ dir: false, _data: uncompressedSize === undefined ? {} : { uncompressedSize } });
+  assert.equal(zipUncompressedBytes({ files: { a: entry(5), b: entry(7), c: { dir: true } } }), 12);
+  assert.throws(() => zipUncompressedBytes({ files: { a: entry(undefined) } }), /cannot be checked/);
 });

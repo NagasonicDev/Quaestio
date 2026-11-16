@@ -280,9 +280,6 @@ export function Quiz() {
       resetQuestion();
       return;
     }
-    if (!results.some((item) => item.question.question_id === current.question_id)) {
-      setResults((previous) => [...previous, { question: current, earned: 0, possible: current.marks ?? 0, elapsed, scoredBy: "skipped", responseText: answerDraft || null, responseImage: answerImage || null }]);
-    }
     setPhase("done");
   }
 

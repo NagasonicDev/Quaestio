@@ -9,8 +9,6 @@ export interface SelectionResult {
 }
 
 export interface SelectionOptions {
-  /** Kept for call-site compatibility; selection here is exact and seed-free. */
-  seed?: number;
   /** Indexes that must not be selected (already used in another section). */
   excludeIndexes?: ReadonlySet<number>;
   /** Indexes that must be selected (pinned by the author or a topic minimum). */

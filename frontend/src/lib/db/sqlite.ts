@@ -76,6 +76,7 @@ async function initDb(): Promise<Database> {
   const bytes = await idb.loadPersistedDb();
   if (bytes && bytes.byteLength > 0) {
     db = new SQL.Database(bytes);
+    lastExportBytes = bytes.byteLength;
   } else {
     db = new SQL.Database();
     db.run(SCHEMA_SQL);
@@ -162,6 +163,11 @@ export function schemaVersion(): number {
   return db ? readSchemaVersion() : 0;
 }
 
+/** Byte size of the last full image written to IndexedDB. */
+export function databaseSizeBytes(): number {
+  return lastExportBytes;
+}
+
 function repairQuestionIds(): void {
   if (!db) return;
   const rows = db.exec("SELECT question_id FROM question");
@@ -243,6 +249,7 @@ export function getDb(): Promise<Database> {
 // ---------- Persistence (debounced export to IndexedDB) ----------
 
 let dirty = false;
+let lastExportBytes = 0;
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPersist: Promise<void> | null = null;
 let lastFlushError: unknown = null;
@@ -370,6 +377,9 @@ export async function flush(): Promise<void> {
   reportSaving();
   const generation = writeGeneration;
   const bytes = db.export();
+  // sql.js export() closes and reopens the connection, which resets PRAGMAs.
+  db.run("PRAGMA foreign_keys = ON;");
+  lastExportBytes = bytes.byteLength;
   const persist = idb.persistDb(bytes);
   pendingPersist = persist;
   try {
@@ -546,7 +556,7 @@ export async function run(sql: string, params: any[] = []): Promise<void> {
   }
 }
 
-// execute several independent statements within one transaction (skip statements that fail)
+// execute several independent statements within one transaction
 export async function runMany(statements: Array<[string, any[]]>): Promise<void> {
   await transaction((database) => {
     for (const [sql, params] of statements) {
