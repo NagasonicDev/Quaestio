@@ -1,3 +1,3 @@
 export default {
-  logoUrl: "https://raw.githubusercontent.com/NagasonicDev/Quaestio/main/frontend/public/favicon.svg",
+  logoUrl: "https://raw.githubusercontent.com/NagasonicDev/Quaestio/main/frontend/public/quaestio-mark.svg",
 };

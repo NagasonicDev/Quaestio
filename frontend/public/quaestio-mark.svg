@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Quaestio mark</title>
+  <desc id="desc">An open Q symbol with a rust question dot and tail on an ink-green tile.</desc>
+  <rect width="96" height="96" rx="26" fill="#193c34"/>
+  <path d="M66.2 22.2a31.4 31.4 0 1 0 4.1 50.2" fill="none" stroke="#f7f1e5" stroke-linecap="round" stroke-width="8"/>
+  <path d="M62.9 63.1 77.4 77.6" fill="none" stroke="#d27a53" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="72.3" cy="22.4" r="5.2" fill="#d27a53"/>
+</svg>

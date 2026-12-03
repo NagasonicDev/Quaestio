@@ -41,7 +41,7 @@ A thoughtful local-first study workspace for people who want to build and use th
 Headlines are direct and quietly motivating. CTAs name the next useful action. Example lines: “Make room for better questions.” / “Pick up where your bank needs you.”
 
 ### Wordmark & Logo
-Keep the existing Quaestio wordmark, but pair it with a small Q glyph tile so the mark has a recognizable compact form in the rail and on mobile.
+Use a custom open-Q mark: a continuous study loop becomes the bowl of the Q, with a rust dot and tail that nod to a question mark. Pair it with a Fraunces wordmark and the quiet descriptor “question bank · study workspace”; the mark must work independently as the favicon, project logo, rail badge, and mobile lockup.
 
 ### Signature Brand Color
 Ink sage, the existing primary green, remains Quaestio's ownable action color.
@@ -51,3 +51,4 @@ Ink sage, the existing primary green, remains Quaestio's ownable action color.
 - Add layout-specific CSS in `frontend/src/index.css`; preserve existing content primitives and dark-mode variables.
 - Keep the existing `CourseSelector` behavior and use its compact mode inside the rail/drawer.
 - Keep `frontend/public/manus-routes.json` as the route manifest; no new routes or services are required.
+- Add `frontend/public/quaestio-mark.svg` as the canonical brand asset, reuse it for the favicon and project logo metadata, and use the same lockup component in the desktop rail and mobile top bar.
