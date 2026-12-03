@@ -1,0 +1,15 @@
+{
+  "routes": [
+    { "path": "/", "title": "Quaestio" },
+    { "path": "/browse", "title": "Browse questions" },
+    { "path": "/practice", "title": "Practice" },
+    { "path": "/quiz", "title": "Timed quiz" },
+    { "path": "/test-generator", "title": "Test generator" },
+    { "path": "/questions/:questionId", "title": "Question detail" },
+    { "path": "/import", "title": "Import" },
+    { "path": "/course-settings", "title": "Course settings" },
+    { "path": "/settings", "title": "Settings" },
+    { "path": "/add-course", "title": "Add course" },
+    { "path": "/templates", "title": "Templates" }
+  ]
+}

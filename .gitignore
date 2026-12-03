@@ -1,0 +1,67 @@
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+.DS_Store
+
+# Local assistant config, question banks, and scratch material
+.opencode/
+physics/
+imports/
+exams/
+tmp/
+work/
+.superpowers/
+
+# Shipped HSC exam bundles are app data, not scratch material
+!frontend/public/templates/hsc/physics/
+
+# Local environments, runtime data, and logs
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+data/**
+!data/.gitkeep
+logs/
+courses/
+
+# Personal question banks and generated papers/solutions
+*.qb
+*.pdf
+
+# Local Python environment and application data
+backend/.venv/
+data/**
+!data/.gitkeep
+
+# Personal question banks and generated papers/solutions
+*.qb
+*.pdf
+
+# Packaged question-import skills (build artifacts of scripts/build_skill.py)
+*.skill
+
+# Local NESA syllabus source documents
+syllabus/
+
+# Scratch/probe files: one-off investigation scripts and their outputs.
+# Kept out of git so they can't be accidentally committed; the reclassify_*/
+# verify_* runs stay on disk as the record of those decisions.
+temp_*
+probe*
+check_depth.py
+extract_2023.py
+inspect_*
+nodes.json
+*.log
+Physics-*-Drill.html
+scripts/question_import/reclassify_*.py
+scripts/question_import/verify_*.py
+scripts/question_import/dump_nodes.py
+
+# Shipped single-file template banks (built by build-template-bundles.mjs)
+!frontend/public/templates/hsc/**/*.qb
+
+# Exceeds managed Git per-file limit; retained locally for development.
+frontend/public/templates/hsc/physics/physics.qb
+temp/
+.playwright-mcp/
