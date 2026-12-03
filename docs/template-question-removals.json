@@ -1,0 +1,1292 @@
+[
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "V7FI5F",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "TWSD7Q",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "5IPBYP",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "9YZ6AO",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "OXL456",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "31OKCQ",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "7V3PT8",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "LN2FHP",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "P4KQ62",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "83T0MK",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "question_id": "YRTE4M",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/hospitality/hospitality.qb",
+    "question_id": "hosp2022fb_q22",
+    "reason": "incomplete_recursive_content"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2020_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2021_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2022_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2023_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2024_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q01",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q02",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q03",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q04",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q05",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q06",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q07",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q08",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q09",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q10",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q11",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q12",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q13",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q14",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q15",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q16",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q17",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q18",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q19",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q20",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q21",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q22",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q23",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q24",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q25",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q26",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q27",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q28",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q29",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q30",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "question_id": "ls09_2025_q31",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202001",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202002",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202003",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202004",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202005",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202006",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202007",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202008",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202009",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202010",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202101",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202102",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202103",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202104",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202105",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202106",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202107",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202108",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202109",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202110",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202201",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202202",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202203",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202204",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202205",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202206",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202207",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202208",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202209",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202210",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202301",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202302",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202303",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202304",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202305",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202306",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202307",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202308",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202309",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202310",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202401",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202402",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202403",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202404",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202405",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202406",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202407",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202408",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202409",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202410",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202501",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202502",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202503",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202504",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202505",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202506",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202507",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202508",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202509",
+    "reason": "missing_or_placeholder_source"
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "question_id": "ma202510",
+    "reason": "missing_or_placeholder_source"
+  }
+]
