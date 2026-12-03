@@ -87,6 +87,8 @@ const FIRST_RUN_NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const BRAND_MARK_SRC = "/quaestio-mark.svg";
+
 function SidebarNavigation({ groups, onNavigate }: { groups: NavGroup[]; onNavigate: () => void }) {
   return (
     <nav className="sidebar-nav" aria-label="Main">
@@ -121,11 +123,24 @@ function SidebarNavigation({ groups, onNavigate }: { groups: NavGroup[]; onNavig
   );
 }
 
+function BrandLockup({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className={cn("brand-lockup", compact && "brand-lockup-compact")}>
+      <img className="brand-mark" src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
+      <span className="brand-copy">
+        <span className="brand-wordmark">
+          Quaestio<span className="brand-wordmark-dot" aria-hidden="true">.</span>
+        </span>
+        {!compact && <span className="brand-tagline">question bank · study workspace</span>}
+      </span>
+    </span>
+  );
+}
+
 function SidebarBrand({ onNavigate }: { onNavigate: () => void }) {
   return (
     <Link to="/" className="sidebar-brand" onClick={onNavigate} aria-label="Quaestio home">
-      <span className="sidebar-brand-mark" aria-hidden="true">Q</span>
-      <span className="sidebar-brand-wordmark">Quaestio<span>.</span></span>
+      <BrandLockup />
     </Link>
   );
 }
@@ -247,8 +262,8 @@ export function Layout() {
           {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           <span>{mobileOpen ? "Close" : "Menu"}</span>
         </button>
-        <Link to="/" className="mobile-wordmark" onClick={closeMobile}>
-          Quaestio<span>.</span>
+        <Link to="/" className="mobile-wordmark" onClick={closeMobile} aria-label="Quaestio home">
+          <BrandLockup compact />
         </Link>
         <div className="mobile-topbar-actions">
           <SaveStatusIndicator />
