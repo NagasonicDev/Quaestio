@@ -150,19 +150,60 @@ function remapQuestion(q, maps, parentType = null) {
 }
 
 function buildMaps(nodes) {
-  const maps = { code: new Map(), path: new Map(), id: new Map(), paths: [] };
+  const maps = {
+    code: new Map(),
+    path: new Map(),
+    id: new Map(),
+    nodes: new Map(),
+    pathText: new Map(),
+    paths: [],
+  };
   const walk = (list, prefix) => {
     for (const n of list) {
       maps.id.set(n.node_id, n.node_id);
       if (n.code) maps.code.set(String(n.code), n.node_id);
+      maps.nodes.set(n.node_id, n);
       const full = prefix ? `${prefix} / ${n.name}` : n.name;
       maps.path.set(full, n.node_id);
+      maps.pathText.set(n.node_id, full);
       maps.paths.push([n.node_id, ...full.split(" / ").map((s) => s.trim().toLowerCase())]);
       walk(n.children ?? [], full);
     }
   };
   walk(nodes, "");
   return maps;
+}
+
+// Keep the most-specific classification first, then add every ancestor so
+// direct node membership and parent filters agree with the syllabus tree.
+function expandClassificationAncestors(q, maps, inheritedIds = []) {
+  const ids = [];
+  const ownIds = q.node_ids ?? [];
+  const ownHasDotPoint = ownIds.some((id) => /-D\d+$/.test(maps.nodes.get(id)?.code ?? ""));
+  const sourceIds = ownHasDotPoint || !inheritedIds.length ? ownIds : inheritedIds;
+  for (const initialId of sourceIds) {
+    let currentId = initialId;
+    while (currentId && !ids.includes(currentId)) {
+      ids.push(currentId);
+      currentId = maps.nodes.get(currentId)?.parent_node_id ?? null;
+    }
+  }
+  if (ids.length) {
+    q.node_ids = ids;
+    q.node_codes = ids
+      .map((id) => maps.nodes.get(id)?.code)
+      .filter(Boolean);
+    q.node_names = ids
+      .map((id) => maps.pathText.get(id))
+      .filter(Boolean);
+  }
+  for (const part of q.parts ?? []) expandClassificationAncestors(part, maps, ids);
+}
+
+function inheritTags(q, inheritedTags = []) {
+  const tags = Array.isArray(q.tags) && q.tags.length ? q.tags : inheritedTags;
+  if (tags.length) q.tags = [...new Set(tags)];
+  for (const part of q.parts ?? []) inheritTags(part, q.tags ?? []);
 }
 
 function countNested(q, depth = 0) {
@@ -234,6 +275,8 @@ async function buildOne(template) {
     for (const q of payload.questions ?? []) {
       rewriteAssetRefs(q, idMap);
       remapQuestion(q, maps);
+      expandClassificationAncestors(q, maps);
+      inheritTags(q);
       approve(q);
       if (!q.node_ids?.length) unclassified += 1;
       nestedCount += countNested(q);

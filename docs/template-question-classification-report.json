@@ -1,0 +1,298 @@
+[
+  {
+    "bundle": "frontend/public/templates/hsc/ancient-history-2017/ancient-history-2017.qb",
+    "counts": {
+      "ancestor_classifications_added": 751,
+      "classification_repairs": 570,
+      "dotpoints_added": 5
+    },
+    "questions_and_parts": 570
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/biology-2017/biology-2017.qb",
+    "counts": {
+      "ancestor_classifications_added": 612,
+      "classification_repairs": 219,
+      "dotpoints_added": 3
+    },
+    "questions_and_parts": 219
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chemistry-2017/chemistry-2017.qb",
+    "counts": {
+      "ancestor_classifications_added": 636,
+      "classification_repairs": 282,
+      "dotpoints_added": 12
+    },
+    "questions_and_parts": 282
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chinese-continuers/chinese-continuers.qb",
+    "counts": {
+      "dotpoints_added": 45,
+      "ancestor_classifications_added": 191,
+      "classification_repairs": 120
+    },
+    "questions_and_parts": 120
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chinese-extension/chinese-extension.qb",
+    "counts": {
+      "ancestor_classifications_added": 90,
+      "classification_repairs": 49,
+      "dotpoints_added": 18
+    },
+    "questions_and_parts": 49
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/design-and-technology/design-and-technology.qb",
+    "counts": {
+      "ancestor_classifications_added": 261,
+      "classification_repairs": 92
+    },
+    "questions_and_parts": 92
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/earth-environmental-science/earth-environmental-science.qb",
+    "counts": {
+      "dotpoints_added": 37,
+      "ancestor_classifications_added": 587,
+      "classification_repairs": 208
+    },
+    "questions_and_parts": 208
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/economics-2011/economics-2011.qb",
+    "counts": {
+      "ancestor_classifications_added": 499,
+      "classification_repairs": 181,
+      "dotpoints_added": 2
+    },
+    "questions_and_parts": 181
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "counts": {
+      "ancestor_classifications_added": 939,
+      "classification_repairs": 452,
+      "tags_added": 152
+    },
+    "questions_and_parts": 452
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-advanced/english-advanced.qb",
+    "counts": {
+      "ancestor_classifications_added": 225,
+      "classification_repairs": 75
+    },
+    "questions_and_parts": 75
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-extension/english-extension.qb",
+    "counts": {
+      "ancestor_classifications_added": 59,
+      "classification_repairs": 22,
+      "dotpoints_added": 1
+    },
+    "questions_and_parts": 22
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-standard/english-standard.qb",
+    "counts": {
+      "ancestor_classifications_added": 164,
+      "classification_repairs": 61,
+      "dotpoints_added": 1
+    },
+    "questions_and_parts": 61
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/enterprise-computing/enterprise-computing.qb",
+    "counts": {
+      "ancestor_classifications_added": 41,
+      "classification_repairs": 22
+    },
+    "questions_and_parts": 22
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/food-technology/food-technology.qb",
+    "counts": {
+      "ancestor_classifications_added": 502,
+      "classification_repairs": 260,
+      "tags_added": 168,
+      "dotpoints_added": 2
+    },
+    "questions_and_parts": 260
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/french-continuers/french-continuers.qb",
+    "counts": {
+      "dotpoints_added": 31,
+      "ancestor_classifications_added": 221,
+      "classification_repairs": 128
+    },
+    "questions_and_parts": 128
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/french-extension/french-extension.qb",
+    "counts": {
+      "ancestor_classifications_added": 79,
+      "classification_repairs": 48,
+      "dotpoints_added": 17
+    },
+    "questions_and_parts": 48
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/geography/geography.qb",
+    "counts": {
+      "ancestor_classifications_added": 486,
+      "classification_repairs": 232,
+      "dotpoints_added": 10
+    },
+    "questions_and_parts": 232
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/health-and-movement-science/health-and-movement-science.qb",
+    "counts": {},
+    "questions_and_parts": 0
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/hospitality/hospitality.qb",
+    "counts": {
+      "ancestor_classifications_added": 676,
+      "classification_repairs": 342,
+      "dotpoints_added": 11
+    },
+    "questions_and_parts": 342
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/industrial-technology/industrial-technology.qb",
+    "counts": {
+      "ancestor_classifications_added": 1707,
+      "classification_repairs": 646,
+      "dotpoints_added": 33
+    },
+    "questions_and_parts": 646
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/italian-continuers/italian-continuers.qb",
+    "counts": {
+      "dotpoints_added": 49,
+      "ancestor_classifications_added": 197,
+      "classification_repairs": 134
+    },
+    "questions_and_parts": 134
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/italian-extension/italian-extension.qb",
+    "counts": {
+      "dotpoints_added": 17,
+      "ancestor_classifications_added": 88,
+      "classification_repairs": 48
+    },
+    "questions_and_parts": 48
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "counts": {
+      "dotpoints_added": 186,
+      "ancestor_classifications_added": 372,
+      "classification_repairs": 186
+    },
+    "questions_and_parts": 186
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "counts": {
+      "dotpoints_added": 70,
+      "ancestor_classifications_added": 495,
+      "classification_repairs": 191
+    },
+    "questions_and_parts": 191
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-extension-1/mathematics-extension-1.qb",
+    "counts": {
+      "ancestor_classifications_added": 583,
+      "classification_repairs": 233
+    },
+    "questions_and_parts": 233
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-extension-2/mathematics-extension-2.qb",
+    "counts": {
+      "ancestor_classifications_added": 397,
+      "classification_repairs": 333
+    },
+    "questions_and_parts": 333
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-standard/mathematics-standard.qb",
+    "counts": {
+      "ancestor_classifications_added": 1083,
+      "classification_repairs": 394,
+      "dotpoints_added": 1
+    },
+    "questions_and_parts": 394
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/modern-history-2017/modern-history-2017.qb",
+    "counts": {
+      "ancestor_classifications_added": 370,
+      "classification_repairs": 135,
+      "dotpoints_added": 5
+    },
+    "questions_and_parts": 135
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/music-1-2010/music-1-2010.qb",
+    "counts": {
+      "ancestor_classifications_added": 129,
+      "classification_repairs": 44,
+      "dotpoints_added": 3
+    },
+    "questions_and_parts": 44
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/music-2-2010/music-2-2010.qb",
+    "counts": {
+      "ancestor_classifications_added": 156,
+      "classification_repairs": 55,
+      "dotpoints_added": 9
+    },
+    "questions_and_parts": 55
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/physics-2017/physics-2017.qb",
+    "counts": {
+      "ancestor_classifications_added": 2682,
+      "classification_repairs": 1825
+    },
+    "questions_and_parts": 1825
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/studies-of-religion-1/studies-of-religion-1.qb",
+    "counts": {
+      "ancestor_classifications_added": 389,
+      "classification_repairs": 226,
+      "dotpoints_added": 19
+    },
+    "questions_and_parts": 226
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/studies-of-religion-2/studies-of-religion-2.qb",
+    "counts": {
+      "ancestor_classifications_added": 560,
+      "classification_repairs": 288,
+      "dotpoints_added": 6
+    },
+    "questions_and_parts": 288
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/visual-arts/visual-arts.qb",
+    "counts": {
+      "ancestor_classifications_added": 162,
+      "classification_repairs": 54
+    },
+    "questions_and_parts": 54
+  }
+]
