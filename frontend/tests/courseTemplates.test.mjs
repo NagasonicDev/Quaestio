@@ -30,6 +30,45 @@ test("template ids are unique and non-empty", () => {
   }
 });
 
+test("removed current-syllabus templates are not shipped while older variants remain", () => {
+  const removed = new Set([
+    "Agriculture",
+    "Ancient History",
+    "Biology",
+    "Business Studies",
+    "Chemistry",
+    "Chinese Beginners",
+    "Community and Family Studies",
+    "Dance",
+    "Drama",
+    "Economics",
+    "English EAL/D",
+    "English Studies",
+    "French Beginners",
+    "Investigating Science",
+    "Italian Beginners",
+    "Legal Studies",
+    "Modern History",
+    "Music 1",
+    "Music 2",
+    "Physics",
+  ]);
+  assert.deepEqual(COURSE_TEMPLATES.filter((t) => removed.has(t.name)), []);
+  for (const name of [
+    "Ancient History (2017)",
+    "Biology (2017)",
+    "Chemistry (2017)",
+    "Economics (2011)",
+    "Legal Studies (2009)",
+    "Modern History (2017)",
+    "Music 1 (2010)",
+    "Music 2 (2010)",
+    "Physics (2017)",
+  ]) {
+    assert.ok(COURSE_TEMPLATES.some((t) => t.name === name), `older template "${name}" should remain`);
+  }
+});
+
 test("buildTemplateBundle expands nested template nodes into a flat course tree", () => {
   const t = template({
     id: "demo",
