@@ -12,6 +12,7 @@ Repairs are conservative:
   recursive question is empty (rather than inventing a question);
 * remove empty leaf parts, and remove their now-incomplete top-level question;
 * add a valid syllabus dot-point code when only a module/topic is assigned;
+* close every classification over all of its syllabus ancestors;
 * assign valid tags using the question's syllabus path and type;
 * keep an audit report with every deletion and low-confidence fallback.
 
@@ -246,7 +247,7 @@ def node_index(course: dict[str, Any]):
             cur = by_id.get(cur.get("parent_node_id"))
         paths[node["code"]] = " / ".join(reversed([x for x in chain if x]))
     dots = [n["code"] for n in nodes if DOTPOINT_RE.search(n["code"])]
-    return by_code, paths, dots
+    return by_code, by_id, paths, dots
 
 
 def ancestors(code: str, by_code: dict[str, dict[str, Any]]) -> set[str]:
@@ -295,6 +296,69 @@ def assign_dotpoints(q: dict[str, Any], by_code, paths, dots, allowed: list[str]
                 pass
             elif "action_required" in allowed:
                 q.setdefault("tags", []).append("action_required")
+
+
+def expand_ancestor_classifications(
+    q: dict[str, Any],
+    by_code: dict[str, dict[str, Any]],
+    by_id: dict[str, dict[str, Any]],
+    paths: dict[str, str],
+    counts: Counter[str],
+    inherited_codes: list[str] | None = None,
+) -> None:
+    """Store the chosen dot point and every parent in all classification fields."""
+    before = (
+        list(q.get("node_codes") or []),
+        list(q.get("node_ids") or []),
+        list(q.get("node_names") or []),
+    )
+    codes = [str(code) for code in q.get("node_codes") or [] if str(code) in by_code]
+    if not codes:
+        codes = [
+            str(node.get("code"))
+            for node_id in q.get("node_ids") or []
+            if (node := by_id.get(str(node_id))) and node.get("code")
+        ]
+    if not codes:
+        codes = list(inherited_codes or [])
+    elif inherited_codes and not any(DOTPOINT_RE.search(code) for code in codes):
+        codes = list(inherited_codes)
+    if not codes:
+        for part in q.get("parts") or []:
+            expand_ancestor_classifications(part, by_code, by_id, paths, counts, inherited_codes)
+        return
+
+    expanded: list[str] = []
+    for code in codes:
+        current = by_code.get(code)
+        seen: set[str] = set()
+        while current and str(current.get("node_id")) not in seen:
+            seen.add(str(current.get("node_id")))
+            current_code = current.get("code")
+            if current_code and current_code not in expanded:
+                expanded.append(str(current_code))
+            current = by_id.get(str(current.get("parent_node_id")))
+
+    if len(expanded) > len(codes):
+        counts["ancestor_classifications_added"] += len(expanded) - len(codes)
+    q["node_codes"] = expanded
+    q["node_ids"] = [by_code[code]["node_id"] for code in expanded]
+    q["node_names"] = [paths[code] for code in expanded if code in paths]
+    after = (q["node_codes"], q["node_ids"], q["node_names"])
+    if before != after:
+        counts["classification_repairs"] += 1
+    for part in q.get("parts") or []:
+        expand_ancestor_classifications(part, by_code, by_id, paths, counts, expanded)
+
+
+def inherit_part_tags(q: dict[str, Any], inherited_tags: list[str] | None = None) -> None:
+    tags = [str(tag) for tag in q.get("tags") or [] if str(tag).strip()]
+    if not tags:
+        tags = list(inherited_tags or [])
+    if tags:
+        q["tags"] = list(dict.fromkeys(tags))
+    for part in q.get("parts") or []:
+        inherit_part_tags(part, tags)
 
 
 def assign_tags(q: dict[str, Any], allowed: list[str], paths: dict[str, str], counts: Counter[str]) -> None:
@@ -355,7 +419,7 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
             raise ValueError(f"{path}: missing course.json")
         payload = json.loads(src.read("course.json"))
         course = payload.get("course") or {}
-        by_code, paths, dots = node_index(course)
+        by_code, by_id, paths, dots = node_index(course)
         allowed = list(course.get("tags") or [])
         kept = []
         removed: list[dict[str, Any]] = []
@@ -387,7 +451,9 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
             q["node_codes"] = [c for c in q.get("node_codes") or [] if c in by_code]
             q["__course_name"] = course.get("name", "")
             assign_dotpoints(q, by_code, paths, dots, allowed, counts)
+            expand_ancestor_classifications(q, by_code, by_id, paths, counts)
             assign_tags(q, allowed, paths, counts)
+            inherit_part_tags(q)
             kept.append(q)
         repair_mcq_boundaries(kept, counts)
         for q in kept:

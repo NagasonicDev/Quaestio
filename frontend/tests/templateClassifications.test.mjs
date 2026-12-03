@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import JSZip from "jszip";
+
+const templatesRoot = path.resolve(process.cwd(), "public/templates/hsc");
+const dotPointPattern = /-D\d+$/;
+
+async function readBundle(bundlePath) {
+  const archive = await JSZip.loadAsync(await fs.readFile(bundlePath));
+  return JSON.parse(await archive.file("course.json").async("string"));
+}
+
+test("all shipped template questions have dot points and ancestor classifications", async () => {
+  const entries = await fs.readdir(templatesRoot, { withFileTypes: true });
+  const templateDirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  assert.equal(templateDirs.length, 34, "the shipped template set should contain 34 templates");
+
+  let questionCount = 0;
+  for (const templateId of templateDirs) {
+    const bundlePath = path.join(templatesRoot, templateId, `${templateId}.qb`);
+    const payload = await readBundle(bundlePath);
+    const nodes = payload.course.nodes ?? [];
+    const byId = new Map(nodes.map((node) => [node.node_id, node]));
+    const byCode = new Map(nodes.filter((node) => node.code).map((node) => [node.code, node]));
+    const paths = new Map();
+
+    for (const node of nodes) {
+      const chain = [];
+      const seen = new Set();
+      let current = node;
+      while (current && !seen.has(current.node_id)) {
+        seen.add(current.node_id);
+        chain.push(current.name);
+        current = byId.get(current.parent_node_id);
+      }
+      paths.set(node.node_id, chain.reverse().join(" / "));
+    }
+
+    const visitQuestions = (questions, parentLabel = "") => {
+      for (const question of questions ?? []) {
+      questionCount += 1;
+      const label = `${templateId}/${question.question_id ?? question.part_label ?? "part"}${parentLabel}`;
+      const ids = question.node_ids ?? [];
+      const codes = question.node_codes ?? [];
+      const names = question.node_names ?? [];
+      assert.ok(ids.length > 0, `${label} has no syllabus classification`);
+      assert.ok(codes.some((code) => dotPointPattern.test(code)), `${label} has no syllabus dot point`);
+      assert.ok((question.tags ?? []).length > 0, `${label} has no tags`);
+      assert.equal(new Set(ids).size, ids.length, `${label} repeats a node ID`);
+      assert.equal(new Set(codes).size, codes.length, `${label} repeats a node code`);
+
+      for (const id of ids) {
+        assert.ok(byId.has(id), `${label} references an unknown node ID ${id}`);
+        assert.ok(codes.includes(byId.get(id).code), `${label} is missing code ${byId.get(id).code}`);
+        assert.ok(names.includes(paths.get(id)), `${label} is missing path ${paths.get(id)}`);
+      }
+
+      for (const id of ids.filter((nodeId) => dotPointPattern.test(byId.get(nodeId)?.code ?? ""))) {
+        let current = byId.get(id);
+        while (current?.parent_node_id) {
+          const parent = byId.get(current.parent_node_id);
+          assert.ok(parent, `${label} has a broken parent link above ${id}`);
+          assert.ok(ids.includes(parent.node_id), `${label} is missing parent node ${parent.code}`);
+          assert.ok(codes.includes(parent.code), `${label} is missing parent code ${parent.code}`);
+          current = parent;
+        }
+      }
+      visitQuestions(question.parts, `${label} part`);
+      }
+    }
+    visitQuestions(payload.questions);
+  }
+
+  assert.ok(questionCount > 0, "the template audit should inspect at least one question");
+});
