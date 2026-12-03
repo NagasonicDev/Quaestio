@@ -1,7 +1,7 @@
-# Quaestio sidebar redesign
+# Quaestio editorial workspace redesign
 
 ## Request
-Replace the current crowded horizontal navigation with a sidebar navigation layout. Keep the existing routes, course switching, theme control, save status, generation status, notifications, onboarding, and responsive behavior intact while making the visual hierarchy feel calmer and easier to scan.
+Rework every route around a restrained editorial workspace inspired by Leibniz's dark rail, hairline navigation, oversized serif display type, and minimal motion. Keep the existing routes, course switching, theme control, save status, generation status, notifications, onboarding, and responsive behavior intact while making the visual hierarchy feel calmer and easier to scan.
 
 ## Design
 
@@ -45,6 +45,9 @@ Use a custom open-Q mark: a continuous study loop becomes the bowl of the Q, wit
 
 ### Signature Brand Color
 Ink sage, the existing primary green, remains Quaestio's ownable action color.
+
+### Editorial reinterpretation
+The final shell uses a deep ink navigation rail and warm paper canvas rather than copying Leibniz's exact black-and-white treatment. A fine drafting-grid texture sits behind pages, while content panels become near-flat sheets with hairline borders and square corners. Shared `PageHeader`, `Panel`, `PanelHead`, button, input, and tab primitives carry the visual treatment across dashboard, browse, practice, quiz, test generator, import, course management, settings, add-course, templates, and question detail routes.
 
 ## Implementation
 - Rebuild `frontend/src/components/Layout.tsx` around desktop sidebar + mobile drawer shells while preserving existing route and status logic.

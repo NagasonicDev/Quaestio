@@ -785,3 +785,307 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Editorial workspace redesign                                       */
+/* ------------------------------------------------------------------ */
+:root {
+  --editorial-ink: #172b27;
+  --editorial-ink-soft: #31524a;
+  --editorial-line: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --editorial-accent: #c86f4c;
+}
+
+.dark {
+  --editorial-ink: #101715;
+  --editorial-ink-soft: #d9e2d6;
+  --editorial-line: color-mix(in oklab, var(--foreground) 18%, transparent);
+  --editorial-accent: #dc8a64;
+}
+
+body {
+  background: var(--background);
+}
+
+.app-shell {
+  --sidebar-width: 220px;
+  background:
+    linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    var(--background);
+  background-size: 64px 64px;
+}
+
+.app-sidebar {
+  border-right: 1px solid color-mix(in oklab, var(--sidebar-border) 80%, var(--foreground));
+  background: var(--editorial-ink);
+  color: #f4f0e6;
+}
+
+.sidebar-inner {
+  gap: 1.2rem;
+  padding: 1.15rem 0.8rem 0.85rem;
+}
+
+.brand-wordmark {
+  color: #f4f0e6;
+  font-size: 1.28rem;
+}
+
+.app-sidebar .brand-tagline {
+  font-size: 0.46rem;
+  letter-spacing: 0.09em;
+}
+
+.brand-tagline,
+.sidebar-nav-heading,
+.sidebar-footer-label,
+.sidebar-local-note,
+.sidebar-course-kicker {
+  color: color-mix(in oklab, #f4f0e6 58%, transparent);
+}
+
+.brand-mark {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.35rem;
+  box-shadow: none;
+}
+
+.sidebar-course {
+  border: 1px solid color-mix(in oklab, #f4f0e6 20%, transparent);
+  border-radius: 2px;
+  background: color-mix(in oklab, #f4f0e6 5%, transparent);
+  box-shadow: none;
+}
+
+.sidebar-selector > button:first-of-type {
+  border-color: color-mix(in oklab, #f4f0e6 22%, transparent);
+  background: transparent;
+  color: #f4f0e6;
+  border-radius: 2px;
+}
+
+.sidebar-nav {
+  gap: 1.05rem;
+}
+
+.sidebar-nav-heading {
+  padding-inline: 0.4rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+}
+
+.sidebar-nav-rule {
+  background: color-mix(in oklab, #f4f0e6 22%, transparent);
+}
+
+.sidebar-link {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 2px;
+  color: color-mix(in oklab, #f4f0e6 62%, transparent);
+  font-size: 0.76rem;
+  letter-spacing: 0.015em;
+}
+
+.sidebar-link:hover {
+  border-color: transparent;
+  background: color-mix(in oklab, #f4f0e6 9%, transparent);
+  color: #f4f0e6;
+  transform: none;
+}
+
+.sidebar-link-active,
+.sidebar-link-active:hover {
+  border-color: transparent;
+  background: #f4f0e6;
+  color: var(--editorial-ink);
+  box-shadow: none;
+}
+
+.sidebar-link-active::before {
+  content: "";
+  width: 3px;
+  height: 1.1rem;
+  margin-left: -0.5rem;
+  background: var(--editorial-accent);
+}
+
+.sidebar-link-arrow {
+  width: 0.72rem;
+  height: 0.72rem;
+}
+
+.sidebar-footer {
+  border-top-color: color-mix(in oklab, #f4f0e6 18%, transparent);
+}
+
+.sidebar-theme-button {
+  color: color-mix(in oklab, #f4f0e6 70%, transparent);
+}
+
+.sidebar-theme-button:hover {
+  background: color-mix(in oklab, #f4f0e6 10%, transparent);
+  color: #f4f0e6;
+}
+
+.sidebar-course-dot {
+  background: var(--editorial-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--editorial-accent) 24%, transparent);
+}
+
+.app-content-wrap {
+  padding: 3.4rem clamp(1.2rem, 5vw, 5rem) 5rem;
+}
+
+.app-content-grid {
+  width: min(100%, 1380px);
+  gap: 2.25rem;
+}
+
+.page-header {
+  position: relative;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--editorial-line);
+}
+
+.page-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 3.5rem;
+  height: 2px;
+  background: var(--editorial-accent);
+}
+
+.page-eyebrow {
+  color: var(--muted-foreground);
+  letter-spacing: 0.2em;
+}
+
+.page-eyebrow-mark {
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid var(--editorial-accent);
+  background: var(--editorial-accent);
+  transform: rotate(45deg);
+}
+
+.page-title {
+  max-width: 16ch;
+  color: var(--foreground);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+
+.page-description {
+  max-width: 48rem;
+  line-height: 1.7;
+}
+
+.panel,
+.editorial-panel {
+  border: 1px solid var(--editorial-line);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  box-shadow: none;
+}
+
+.panel:hover {
+  border-color: color-mix(in oklab, var(--primary) 34%, var(--editorial-line));
+}
+
+.panel-head {
+  min-height: 3.75rem;
+  background: color-mix(in oklab, var(--foreground) 2%, transparent);
+}
+
+.panel-head h2 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.stat-panel {
+  position: relative;
+  min-height: 7.5rem;
+}
+
+.stat-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2rem;
+  height: 2px;
+  background: var(--editorial-accent);
+}
+
+.label {
+  letter-spacing: 0.18em;
+}
+
+input[type="range"] {
+  accent-color: var(--editorial-accent);
+}
+
+.question-paper,
+.paper-preview {
+  border-radius: 2px;
+}
+
+.paper-preview {
+  box-shadow: 6px 6px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.generation-banner {
+  border-bottom-color: var(--editorial-line);
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+
+.mobile-topbar {
+  border-bottom-color: var(--editorial-line);
+  background: color-mix(in oklab, var(--editorial-ink) 96%, transparent);
+}
+
+.mobile-menu-button {
+  border-radius: 2px;
+  border-color: color-mix(in oklab, #f4f0e6 30%, transparent);
+  background: transparent;
+  color: #f4f0e6;
+}
+
+.mobile-wordmark .brand-wordmark,
+.mobile-wordmark .brand-tagline,
+.mobile-topbar .save-status-indicator,
+.mobile-topbar .mobile-theme-button {
+  color: #f4f0e6;
+}
+
+.sidebar-scrim {
+  background: color-mix(in oklab, #000 55%, transparent);
+}
+
+@media (max-width: 1023px) {
+  .app-content-wrap {
+    padding-top: 2.4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-content-wrap {
+    padding: 1.5rem 0.85rem 3.5rem;
+  }
+
+  .page-header {
+    padding-bottom: 1rem;
+  }
+
+  .page-title {
+    max-width: none;
+    font-size: 2.35rem;
+  }
+}

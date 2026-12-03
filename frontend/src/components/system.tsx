@@ -18,23 +18,23 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:p-0 md:flex-row md:items-end md:justify-between">
+    <header className="page-header mb-8 flex flex-col gap-4 sm:p-0 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <p className="label mb-2 inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-accent-foreground" />{eyebrow}</p>
-        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-[34px]">
+        <p className="page-eyebrow label mb-3 inline-flex items-center gap-2"><span className="page-eyebrow-mark" aria-hidden="true" />{eyebrow}</p>
+        <h1 className="page-title font-display text-3xl font-semibold leading-tight tracking-tight sm:text-[40px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
+          <p className="page-description mt-3 max-w-2xl text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && <div className="flex w-full shrink-0 flex-wrap gap-2 md:w-auto md:justify-end">{actions}</div>}
-    </div>
+    </header>
   );
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("panel", className)}>{children}</section>;
+  return <section className={cn("panel editorial-panel", className)}>{children}</section>;
 }
 
 export function LoadingState({
@@ -96,7 +96,7 @@ export function PanelHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+    <div className="panel-head flex items-center justify-between gap-3 border-b border-border px-5 py-4">
       <div>
         <h2 className="font-display text-lg font-semibold">{title}</h2>
         {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
@@ -125,7 +125,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 
 export function Stat({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Panel className="p-4">
+    <Panel className="stat-panel p-4">
       <p className="label">{title}</p>
       <div className="mt-2">{children}</div>
     </Panel>
