@@ -9,7 +9,7 @@ import { useConfirm } from "./ui/modal.tsx";
 import { cn } from "../lib/utils.ts";
 import { notify, startOperationNotification } from "../lib/notifications.ts";
 
-export function CourseSelector({ inMenu = false }: { inMenu?: boolean }) {
+export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: boolean; compact?: boolean }) {
   const { courseId, setCourseId } = useActiveCourse();
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -156,7 +156,7 @@ export function CourseSelector({ inMenu = false }: { inMenu?: boolean }) {
       className={cn(
         "relative min-w-0 items-center gap-1.5",
         inMenu
-          ? "flex flex-wrap"
+          ? cn("flex flex-wrap", compact && "sidebar-selector")
           : "hidden border-l border-border pl-4 lg:flex"
       )}
       ref={ref}

@@ -1,7 +1,27 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useIsFetching } from "@tanstack/react-query";
-import { AlertCircle, Check, Info, Menu, Moon, Sun, X } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen,
+  Brain,
+  Check,
+  ChevronRight,
+  FileText,
+  Info,
+  LayoutDashboard,
+  Library,
+  Menu,
+  Moon,
+  Settings,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  Timer,
+  Upload,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "../lib/utils.ts";
 import { useTheme } from "../hooks/useTheme.ts";
 import { CourseSelector } from "./CourseSelector.tsx";
@@ -9,72 +29,159 @@ import { RecentQuestionsSidebar } from "./RecentQuestionsSidebar.tsx";
 import { SaveFailureBanner, SaveStatusIndicator } from "./SaveStatus.tsx";
 import { Button } from "./ui/button.tsx";
 import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
-const CourseOnboarding = lazy(() =>
-  import("./CourseOnboarding.tsx").then((m) => ({ default: m.CourseOnboarding }))
-);
 import { dismissTestGeneration, useTestGenerationTask } from "../lib/testGenerationTask.ts";
 import { dismissNotification, useNotifications } from "../lib/notifications.ts";
 import { navTourTarget } from "../lib/tour.ts";
 
-type NavItem = { to: string; label: string; end?: boolean };
+const CourseOnboardingFallback = lazy(() =>
+  import("./CourseOnboarding.tsx").then((m) => ({ default: m.CourseOnboarding }))
+);
 
-/**
- * Grouped so the nav says what the app is for rather than listing eight pages.
- * Practice leads Study because practising is the thing a student came to do;
- * everything else is a means to that.
- */
-const NAV_GROUPS: Array<{ id: string; label: string; items: NavItem[] }> = [
+type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
+type NavGroup = { id: string; label: string; items: NavItem[] };
+
+const NAV_GROUPS: NavGroup[] = [
   {
     id: "study",
     label: "Study",
     items: [
-      { to: "/", label: "Overview", end: true },
-      { to: "/practice", label: "Practice" },
-      { to: "/quiz", label: "Quiz" },
-      { to: "/test-generator", label: "Test Generator" },
+      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/practice", label: "Practice", icon: Brain },
+      { to: "/quiz", label: "Timed quiz", icon: Timer },
+      { to: "/test-generator", label: "Test generator", icon: FileText },
     ],
   },
   {
     id: "bank",
     label: "Question bank",
     items: [
-      { to: "/browse", label: "Browse" },
-      { to: "/import", label: "Import" },
+      { to: "/browse", label: "Browse questions", icon: BookOpen },
+      { to: "/import", label: "Import questions", icon: Upload },
+      { to: "/templates", label: "Templates", icon: Library },
     ],
   },
   {
     id: "course",
     label: "Course",
     items: [
-      { to: "/course-settings", label: "Course settings" },
-      { to: "/settings", label: "Settings" },
+      { to: "/course-settings", label: "Course settings", icon: SlidersHorizontal },
+      { to: "/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
 
-/** Keep the first-run menu focused on places that lead to a distinct action.
- * Course pages all resolve to the same onboarding screen until a course exists.
- */
-const FIRST_RUN_NAV_GROUPS: Array<{ id: string; label: string; items: NavItem[] }> = [
+const FIRST_RUN_NAV_GROUPS: NavGroup[] = [
   {
     id: "start",
     label: "Get started",
     items: [
-      { to: "/", label: "Overview", end: true },
-      { to: "/add-course", label: "Create a course" },
-      { to: "/templates", label: "Templates" },
+      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/add-course", label: "Create a course", icon: Sparkles },
+      { to: "/templates", label: "Templates", icon: Library },
     ],
   },
   {
     id: "preferences",
     label: "Preferences",
-    items: [{ to: "/settings", label: "Settings" }],
+    items: [{ to: "/settings", label: "Settings", icon: Settings }],
   },
 ];
 
-const linkBase =
-  "rounded-md px-2.5 py-2 text-[13px] font-medium text-muted-foreground transition hover:bg-surface hover:text-foreground";
-const linkActive = "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground";
+function SidebarNavigation({ groups, onNavigate }: { groups: NavGroup[]; onNavigate: () => void }) {
+  return (
+    <nav className="sidebar-nav" aria-label="Main">
+      {groups.map((group) => (
+        <div key={group.id} className="sidebar-nav-group">
+          <div className="sidebar-nav-heading">
+            <span>{group.label}</span>
+            <span className="sidebar-nav-rule" aria-hidden="true" />
+          </div>
+          <div className="sidebar-nav-items">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  data-tour={navTourTarget(item.to)}
+                  onClick={onNavigate}
+                  className={({ isActive }) => cn("sidebar-link", isActive && "sidebar-link-active")}
+                >
+                  <Icon className="sidebar-link-icon" aria-hidden="true" />
+                  <span>{item.label}</span>
+                  <ChevronRight className="sidebar-link-arrow" aria-hidden="true" />
+                </NavLink>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function SidebarBrand({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <Link to="/" className="sidebar-brand" onClick={onNavigate} aria-label="Quaestio home">
+      <span className="sidebar-brand-mark" aria-hidden="true">Q</span>
+      <span className="sidebar-brand-wordmark">Quaestio<span>.</span></span>
+    </Link>
+  );
+}
+
+function Sidebar({
+  groups,
+  courseId,
+  theme,
+  toggleTheme,
+  onNavigate,
+}: {
+  groups: NavGroup[];
+  courseId: string | null;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+  onNavigate: () => void;
+}) {
+  return (
+    <aside className="app-sidebar" aria-label="Quaestio workspace">
+      <div className="sidebar-inner">
+        <SidebarBrand onNavigate={onNavigate} />
+
+        <div className="sidebar-course">
+          <div className="sidebar-course-kicker">
+            <span className="sidebar-course-dot" aria-hidden="true" />
+            {courseId ? "Current course" : "Your workspace"}
+          </div>
+          <CourseSelector inMenu compact />
+        </div>
+
+        <SidebarNavigation groups={groups} onNavigate={onNavigate} />
+
+        <div className="sidebar-spacer" />
+        <div className="sidebar-footer">
+          <div className="sidebar-footer-row">
+            <div className="sidebar-save-status">
+              <span className="sidebar-footer-label">On this device</span>
+              <SaveStatusIndicator />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="sidebar-theme-button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+            >
+              {theme === "light" ? <Sun /> : <Moon />}
+            </Button>
+          </div>
+          <p className="sidebar-local-note">Private by default. Export a backup whenever you need one.</p>
+        </div>
+      </div>
+    </aside>
+  );
+}
 
 export function Layout() {
   const { courseId } = useActiveCourse();
@@ -88,9 +195,6 @@ export function Layout() {
   const generationTask = useTestGenerationTask();
   const notifications = useNotifications();
 
-  // The menu is a disclosure, so focus moves into it on open, Escape closes it,
-  // and focus returns to the control that opened it rather than being dropped
-  // somewhere at the top of the page.
   useEffect(() => {
     if (!mobileOpen) return;
     menuPanelRef.current
@@ -110,6 +214,11 @@ export function Layout() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    document.body.classList.toggle("sidebar-drawer-open", mobileOpen);
+    return () => document.body.classList.remove("sidebar-drawer-open");
+  }, [mobileOpen]);
+
   const generationProgress = generationTask
     ? generationTask.phase === "paper"
       ? 22 + (generationTask.questionCount ? generationTask.completedQuestions / generationTask.questionCount : 0) * 56
@@ -118,147 +227,118 @@ export function Layout() {
         : ({ selecting: 4, hydrating: 12, saving: 96 }[generationTask.phase] ?? 4)
     : 0;
 
+  const closeMobile = () => setMobileOpen(false);
+
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
+    <div className="app-shell min-h-screen bg-background text-foreground font-sans">
       <div className="global-loading-track" aria-hidden="true">
         {isFetching && <div className="global-loading-bar" />}
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-background shadow-sm shadow-foreground/[0.02]">
-        <div className="mx-auto grid h-14 max-w-[1500px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:flex sm:px-5">
-          <Link
-            to="/"
-            className="font-display shrink-0 text-xl font-semibold"
-            onClick={() => setMobileOpen(false)}
+      <div className="mobile-topbar">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="mobile-menu-button"
+          aria-expanded={mobileOpen}
+          aria-controls="site-sidebar"
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          <span>{mobileOpen ? "Close" : "Menu"}</span>
+        </button>
+        <Link to="/" className="mobile-wordmark" onClick={closeMobile}>
+          Quaestio<span>.</span>
+        </Link>
+        <div className="mobile-topbar-actions">
+          <SaveStatusIndicator />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mobile-theme-button"
+            onClick={toggle}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
-            Quaestio<span className="text-accent-foreground">.</span>
-          </Link>
-
-          <div className="hidden lg:block">
-            <CourseSelector />
-          </div>
-
-          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Main">
-            {navGroups.map((group) => (
-              <div key={group.id} className="flex items-center gap-0.5">
-                {group.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    data-tour={navTourTarget(item.to)}
-                    className={({ isActive }) => cn(linkBase, isActive && linkActive)}
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </div>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <SaveStatusIndicator />
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-surface/60"
-              onClick={toggle}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            >
-              {theme === "light" ? <Sun /> : <Moon />}
-              <span className="hidden md:inline">{theme === "light" ? "Light" : "Dark"}</span>
-            </Button>
-            <Button
-              ref={menuButtonRef}
-              variant="outline"
-              size="sm"
-              className="lg:hidden"
-              aria-expanded={mobileOpen}
-              aria-controls="site-menu"
-              onClick={() => setMobileOpen((o) => !o)}
-            >
-              {mobileOpen ? <X /> : <Menu />}
-              Menu
-            </Button>
-          </div>
+            {theme === "light" ? <Sun /> : <Moon />}
+          </Button>
         </div>
+      </div>
 
-        {mobileOpen && (
-          <div id="site-menu" ref={menuPanelRef} className="border-t border-border bg-background p-3 lg:hidden">
-            <div className="mb-3 border-b border-border pb-3 lg:hidden">
-              <CourseSelector inMenu />
+      {mobileOpen && (
+        <button
+          type="button"
+          className="sidebar-scrim"
+          aria-label="Close navigation"
+          onClick={closeMobile}
+        />
+      )}
+
+      <div id="site-sidebar" ref={menuPanelRef} className={cn(mobileOpen && "app-sidebar-open")}>
+        <Sidebar
+          groups={navGroups}
+          courseId={courseId}
+          theme={theme}
+          toggleTheme={toggle}
+          onNavigate={closeMobile}
+        />
+      </div>
+
+      <div className="app-main">
+        <SaveFailureBanner />
+
+        {generationTask && (
+          <div className="generation-banner sticky z-30 border-b border-border bg-surface px-4 py-2.5 shadow-sm sm:px-5" role="status" aria-live="polite">
+            <div className="mx-auto flex max-w-[1500px] items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <Link to="/test-generator" className="flex items-center gap-2 text-sm font-medium hover:underline">
+                  {generationTask.status === "running" ? (
+                    <><span className="h-2 w-2 shrink-0 rounded-full bg-accent-foreground" />Generating your test…</>
+                  ) : generationTask.status === "complete" ? (
+                    <><Check className="h-4 w-4 shrink-0 text-success" />Your test is ready</>
+                  ) : (
+                    <><span className="h-2 w-2 shrink-0 rounded-full bg-destructive" />Test generation failed</>
+                  )}
+                </Link>
+                <p className="truncate text-xs text-muted-foreground">
+                  {generationTask.status === "running"
+                    ? `${generationTask.phase === "paper" ? "Building paper" : generationTask.phase === "preview" ? "Preparing preview" : generationTask.phase === "saving" ? "Saving files" : generationTask.phase === "hydrating" ? "Loading questions" : "Selecting questions"}${generationTask.questionCount ? ` · ${generationTask.completedQuestions}/${generationTask.questionCount} questions` : ""}`
+                    : generationTask.status === "complete"
+                      ? `${generationTask.result?.title ?? "Generated test"} · Open Test Generator to download or preview`
+                      : generationTask.error ?? "Open Test Generator for details"}
+                </p>
+              </div>
+              {generationTask.status === "running" && (
+                <div className="hidden w-40 sm:block">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-accent-foreground transition-[width]" style={{ width: `${generationProgress}%` }} />
+                  </div>
+                </div>
+              )}
+              {generationTask.status !== "running" && (
+                <Button variant="ghost" size="icon" aria-label="Dismiss test generation notice" onClick={dismissTestGeneration}>
+                  <X />
+                </Button>
+              )}
             </div>
-            <nav aria-label="Main">
-              <ul className="space-y-3">
-                {navGroups.map((group) => (
-                  <li key={group.id}>
-                    <p className="label mb-1 px-1">{group.label}</p>
-                    <ul className="grid gap-1 sm:grid-cols-2">
-                      {group.items.map((item) => (
-                        <li key={item.to}>
-                          <NavLink
-                            to={item.to}
-                            end={item.end}
-                            onClick={() => setMobileOpen(false)}
-                            className={({ isActive }) =>
-                              cn(
-                                "block rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-surface hover:text-foreground",
-                                isActive && "bg-secondary text-foreground"
-                              )
-                            }
-                          >
-                            {item.label}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            </nav>
           </div>
         )}
-      </header>
 
-      <SaveFailureBanner />
-
-      {generationTask && (
-        <div className="sticky top-14 z-30 border-b border-border bg-surface px-4 py-2.5 shadow-sm sm:px-5" role="status" aria-live="polite">
-          <div className="mx-auto flex max-w-[1500px] items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <Link to="/test-generator" className="flex items-center gap-2 text-sm font-medium hover:underline">
-                {generationTask.status === "running" ? (
-                  <><span className="h-2 w-2 shrink-0 rounded-full bg-accent-foreground" />Generating your test…</>
-                ) : generationTask.status === "complete" ? (
-                  <><Check className="h-4 w-4 shrink-0 text-success" />Your test is ready</>
-                ) : (
-                  <><span className="h-2 w-2 shrink-0 rounded-full bg-destructive" />Test generation failed</>
-                )
-              }
-              </Link>
-              <p className="truncate text-xs text-muted-foreground">
-                {generationTask.status === "running"
-                  ? `${generationTask.phase === "paper" ? "Building paper" : generationTask.phase === "preview" ? "Preparing preview" : generationTask.phase === "saving" ? "Saving files" : generationTask.phase === "hydrating" ? "Loading questions" : "Selecting questions"}${generationTask.questionCount ? ` · ${generationTask.completedQuestions}/${generationTask.questionCount} questions` : ""}`
-                  : generationTask.status === "complete"
-                    ? `${generationTask.result?.title ?? "Generated test"} · Open Test Generator to download or preview`
-                    : generationTask.error ?? "Open Test Generator for details"}
-              </p>
-            </div>
-            {generationTask.status === "running" && (
-              <div className="hidden w-40 sm:block">
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-accent-foreground transition-[width]" style={{ width: `${generationProgress}%` }} />
-                </div>
-              </div>
-            )}
-            {generationTask.status !== "running" && (
-              <Button variant="ghost" size="icon" aria-label="Dismiss test generation notice" onClick={dismissTestGeneration}>
-                <X />
-              </Button>
-            )}
+        <div className="app-content-wrap">
+          <div className={cn("app-content-grid", courseId && "lg:grid-cols-[238px_minmax(0,1fr)]")}>
+            {courseId && <RecentQuestionsSidebar variant="rail" />}
+            <main className="min-w-0">
+              {!courseId && !["/", "/add-course", "/templates", "/marking-trial"].includes(location.pathname) ? (
+                <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+                  <CourseOnboardingFallback />
+                </Suspense>
+              ) : (
+                <Outlet />
+              )}
+              {courseId && <RecentQuestionsSidebar variant="inline" />}
+            </main>
           </div>
         </div>
-      )}
+      </div>
 
       <div className="fixed bottom-5 right-5 z-[100] flex w-[min(24rem,calc(100vw-2.5rem))] flex-col gap-2">
         {notifications.map((item) => {
@@ -283,20 +363,6 @@ export function Layout() {
             </div>
           );
         })}
-      </div>
-
-      <div className={cn("relative z-10 mx-auto grid max-w-[1500px] gap-6 px-4 py-6 sm:px-5", courseId && "lg:grid-cols-[238px_minmax(0,1fr)]")}>
-        {courseId && <RecentQuestionsSidebar variant="rail" />}
-        <main className="min-w-0">
-          {!courseId && !["/", "/add-course", "/templates", "/marking-trial"].includes(location.pathname) ? (
-            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
-              <CourseOnboarding />
-            </Suspense>
-          ) : (
-            <Outlet />
-          )}
-          {courseId && <RecentQuestionsSidebar variant="inline" />}
-        </main>
       </div>
     </div>
   );

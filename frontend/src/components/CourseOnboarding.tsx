@@ -157,8 +157,8 @@ export function CourseOnboarding() {
   return (
     <div className="mx-auto max-w-5xl space-y-7 pb-10 pt-2 sm:pt-8">
       <section className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="relative grid gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-12">
-          <div>
+        <div className="relative grid min-w-0 gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-12">
+          <div className="min-w-0">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs font-medium text-muted-foreground">
               <Sparkles className="size-3.5 text-accent-foreground" /> Your question workspace
             </div>
@@ -178,10 +178,10 @@ export function CourseOnboarding() {
               </Button>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-sm">
+          <div className="relative mx-auto min-w-0 w-full max-w-sm">
             {allTemplates.length > 0 ? (
-              <div className="relative overflow-hidden rounded-2xl border border-border bg-background shadow-xl shadow-foreground/5">
-                <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-5">
+              <div className="relative min-w-0 overflow-hidden rounded-2xl border border-border bg-background shadow-xl shadow-foreground/5">
+                <div className="flex min-w-0 items-center justify-between border-b border-border px-5 pb-4 pt-5">
                   <div>
                     <p className="label">Start from a template</p>
                     <p className="mt-1 font-display text-lg font-semibold">Ready-made courses</p>
