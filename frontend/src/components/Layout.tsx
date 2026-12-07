@@ -131,7 +131,7 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
         <span className="brand-wordmark">
           Quaestio<span className="brand-wordmark-dot" aria-hidden="true">.</span>
         </span>
-        {!compact && <span className="brand-tagline">question bank · study workspace</span>}
+        {!compact && <span className="brand-tagline">questions · made clearer</span>}
       </span>
     </span>
   );
