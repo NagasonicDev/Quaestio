@@ -1,12 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", sans-serif;
-  --font-display: "Fraunces", serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Plus Jakarta Sans", sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -1179,5 +1180,211 @@ input[type="range"] {
 .mobile-menu-button {
   border-color: color-mix(in oklab, var(--brand-paper) 28%, transparent);
   background: color-mix(in oklab, var(--brand-paper) 7%, transparent);
+  color: var(--brand-paper);
+}
+
+/* Supplied quaestio identity system: Q/chat mark, Plus Jakarta Sans, and the
+   ink navy / indigo / mint / cloud / slate palette. */
+:root {
+  --brand-ink: #172033;
+  --brand-ink-deep: #101726;
+  --brand-paper: #f7f8fc;
+  --brand-coral: #5268d8;
+  --brand-mint: #65c7ae;
+  --background: #f7f8fc;
+  --foreground: #172033;
+  --card: #ffffff;
+  --card-foreground: #172033;
+  --popover: #ffffff;
+  --popover-foreground: #172033;
+  --primary: #5268d8;
+  --primary-foreground: #ffffff;
+  --secondary: #e9edff;
+  --secondary-foreground: #172033;
+  --muted: #eef1f8;
+  --muted-foreground: #778397;
+  --accent: #65c7ae;
+  --accent-foreground: #172033;
+  --border: #dfe5f1;
+  --input: #d3daea;
+  --ring: #5268d8;
+  --surface: #ffffff;
+  --sidebar: #172033;
+  --sidebar-foreground: #f7f8fc;
+  --sidebar-primary: #5268d8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #25314a;
+  --sidebar-border: rgba(247, 248, 252, 0.14);
+  --editorial-ink: #172033;
+  --editorial-ink-soft: #25314a;
+  --editorial-accent: #5268d8;
+}
+
+.dark {
+  --background: #101726;
+  --foreground: #f7f8fc;
+  --card: #1c2740;
+  --card-foreground: #f7f8fc;
+  --popover: #1c2740;
+  --popover-foreground: #f7f8fc;
+  --primary: #6b80e8;
+  --primary-foreground: #101726;
+  --secondary: #27334f;
+  --secondary-foreground: #f7f8fc;
+  --muted: #27334f;
+  --muted-foreground: #aeb7c8;
+  --accent: #65c7ae;
+  --accent-foreground: #101726;
+  --border: rgba(247, 248, 252, 0.14);
+  --input: rgba(247, 248, 252, 0.2);
+  --ring: #6b80e8;
+  --surface: #1c2740;
+  --sidebar: #101726;
+  --sidebar-foreground: #f7f8fc;
+  --sidebar-primary: #6b80e8;
+  --sidebar-primary-foreground: #101726;
+  --sidebar-accent: #1c2740;
+  --sidebar-border: rgba(247, 248, 252, 0.14);
+  --editorial-ink: #101726;
+  --editorial-ink-soft: #27334f;
+  --editorial-accent: #6b80e8;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.page-title,
+.brand-wordmark {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+
+.app-shell {
+  background: var(--background);
+}
+
+.app-sidebar {
+  background: var(--brand-ink);
+  border-right-color: rgba(247, 248, 252, 0.12);
+}
+
+.brand-mark {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.7rem;
+  box-shadow: none;
+}
+
+.brand-copy {
+  display: block;
+}
+
+.brand-wordmark {
+  color: var(--brand-paper);
+  font-size: 1.32rem;
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+.sidebar-course {
+  border-color: rgba(247, 248, 252, 0.18);
+  background: rgba(247, 248, 252, 0.06);
+}
+
+.sidebar-course-kicker,
+.sidebar-nav-heading,
+.sidebar-footer-label,
+.sidebar-local-note {
+  color: rgba(247, 248, 252, 0.62);
+}
+
+.sidebar-course-dot {
+  background: var(--brand-mint);
+  box-shadow: 0 0 0 3px rgba(101, 199, 174, 0.2);
+}
+
+.sidebar-link {
+  color: rgba(247, 248, 252, 0.72);
+  border-radius: 0.6rem;
+}
+
+.sidebar-link:hover {
+  border-color: rgba(247, 248, 252, 0.12);
+  background: rgba(247, 248, 252, 0.08);
+  color: var(--brand-paper);
+}
+
+.sidebar-link-active,
+.sidebar-link-active:hover {
+  border-color: var(--brand-indigo, #5268d8);
+  background: #5268d8;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(82, 104, 216, 0.24);
+}
+
+.brand-wordmark-dot,
+.brand-tagline {
+  display: none;
+}
+
+.sidebar-theme-button:hover,
+.mobile-theme-button:hover {
+  background: rgba(101, 199, 174, 0.16);
+  color: var(--brand-mint);
+}
+
+.mobile-topbar {
+  border-bottom-color: rgba(247, 248, 252, 0.12);
+  background: var(--brand-ink);
+}
+
+.mobile-wordmark,
+.mobile-wordmark .brand-wordmark,
+.mobile-topbar .save-status-indicator,
+.mobile-topbar .mobile-theme-button {
+  color: var(--brand-paper);
+}
+
+.mobile-menu-button {
+  border-color: rgba(247, 248, 252, 0.24);
+  background: rgba(247, 248, 252, 0.06);
+  color: var(--brand-paper);
+}
+
+.panel,
+.editorial-panel,
+.question-paper,
+.paper-preview {
+  border-color: var(--border);
+  border-radius: 0.8rem;
+}
+
+.label,
+.sidebar-nav-heading,
+.sidebar-footer-label {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  letter-spacing: 0.12em;
+}
+
+.sidebar-selector > button:first-of-type {
+  border-color: rgba(247, 248, 252, 0.18);
+  background: rgba(247, 248, 252, 0.08);
   color: var(--brand-paper);
 }

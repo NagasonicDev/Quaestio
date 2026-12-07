@@ -128,10 +128,7 @@ function BrandLockup({ compact = false }: { compact?: boolean }) {
     <span className={cn("brand-lockup", compact && "brand-lockup-compact")}>
       <img className="brand-mark" src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
       <span className="brand-copy">
-        <span className="brand-wordmark">
-          Quaestio<span className="brand-wordmark-dot" aria-hidden="true">.</span>
-        </span>
-        {!compact && <span className="brand-tagline">questions · made clearer</span>}
+        <span className="brand-wordmark">quaestio</span>
       </span>
     </span>
   );

@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
-  <title id="title">Quaestio mark</title>
-  <desc id="desc">A quiet open question loop with a coral signal on a deep plum tile.</desc>
-  <rect width="96" height="96" rx="24" fill="#211d2b"/>
-  <path d="M68.8 25.4a29.5 29.5 0 1 0 1.1 42.2" fill="none" stroke="#f7f1e8" stroke-linecap="round" stroke-width="7.5"/>
-  <path d="M60.5 62.2 77.2 78.9" fill="none" stroke="#e47a5b" stroke-linecap="round" stroke-width="7.5"/>
-  <rect x="65.8" y="16.7" width="11" height="11" rx="5.5" fill="#e47a5b"/>
-  <circle cx="71.3" cy="22.2" r="2" fill="#211d2b"/>
+  <title id="title">quaestio mark</title>
+  <desc id="desc">An indigo rounded Q chat bubble with a mint signal.</desc>
+  <rect width="96" height="96" rx="24" fill="#5268D8"/>
+  <path fill="#F7F8FC" d="M27 21h42c7.2 0 13 5.8 13 13v24c0 7.2-5.8 13-13 13H53.5L42 82.5V71H27c-7.2 0-13-5.8-13-13V34c0-7.2 5.8-13 13-13Z"/>
+  <path fill="#5268D8" d="m53 55 27 27-9 9-27-27z"/>
+  <rect x="30" y="72" width="13" height="13" rx="3" fill="#65C7AE"/>
 </svg>
