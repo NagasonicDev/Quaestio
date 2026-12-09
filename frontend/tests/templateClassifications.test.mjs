@@ -75,3 +75,28 @@ test("all shipped template questions have dot points and ancestor classification
 
   assert.ok(questionCount > 0, "the template audit should inspect at least one question");
 });
+
+test("Studies of Religion post-1945 classifications cover every topic", async () => {
+  for (const templateId of ["studies-of-religion-1", "studies-of-religion-2"]) {
+    const payload = await readBundle(path.join(templatesRoot, templateId, `${templateId}.qb`));
+    const nodes = payload.course.nodes ?? [];
+    const byId = new Map(nodes.map((node) => [node.node_id, node]));
+    const byCode = new Map(nodes.map((node) => [node.code, node]));
+    const topicCodes = ["HSC-M1-T1", "HSC-M1-T2", "HSC-M1-T3"];
+    const dotCounts = topicCodes.map((code) => nodes.filter((node) => node.parent_node_id === byCode.get(code)?.node_id).length);
+    assert.deepEqual(dotCounts, [8, 15, 6], `${templateId} has the expected post-1945 dot-point split`);
+
+    const questionCounts = new Map(topicCodes.map((code) => [code, 0]));
+    const visit = (questions) => {
+      for (const question of questions ?? []) {
+        const dot = (question.node_codes ?? []).find((code) => dotPointPattern.test(code));
+        let node = byCode.get(dot);
+        while (node && !topicCodes.includes(node.code)) node = byId.get(node.parent_node_id);
+        if (node) questionCounts.set(node.code, questionCounts.get(node.code) + 1);
+        visit(question.parts);
+      }
+    };
+    visit(payload.questions);
+    assert.ok([...questionCounts.values()].every((count) => count > 0), `${templateId} has questions under all post-1945 topics`);
+  }
+});

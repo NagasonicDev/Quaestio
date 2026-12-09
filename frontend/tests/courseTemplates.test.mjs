@@ -163,7 +163,7 @@ test("buildTemplateBundle derives .qb-style node codes", () => {
   );
 });
 
-test("syllabus dot points reach parallel topics and every topic of a module-level group", () => {
+test("syllabus dot points reach parallel topics and are distributed across module children", () => {
   const dotPointCount = (node) => (node.children ?? []).filter((child) => /-D\d+$/.test(child.code)).length;
   const find = (nodes, name) => nodes.find((node) => node.name === name);
 
@@ -208,7 +208,20 @@ test("syllabus dot points reach parallel topics and every topic of a module-leve
     ],
   });
   const moduleNode = moduleScoped.nodes[1].children[0];
-  assert.deepEqual(moduleNode.children.map(dotPointCount), [13, 13, 13], "every topic in the module gets the module points");
+  const moduleCounts = moduleNode.children.map(dotPointCount);
+  assert.ok(moduleCounts.every((count) => count > 0), "every child topic receives relevant module points");
+  assert.notDeepEqual(moduleCounts, [13, 13, 13], "module points are not duplicated across unrelated siblings");
+});
+
+test("Studies of Religion post-1945 points are distributed across all three topics", () => {
+  const dotPointCount = (node) => (node.children ?? []).filter((child) => /-D\d+$/.test(child.code)).length;
+  for (const id of ["studies-of-religion-1", "studies-of-religion-2"]) {
+    const course = COURSE_TEMPLATES.find((entry) => entry.id === id);
+    const year12 = course.nodes.find((entry) => typeof entry !== "string" && entry.code === "HSC");
+    const module = year12.children.find((entry) => typeof entry !== "string" && entry.code === "HSC-M1");
+    const counts = module.children.map(dotPointCount);
+    assert.deepEqual(counts, [8, 15, 6], `${id} distributes the post-1945 source sections`);
+  }
 });
 
 test("every shipped template node declares an explicit, unique, well-formed code", () => {

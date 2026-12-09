@@ -103,6 +103,136 @@ function joinSyllabusListFragments(points: string[]): string[] {
   return result;
 }
 
+const genericWords = new Set([
+  "a", "an", "and", "for", "in", "of", "on", "or", "the", "to", "with",
+  "and", "from", "its", "their", "this", "that", "one", "two", "three",
+]);
+
+function meaningfulWords(value: string): string[] {
+  return value
+    .toLocaleLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length > 2 && !genericWords.has(word));
+}
+
+function pointTopicKey(courseId: string, year: string, module: string, point: string): string | null {
+  const pointKey = syllabusNameKey(point);
+  if (courseId === "studies-of-religion-1" || courseId === "studies-of-religion-2") {
+    if (year === "HSC" && syllabusNameKey(module).includes("religionandbeliefsystemsinaustraliapost1945")) {
+      if (
+        pointKey.includes("contemporaryaboriginalspiritualities")
+        || pointKey.includes("aboriginalspirituality")
+        || pointKey.includes("effectofdispossession")
+        || pointKey.includes("landrightsmovement")
+        || pointKey.includes("separationfromtheland")
+        || pointKey.includes("separationfromkinshipgroups")
+        || pointKey.includes("stolengenerations")
+        || pointKey.includes("nativetitle")
+        || pointKey.includes("mabo")
+        || pointKey.includes("wik")
+        || pointKey.includes("dreamingforthelandrightsmovement")
+        || pointKey.includes("relationshipbetweenaboriginalspiritualities")
+        || pointKey.includes("reconciliation")
+        || pointKey.includes("kinship")
+        || pointKey.includes("ceremoniallife")
+        || pointKey.includes("obligationstothelandandpeople")
+      ) return "aboriginal spiritualities";
+      if (
+        pointKey.includes("religiouslandscape")
+        || pointKey.includes("changingpatternsofreligiousadherence")
+        || pointKey.includes("currentreligiouslandscape")
+        || pointKey.includes("christianityasthemajorreligioustradition")
+        || pointKey.includes("immigration")
+        || pointKey.includes("denominationalswitching")
+        || pointKey.includes("newagereligions")
+        || pointKey.includes("secularism")
+        || pointKey.includes("religiousdialogue")
+      ) return "religion in a multicultural and multifaith society";
+      if (
+        pointKey.includes("religionexpressioninaustralia")
+        || pointKey.includes("ecumenical")
+        || pointKey.includes("nationalcouncilofchurches")
+        || pointKey.includes("nswecumenicalcouncil")
+        || pointKey.includes("interfaith")
+      ) return "religious expression in contemporary australia";
+    }
+  }
+  return null;
+}
+
+function distributeModulePoints(
+  courseId: string,
+  group: { year: string; module: string; topic: string },
+  points: string[],
+  leaves: Array<{ node: CodedTemplateNode; names: string[] }>,
+): Array<{ leaf: CodedTemplateNode; points: string[] }> {
+  if (!leaves.length) return [];
+  const byKey = new Map(leaves.map((leaf) => [syllabusNameKey(leaf.node.name), leaf]));
+  const assignments = new Map(leaves.map((leaf) => [leaf.node.code, [] as string[]]));
+  let active = leaves[0];
+  const topicWords = leaves.map((leaf) => ({
+    leaf,
+    words: new Set(meaningfulWords(leaf.node.name)),
+  }));
+
+  for (const point of points) {
+    const pointKey = syllabusNameKey(point);
+    if (
+      courseId.startsWith("studies-of-religion-")
+      && group.year === "HSC"
+      && syllabusNameKey(group.module) === syllabusNameKey("Religion and belief systems in Australia post-1945")
+      && (
+        pointKey.includes("religioustraditionsdepthstudies")
+        || pointKey.includes("thissyllabusconsidersthefive")
+        || pointKey.includes("thepurposeofthissection")
+        || pointKey.includes("thestudyofaparticularreligioustradition")
+        || pointKey.includes("forreasonsofequityandclarity")
+        || pointKey === "note"
+      )
+    ) continue;
+    const explicit = pointTopicKey(courseId, group.year, group.module, point);
+    let destination = explicit ? byKey.get(explicit) : undefined;
+    if (!destination) {
+      const pointWords = new Set(meaningfulWords(point));
+      const ranked = topicWords.map(({ leaf, words }) => ({
+        leaf,
+        score: [...words].filter((word) => pointWords.has(word)).length,
+      })).sort((left, right) => right.score - left.score);
+      if (ranked[0]?.score > 0 && ranked[0].score > (ranked[1]?.score ?? 0)) destination = ranked[0].leaf;
+    }
+    if (destination) active = destination;
+    assignments.get(active.node.code)?.push(point);
+  }
+
+  if (courseId.startsWith("studies-of-religion-") && group.year === "HSC" && syllabusNameKey(group.module).includes("religionandbeliefsystemsinaustraliapost1945")) {
+    const multicultural = leaves.find((leaf) => syllabusNameKey(leaf.node.name).includes("multiculturalandmultifaith"));
+    if (multicultural) {
+      const target = assignments.get(multicultural.node.code) ?? [];
+      for (const [code, assigned] of assignments) {
+        if (code === multicultural.node.code) continue;
+        const keep = assigned.filter((point) => {
+          const pointKey = syllabusNameKey(point);
+          const move = pointKey.includes("religiouslandscape")
+            || pointKey.includes("changingpatternsofreligiousadherence")
+            || pointKey.includes("currentreligiouslandscape")
+            || pointKey.includes("religiousdialogue")
+            || pointKey.includes("christianityasthemajorreligioustradition")
+            || pointKey.includes("denominationalswitching")
+            || pointKey.includes("newagereligions")
+            || pointKey.includes("secularism")
+            || pointKey.includes("immigration");
+          if (move) target.push(point);
+          return !move;
+        });
+        assignments.set(code, keep);
+      }
+      assignments.set(multicultural.node.code, target);
+    }
+  }
+
+  return leaves.map((leaf) => ({ leaf: leaf.node, points: assignments.get(leaf.node.code) ?? [] }));
+}
+
 function enrichWithSyllabusDotPoints(
   courseId: string,
   _hierarchy: string[],
@@ -145,13 +275,20 @@ function enrichWithSyllabusDotPoints(
   for (const group of groups) {
     const topics = topicsByYear[group.year];
     const points = group.pointsAreJoined ? group.points : joinSyllabusListFragments(group.points);
-    // A group named after its module describes the whole module, so every topic
-    // under it needs the points, not just the closest name match.
+    // Some source exports flatten a module's child sections into one group. Split
+    // those sections across the actual child topics instead of duplicating the
+    // full list under every sibling or attaching it to the first sibling.
     if (syllabusNameKey(group.topic) === syllabusNameKey(group.module)) {
       const moduleKey = syllabusNameKey(group.module);
-      for (const ref of topics) {
-        if (!ref.names.slice(0, -1).some((name) => syllabusNameKey(name) === moduleKey)) continue;
-        for (const point of points) addDotPoint(ref.node, point);
+      const moduleRefs = allRefs.filter((ref) => syllabusNameKey(ref.node.name) === moduleKey && ref.node.children?.length);
+      const scopes = moduleRefs.length ? moduleRefs : [null];
+      for (const moduleRef of scopes) {
+        const leaves = topics
+          .filter((ref) => !moduleRef || moduleRef.names.every((name, index) => syllabusNameKey(ref.names[index] ?? "") === syllabusNameKey(name)))
+          .map((ref) => ({ node: ref.node, names: ref.names }));
+        for (const assignment of distributeModulePoints(courseId, group, points, leaves)) {
+          for (const point of assignment.points) addDotPoint(assignment.leaf, point);
+        }
       }
       continue;
     }
