@@ -1,5 +1,6 @@
 import workflow from "../../../scripts/question_import/WORKFLOW.md?raw";
 import skillTemplate from "../../../scripts/question_import/SKILL_TEMPLATE.md?raw";
+import stemDiagramGuide from "../../../scripts/question_import/STEM_DIAGRAM_GUIDE.md?raw";
 import auditQbx from "../../../scripts/question_import/audit_qbx.py?raw";
 import buildQbx from "../../../scripts/question_import/build_qbx.py?raw";
 import checkSchemeBundle from "../../../scripts/question_import/check_scheme_bundle.py?raw";
@@ -30,3 +31,4 @@ export const questionImportScripts: Record<string, string> = {
 
 export const questionImportWorkflow = workflow;
 export const questionImportSkillTemplate = skillTemplate;
+export const questionImportStemDiagramGuide = stemDiagramGuide;

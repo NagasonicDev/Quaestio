@@ -44,6 +44,10 @@ row is enforced by `scripts/audit_qbx.py`.
 | Empty bundle | Never deliver a bundle with zero questions. If the paper has no extractable questions, deliver nothing and report why. |
 | Unknown values | Never invent a type, tag, difficulty level, block type or node — each one either rejects the question or renders nothing at all. |
 
+## STEM diagrams
+
+{{STEM_DIAGRAM_GUIDE}}
+
 `notes` is **dropped on import**. To flag a gap for follow-up, tag the question
 `action_required` and report it in your delivery summary.
 

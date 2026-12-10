@@ -27,6 +27,7 @@ import type { DocOptions, DocSection, DocStimulusItem } from "./docx.ts";
 import { DEFAULT_EXAM_PROFILE, type ExamProfile } from "./examProfile.ts";
 import { latexToPlain, splitRichTokens } from "./mathText.ts";
 import { inlineMathImageId, type ResolvedImage } from "./resolvers.ts";
+import { isStemFigureContent, stemFigureSvg } from "./stemFigures.ts";
 
 /**
  * Plain HTML rendering of an examination paper and its solutions.
@@ -132,7 +133,6 @@ function renderBlock(
       return `<p class="${display ? "equation-display" : "equation-inline"}"${display ? "" : style}>${body}</p>`;
     }
     case "image":
-    case "diagram":
     case "graph":
     case "function": {
       const resolved = assetLookup(block, images);
@@ -145,6 +145,16 @@ function renderBlock(
       }
       const cap = caption ? `<p class="figure-caption">${esc(caption)}</p>` : "";
       return `<div class="figure-block"${style}>${imageHtml(resolved)}${cap}</div>`;
+    }
+    case "diagram": {
+      const caption = contentOf(block, "caption");
+      if (isStemFigureContent(block.content)) {
+        const svg = stemFigureSvg(block.content);
+        return `<div class="figure-block stem-figure-block"${style}>${svg}${caption ? `<p class="figure-caption">${esc(caption)}</p>` : ""}</div>`;
+      }
+      const resolved = assetLookup(block, images);
+      if (!resolved) return `<p class="missing-figure"${style}>[missing image: ${esc(String(contentOf(block, "asset_path", "")))}]</p>`;
+      return `<div class="figure-block"${style}>${imageHtml(resolved)}${caption ? `<p class="figure-caption">${esc(caption)}</p>` : ""}</div>`;
     }
     case "table": {
       const columns: unknown = contentOf(block, "columns", []);
@@ -301,6 +311,7 @@ h1, h2, h3 { margin: 0; font-weight: bold; }
 .equation-display { text-align: center; }
 .equation-inline { margin: 0 0 6pt 0; }
 .figure-block { text-align: center; margin: 6pt 0; break-inside: avoid; page-break-inside: avoid; }
+.stem-figure-block svg { max-width: 100%; height: auto; }
 .figure { text-align: center; break-inside: avoid; page-break-inside: avoid; }
 .figure-caption { text-align: center; font-style: italic; font-size: ${pt(9)}; color: #6b6b64; }
 .missing-figure { font-style: italic; }

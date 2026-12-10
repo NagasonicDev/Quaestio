@@ -238,6 +238,25 @@ def image(asset_id: str, alt_text: str, block_type: str = "image",
     return {"block_type": block_type, "content": c}
 
 
+def stem_figure(figure_type: str, settings: dict | None = None,
+                alt_text: str | None = None, caption: str | None = None) -> dict:
+    """Build a transparent, serialisable STEM vector figure.
+
+    ``settings`` is intentionally passed through as compact JSON. The app's
+    renderer normalises bounds and renders it as standalone SVG; no asset entry
+    is needed. Use this for reconstructible geometry, not for a source figure
+    whose visual data cannot be represented faithfully by the supported presets.
+    """
+    if not isinstance(figure_type, str) or not figure_type.strip():
+        raise SpecError("stem_figure needs a non-empty figure_type")
+    content = {"figure_type": figure_type, "settings": dict(settings or {})}
+    if alt_text:
+        content["alt_text"] = str(alt_text)
+    if caption:
+        content["caption"] = str(caption)
+    return {"block_type": "diagram", "content": content}
+
+
 def page_break() -> dict:
     return {"block_type": "page_break", "content": {}}
 
@@ -520,14 +539,23 @@ def validate_question(q: dict, *, nodes: NodeIndex, schema: dict,
                             rep.err(f"{w}: table row has {len(r)} cells, "
                                     f"header has {len(cols)}")
             elif bt in ("image", "diagram", "graph"):
-                ap = c.get("asset_path")
-                if not ap:
-                    rep.err(f"{w}: image block with no content.asset_path")
-                elif not c.get("alt_text"):
-                    rep.err(f"{w}: image {ap} has no alt_text")
-                if ap and ap not in owner_assets:
-                    rep.err(f"{w}: image {ap!r} is not declared in this "
-                            f"object's assets array")
+                if bt == "diagram" and c.get("figure_type"):
+                    allowed = {"triangle", "vector", "free_body", "coordinate_grid", "circuit", "wave", "custom"}
+                    if c.get("figure_type") not in allowed:
+                        rep.err(f"{w}: unknown STEM figure type {c.get('figure_type')!r}")
+                    if not isinstance(c.get("settings", {}), dict):
+                        rep.err(f"{w}: STEM diagram settings must be an object")
+                    if not c.get("alt_text"):
+                        rep.warn(f"{w}: vector diagram has no alt_text; add a concise description")
+                else:
+                    ap = c.get("asset_path")
+                    if not ap:
+                        rep.err(f"{w}: image block with no content.asset_path")
+                    elif not c.get("alt_text"):
+                        rep.err(f"{w}: image {ap} has no alt_text")
+                    if ap and ap not in owner_assets:
+                        rep.err(f"{w}: image {ap!r} is not declared in this "
+                                f"object's assets array")
 
         if body_char_count(body) > MAX_BODY_CHARS:
             rep.err(f"{w}: body has {body_char_count(body)} characters of text "

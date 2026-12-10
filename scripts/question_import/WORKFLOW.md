@@ -19,8 +19,7 @@ skill, and `scripts/`.
    figure before creating any question data.
 2. **Index the nodes**, then search before classifying:
    `python scripts/index_nodes.py --schema import-schema.json --search "topic"`.
-3. **Render and extract figures** for PDFs: `prep_paper.py`,
-   `extract_figures.py`, `crop.py`. Inspect every page and crop by hand —
+3. **Render and inspect figures** for PDFs: `prep_paper.py`, `extract_figures.py`, `crop.py`. Inspect every page and crop by hand when an asset is genuinely needed —
    automated detection merges panels, clips axis labels, misses figures and
    picks up page furniture. Treat every crop as a candidate until you have read
    the PNG back.
@@ -276,7 +275,8 @@ with no error anywhere** — the only protection is using these names verbatim.
 | `text` | `text` | Inline maths in single `$…$`. |
 | `heading` | `text` | `level` is stored but ignored; every heading renders the same size. |
 | `equation` | `latex`, `display` (bool) | Bare LaTeX; `$…$`/`$$…$$` wrappers are stripped automatically. `align` is unsupported — use `aligned`, `array`, `cases`, `pmatrix`. |
-| `image`, `diagram`, `graph` | `asset_path`, `alt_text`, `caption` | All three render identically. `asset_path` is the bare asset id (§8); a missing id renders a broken image. |
+| `image`, `graph` | `asset_path`, `alt_text`, `caption` | Asset-backed figure; `asset_path` is the bare asset id (§8). |
+| `diagram` | `figure_type`, `settings`, `alt_text`, `caption` **or** legacy asset keys | Prefer a transparent vector STEM figure object whenever the geometry is reconstructible; legacy asset-backed diagrams remain valid. |
 | `function` | `expression`, `x_min`, `x_max`, `y_min`, `y_max`, `x_label`, `y_label` | `expression` is the **right-hand side in maths notation, not LaTeX** (e.g. `x^2 - 3*x + 2`, max 160 chars). Bounds must be finite, increasing, and span at most 1e6. |
 | `table` | `columns` (string[]), `rows` (string[][]) | Row length must match `columns`. Without `columns` the block renders nothing. |
 | `list` | `items` (string[]), `ordered` (bool) | |
@@ -308,7 +308,38 @@ with no error anywhere** — the only protection is using these names verbatim.
 
 ---
 
-## 8. Images and assets
+## 8. Diagrams, images and assets
+
+### Vector STEM diagrams (preferred for reconstructible figures)
+
+Use `stem_figure()` for geometry that can be described faithfully as a small
+parameter object. The renderer produces a standalone transparent SVG with no
+white background. Supported presets are `triangle`, `vector`, `free_body`,
+`coordinate_grid`, `circuit`, `wave`, and `custom`. Presets accept compact
+settings such as points, labels, force arrays, axis labels, amplitude/cycles,
+or custom primitive elements. Put a concise `alt_text` on every figure.
+
+```python
+from qbx_lib import stem_figure
+
+body = [
+    stem_figure("free_body", {
+        "center": {"x": 240, "y": 140},
+        "forces": [
+            {"angle": -90, "length": 90, "label": "N"},
+            {"angle": 90, "length": 90, "label": "mg"},
+        ],
+    }, alt_text="A block with normal force upward and weight downward"),
+]
+```
+
+Do not use a vector preset to guess unreadable or information-dense source
+artwork. If geometry, labels, or data cannot be verified from the paper, keep
+the source figure as a packaged asset, add accurate alt text, and tag the
+question `action_required` when the source itself is incomplete. A vector
+diagram has no `assets` entry and does not require a `.qbx` bundle by itself.
+
+### Asset-backed figures
 
 - Keep the `image`/`diagram`/`graph` block where the figure appears and package
   the bytes as `assets/<asset_id>.<ext>` inside the `.qbx`. **The file name stem
@@ -395,7 +426,8 @@ correctly. Use its constructors rather than hand-rolling dictionaries:
 `function_graph(expression, x_min, x_max, y_min, y_max, …)`,
 `table(columns, rows, caption=None)`, `ulist(items)`, `olist(items)`,
 `code(language, src)`, `answer_area(lines)`, `answer_lines(marks)`,
-`image(asset_id, alt_text, block_type="image", caption=None)`, `page_break()`,
+`image(asset_id, alt_text, block_type="image", caption=None)`,
+`stem_figure(figure_type, settings=None, alt_text=None, caption=None)`, `page_break()`,
 `criteria(items)` (wraps a `list` block), `mcq_option(blocks, correct=False)`,
 `answer_letter(letter)`.
 
