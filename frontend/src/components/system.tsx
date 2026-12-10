@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../lib/utils.ts";
 import { Button } from "./ui/button.tsx";
 
@@ -73,13 +73,22 @@ export function InkLoader({
 
   return (
     <div className={cn("ink-loader", className)} role="status" aria-live="polite">
-      <span className={cn("ink-loader-mark font-display", markClassName)} aria-hidden="true">Q</span>
-      <div className="ink-stream" aria-hidden="true" style={progress == null ? undefined : { "--ink-progress": `${Math.max(0, Math.min(100, progress))}%` } as CSSProperties}>
-        <span className="ink-stream-base" />
-        {progress == null
-          ? <span className="ink-stream-current" />
-          : <span className="ink-stream-progress" />}
-      </div>
+      <span className={cn("ink-loader-mark", markClassName)} aria-hidden="true">
+        <svg className="ink-loader-logo" viewBox="0 -10 210 290" aria-hidden="true">
+          <path
+            className="ink-loader-trace-base"
+            d="M 177 48 A 78 78 0 1 0 177 126 L 177 218"
+            pathLength="1"
+          />
+          <path
+            className="ink-loader-trace"
+            d="M 177 48 A 78 78 0 1 0 177 126 L 177 218"
+            pathLength="1"
+          />
+          <circle className="ink-loader-dot-base" cx="177" cy="258" r="17" />
+          <circle className="ink-loader-dot" cx="177" cy="258" r="17" />
+        </svg>
+      </span>
       {progress != null && <span className="ink-loader-progress">About {Math.round(progress)}%</span>}
       <p className="label ink-loader-message">{messages[index % messages.length]}</p>
     </div>
