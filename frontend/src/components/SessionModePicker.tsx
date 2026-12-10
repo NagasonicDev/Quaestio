@@ -42,8 +42,8 @@ export function SessionModePicker({
               className={cn(
                 "cursor-pointer rounded-md border p-3 transition-colors focus-within:ring-1 focus-within:ring-ring",
                 selected
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:border-primary/60 hover:bg-accent/40",
+                  ? "border-primary bg-selected-surface"
+                  : "border-border hover:border-primary hover:bg-hover-surface",
                 off && "cursor-not-allowed opacity-50"
               )}
             >

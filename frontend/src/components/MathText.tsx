@@ -35,7 +35,7 @@ function GlossaryWord({ term, definition }: { term: string; definition: string }
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-sm bg-accent/70 px-1 font-medium text-accent-foreground decoration-2 underline underline-offset-2 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="rounded-sm bg-accent/70 px-1 font-medium text-accent-foreground decoration-2 underline underline-offset-2 transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {term}
       </button>

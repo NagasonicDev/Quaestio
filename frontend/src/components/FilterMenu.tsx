@@ -78,8 +78,8 @@ export function ToggleButton({
       className={cn(
         "flex w-full cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm font-medium text-foreground transition",
         enabled
-          ? "border-primary bg-primary/10"
-          : "border-border bg-surface/40 hover:bg-surface"
+          ? "border-primary bg-selected-surface"
+          : "border-border bg-surface/40 hover:bg-hover-surface"
       )}
     >
       <span
@@ -309,7 +309,7 @@ export function FilterMenu({
                       "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition",
                       active
                         ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                        : "text-muted-foreground hover:bg-hover-surface hover:text-foreground"
                     )}
                   >
                     <Icon className="size-4 shrink-0" aria-hidden />
