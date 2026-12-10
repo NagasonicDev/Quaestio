@@ -8,15 +8,15 @@ import { TourProvider, ImportTourProvider } from "./components/Tour.tsx";
 import { Layout } from "./components/Layout.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { GlossaryProvider } from "./components/GlossaryProvider.tsx";
-import { Dashboard } from "./pages/Dashboard.tsx";
-import { Browser } from "./pages/Browser.tsx";
-import { Practice } from "./pages/Practice.tsx";
-import { Quiz } from "./pages/Quiz.tsx";
-import { TestGenerator } from "./pages/TestGenerator.tsx";
-import { QuestionDetail } from "./pages/QuestionDetail.tsx";
-import { Import } from "./pages/Import.tsx";
-import { CourseSettings } from "./pages/CourseSettings.tsx";
-import { Settings } from "./pages/Settings.tsx";
+const Dashboard = lazy(() => import("./pages/Dashboard.tsx").then((m) => ({ default: m.Dashboard })));
+const Browser = lazy(() => import("./pages/Browser.tsx").then((m) => ({ default: m.Browser })));
+const Practice = lazy(() => import("./pages/Practice.tsx").then((m) => ({ default: m.Practice })));
+const Quiz = lazy(() => import("./pages/Quiz.tsx").then((m) => ({ default: m.Quiz })));
+const TestGenerator = lazy(() => import("./pages/TestGenerator.tsx").then((m) => ({ default: m.TestGenerator })));
+const QuestionDetail = lazy(() => import("./pages/QuestionDetail.tsx").then((m) => ({ default: m.QuestionDetail })));
+const Import = lazy(() => import("./pages/Import.tsx").then((m) => ({ default: m.Import })));
+const CourseSettings = lazy(() => import("./pages/CourseSettings.tsx").then((m) => ({ default: m.CourseSettings })));
+const Settings = lazy(() => import("./pages/Settings.tsx").then((m) => ({ default: m.Settings })));
 const AddCourse = lazy(() => import("./pages/AddCourse.tsx").then((m) => ({ default: m.AddCourse })));
 const Templates = lazy(() => import("./pages/Templates.tsx").then((m) => ({ default: m.Templates })));
 
@@ -57,21 +57,23 @@ export default function App() {
               </div>
             )}
             <ErrorBoundary>
-            <Routes>
-              <Route element={<TourProvider><ImportTourProvider><GlossaryProvider><Layout /></GlossaryProvider></ImportTourProvider></TourProvider>}>
-                <Route index element={<Dashboard />} />
-                <Route path="browse" element={<Browser />} />
-                <Route path="practice" element={<Practice />} />
-                <Route path="quiz" element={<Quiz />} />
-                <Route path="test-generator" element={<TestGenerator />} />
-                <Route path="questions/:questionId" element={<QuestionDetail />} />
-                <Route path="import" element={<Import />} />
-                <Route path="course-settings" element={<CourseSettings />} />
-                <Route path="settings" element={<Settings />} />
-                <Route path="add-course" element={<Suspense fallback={<div className="p-6 text-sm">Loading…</div>}><AddCourse /></Suspense>} />
-                <Route path="templates" element={<Suspense fallback={<div className="p-6 text-sm">Loading…</div>}><Templates /></Suspense>} />
-              </Route>
-            </Routes>
+            <Suspense fallback={<div className="p-6 text-sm">Loading…</div>}>
+              <Routes>
+                <Route element={<TourProvider><ImportTourProvider><GlossaryProvider><Layout /></GlossaryProvider></ImportTourProvider></TourProvider>}>
+                  <Route index element={<Dashboard />} />
+                  <Route path="browse" element={<Browser />} />
+                  <Route path="practice" element={<Practice />} />
+                  <Route path="quiz" element={<Quiz />} />
+                  <Route path="test-generator" element={<TestGenerator />} />
+                  <Route path="questions/:questionId" element={<QuestionDetail />} />
+                  <Route path="import" element={<Import />} />
+                  <Route path="course-settings" element={<CourseSettings />} />
+                  <Route path="settings" element={<Settings />} />
+                  <Route path="add-course" element={<AddCourse />} />
+                  <Route path="templates" element={<Templates />} />
+                </Route>
+              </Routes>
+            </Suspense>
             </ErrorBoundary>
           </HashRouter>
         </CourseProvider>

@@ -7,14 +7,24 @@ import {
   findUnreferencedAssetIds,
   referencedAssetIds,
 } from "./assets.ts";
-import { buildTestOutputs, deleteTestOutputs, ensureTestFileUrl, storeTestFiles, storeTestSolutionFile } from "./tests.ts";
 import { buildExamDocument, parseExamDocument } from "./examDocument.ts";
 import { dedupeQuestion, dedupeQuestions, questionFingerprint } from "./questionDedupe.ts";
 import { getAsset, getTestFile } from "./db/indexeddb.ts";
 import { contentHash } from "./storage.ts";
 import type { DocSection } from "./docx.ts";
-import { createRenderer } from "./paperRenderer.ts";
 import { logTiming } from "./timing.ts";
+
+type TestRuntime = typeof import("./tests.ts");
+let testRuntimePromise: Promise<TestRuntime> | null = null;
+
+function loadTestRuntime(): Promise<TestRuntime> {
+  return (testRuntimePromise ??= import("./tests.ts"));
+}
+
+async function deleteStoredTestOutputs(testId: string): Promise<void> {
+  const { deleteTestOutputs } = await loadTestRuntime();
+  await deleteTestOutputs(testId);
+}
 import type {
   AttemptInput,
   AttemptStatus,
@@ -373,7 +383,7 @@ export async function deleteCourse(courseId: string, onDeleted?: () => void): Pr
     } catch { /* malformed JSON - skip */ }
   }
   const tests = await all<SqlRow>("SELECT test_id FROM generated_test WHERE course_id = ?", [courseId]);
-  for (const row of tests) await deleteTestOutputs(String(row.test_id));
+  for (const row of tests) await deleteStoredTestOutputs(String(row.test_id));
 
   const sources = await all<SqlRow>(
     "SELECT DISTINCT source_id FROM question WHERE course_id = ? AND source_id IS NOT NULL",
@@ -1870,7 +1880,7 @@ export async function clearQuestions(courseId: string): Promise<void> {
   );
 
   const tests = await all<SqlRow>("SELECT test_id FROM generated_test WHERE course_id = ?", [courseId]);
-  for (const row of tests) await deleteTestOutputs(row.test_id);
+  for (const row of tests) await deleteStoredTestOutputs(row.test_id);
   await run("DELETE FROM generated_test WHERE course_id = ?", [courseId]);
   await run(
     "DELETE FROM import_question WHERE import_job_id IN (SELECT import_job_id FROM import_job WHERE course_id = ?)",
@@ -3930,6 +3940,7 @@ export async function generateTest(
   });
   const renderStart = performance.now();
   performance.mark(`${timingPrefix}:render-and-export:start`);
+  const { buildTestOutputs, ensureTestFileUrl, storeTestFiles } = await loadTestRuntime();
   const files = await buildTestOutputs({
     testId,
     title,
@@ -4003,6 +4014,7 @@ export async function listTests(courseId: string, limit: number = 20): Promise<G
     `SELECT * FROM generated_test WHERE course_id = ? ORDER BY created_at DESC LIMIT ?`,
     [courseId, limit]
   );
+  const { ensureTestFileUrl } = await loadTestRuntime();
   return Promise.all(
     rows.map(async (r) => {
       const [testUrl, previewUrl, solutions] = await Promise.all([
@@ -4067,8 +4079,10 @@ export async function generateTestSolutions(testId: string, onProgress?: (comple
       legacy: true,
     });
   }
+  const { createRenderer } = await import("./paperRenderer.ts");
   const renderer = createRenderer(String(row.format));
   const output = await renderer.renderSolutions(doc, new Map(), onProgress);
+  const { storeTestSolutionFile } = await loadTestRuntime();
   await storeTestSolutionFile(testId, output);
   // Single write: flag the solutions as present, and freeze a legacy test's
   // first solutions build as its snapshot (existing snapshots are never rewritten).
@@ -4129,6 +4143,7 @@ export async function rerenderTest(
     questionNumbers: item.questionNumbers,
   })) as any;
   const questions = sections.flatMap((section) => section.questions);
+  const { buildTestOutputs, storeTestFiles } = await loadTestRuntime();
   const files = await buildTestOutputs({
     testId,
     title: String(row.title),
@@ -4159,7 +4174,7 @@ export async function rerenderTest(
 
 
 export async function deleteTest(testId: string): Promise<void> {
-  await deleteTestOutputs(testId);
+  await deleteStoredTestOutputs(testId);
   await run("DELETE FROM generated_test WHERE test_id = ?", [testId]);
 }
 
