@@ -1166,9 +1166,9 @@ input[type="range"] {
 /* Supplied quaestio identity system: Q/chat mark, Plus Jakarta Sans, and the
    ink navy / indigo / mint / cloud / slate palette. */
 :root {
-  --brand-ink: #172033;
-  --brand-ink-deep: #101726;
-  --brand-paper: #f7f8fc;
+  --brand-ink: #ffffff;
+  --brand-ink-deep: #172033;
+  --brand-paper: #172033;
   --brand-coral: #5268d8;
   --brand-mint: #65c7ae;
   --background: #f7f8fc;
@@ -1189,12 +1189,12 @@ input[type="range"] {
   --input: #d3daea;
   --ring: #5268d8;
   --surface: #ffffff;
-  --sidebar: #172033;
-  --sidebar-foreground: #f7f8fc;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #172033;
   --sidebar-primary: #5268d8;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #25314a;
-  --sidebar-border: rgba(247, 248, 252, 0.14);
+  --sidebar-accent: #eef1f8;
+  --sidebar-border: #dfe5f1;
   --editorial-ink: #172033;
   --editorial-ink-soft: #25314a;
   --editorial-accent: #5268d8;
