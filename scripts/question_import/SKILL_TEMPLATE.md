@@ -46,13 +46,7 @@ row is enforced by `scripts/audit_qbx.py`.
 
 ## STEM diagrams
 
-When a maths, physics, or other STEM figure is reconstructible from verified
-geometry, prefer `stem_figure()` from `qbx_lib` over extracting a screenshot.
-It stores a compact `diagram` object and the app renders a transparent SVG
-with no background. Supported presets are `triangle`, `vector`, `free_body`,
-`coordinate_grid`, `circuit`, `wave`, and `custom`. Use accurate `alt_text`;
-use a packaged asset and `action_required` instead when the source contains
-visual data that cannot be safely reconstructed.
+{{STEM_DIAGRAM_GUIDE}}
 
 `notes` is **dropped on import**. To flag a gap for follow-up, tag the question
 `action_required` and report it in your delivery summary.
