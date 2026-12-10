@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { PageHeader, Panel, PanelHead } from "../components/system.tsx";
+import { LoadingOverlay, PageHeader, Panel, PanelHead } from "../components/system.tsx";
 import { CreateCourseForm } from "../components/CreateCourseForm.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { templatesByCategory, type CourseTemplate } from "../lib/courseTemplates.ts";
@@ -21,6 +21,13 @@ export function AddCourse() {
 
   return (
     <div className="space-y-6">
+      {install.isPending && install.progress && (
+        <LoadingOverlay
+          title={install.progress.stage}
+          detail="Your new course is being assembled on this device. You can continue when setup is complete."
+          progress={install.progress.percent}
+        />
+      )}
       <PageHeader
         eyebrow="Course"
         title="Add course"

@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { questionImportScripts, questionImportSkillTemplate, questionImportWorkflow } from "./questionImportAssets.ts";
+import { questionImportScripts, questionImportSkillTemplate, questionImportStemDiagramGuide, questionImportWorkflow } from "./questionImportAssets.ts";
 import { importConventionsMarkdown, checkConventionsScript, importAuthoringRules } from "./importConventions.ts";
 import * as idb from "./db/indexeddb.ts";
 import { deleteUnclaimedAssetBlobs, deleteUnreferencedAssetBlob, findUnreferencedAssetIds } from "./assets.ts";
@@ -96,6 +96,7 @@ function skillSubstitutions(config: CourseFullConfig, instructionsMarkdown: stri
     CLASSIFICATION_RULES: config.allow_multi_classification
       ? "List several nodes when the question genuinely spans them, in most-specific-first order."
       : "Pick exactly one node - this course allows only one per question.",
+    STEM_DIAGRAM_GUIDE: questionImportStemDiagramGuide.trim(),
     COURSE_INSTRUCTIONS: instructionsMarkdown.trim() || "_(none recorded)_",
     WORKFLOW: questionImportWorkflow,
   };
@@ -105,6 +106,10 @@ function renderSkillMarkdown(substitutions: Record<string, string>): string {
   let out = questionImportSkillTemplate;
   for (const [key, value] of Object.entries(substitutions)) {
     out = out.split(`{{${key}}}`).join(value);
+  }
+  const unresolved = out.match(/\{\{[A-Z_]+\}\}/g);
+  if (unresolved) {
+    throw new Error(`Skill template has unresolved placeholders: ${[...new Set(unresolved)].join(", ")}`);
   }
   return out;
 }

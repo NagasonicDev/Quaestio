@@ -32,6 +32,7 @@ import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
 import { dismissTestGeneration, useTestGenerationTask } from "../lib/testGenerationTask.ts";
 import { dismissNotification, useNotifications } from "../lib/notifications.ts";
 import { navTourTarget } from "../lib/tour.ts";
+import { LoadingScreen } from "./system.tsx";
 
 const CourseOnboardingFallback = lazy(() =>
   import("./CourseOnboarding.tsx").then((m) => ({ default: m.CourseOnboarding }))
@@ -342,7 +343,7 @@ export function Layout() {
             {courseId && <RecentQuestionsSidebar variant="rail" />}
             <main className="min-w-0">
               {!courseId && !["/", "/add-course", "/templates", "/marking-trial"].includes(location.pathname) ? (
-                <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+                <Suspense fallback={<LoadingScreen title="Preparing your workspace…" detail="Loading the tools you need to get started." />}>
                   <CourseOnboardingFallback />
                 </Suspense>
               ) : (

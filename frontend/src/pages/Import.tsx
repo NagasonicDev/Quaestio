@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, type ImportResponse } from "../api/client.ts";
 import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
 import { useCourseConfig } from "../hooks/useCourseConfig.ts";
-import { PageHeader, Panel, PanelHead, Meta } from "../components/system.tsx";
+import { LoadingOverlay, PageHeader, Panel, PanelHead, Meta } from "../components/system.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Upload, FileJson } from "lucide-react";
 import { deleteUnclaimedAssetBlobs } from "../lib/assets.ts";
@@ -18,6 +18,8 @@ export function Import() {
 
   const [fileNames, setFileNames] = useState<string[]>([]);
   const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState(0);
+  const [importStage, setImportStage] = useState("Preparing question import");
   const [results, setResults] = useState<Array<{ name: string; result: ImportResponse }>>([]);
 
   async function handleFiles(files: FileList | null) {
@@ -26,18 +28,27 @@ export function Import() {
     setFileNames(selected.map((file) => file.name));
     setResults([]);
     setImporting(true);
+    setImportProgress(0);
+    setImportStage(`Preparing ${selected.length} file${selected.length === 1 ? "" : "s"}`);
     beginHeavyTask();
     const nextResults: Array<{ name: string; result: ImportResponse }> = [];
     const nextErrors: Array<{ name: string; error: string }> = [];
     try {
-      for (const file of selected) {
+      for (const [index, file] of selected.entries()) {
+        const start = (index / selected.length) * 100;
+        const finish = ((index + 1) / selected.length) * 100;
+        setImportProgress(start);
+        setImportStage(`Reading ${file.name}`);
         let parsed: Record<string, any> | null = null;
         try {
           parsed = file.name.toLowerCase().endsWith(".qbx")
             ? await parseQuestionBundleBlob(file)
             : JSON.parse(await file.text());
+          setImportProgress(start + (finish - start) * 0.45);
+          setImportStage(`Adding questions from ${file.name}`);
           const res = await api.importJson(courseId, parsed!);
           nextResults.push({ name: file.name, result: res });
+          setImportProgress(finish);
           if (res.imported_count > 0) {
             qc.invalidateQueries({ queryKey: ["questions", courseId] });
             qc.invalidateQueries({ queryKey: ["question-counts", courseId] });
@@ -67,6 +78,8 @@ export function Import() {
     } finally {
       endHeavyTask();
       setImporting(false);
+      setImportProgress(0);
+      setImportStage("Preparing question import");
     }
   }
 
@@ -76,6 +89,13 @@ export function Import() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      {importing && (
+        <LoadingOverlay
+          title={importStage}
+          detail={`${fileNames.length} file${fileNames.length === 1 ? "" : "s"} are being validated and added to ${config.name}.`}
+          progress={importProgress}
+        />
+      )}
       <PageHeader
         eyebrow="Bulk intake"
         title="Import questions"

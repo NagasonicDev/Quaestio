@@ -49,6 +49,72 @@ export function LoadingState({
   );
 }
 
+export function ProgressBar({
+  value,
+  label = "Loading progress",
+  className,
+}: {
+  value?: number;
+  label?: string;
+  className?: string;
+}) {
+  const boundedValue = value == null ? undefined : Math.max(0, Math.min(100, value));
+  return (
+    <div
+      className={cn("progress-bar", className)}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      {...(boundedValue == null ? {} : { "aria-valuenow": Math.round(boundedValue) })}
+    >
+      <div
+        className={cn("progress-bar-fill", boundedValue == null && "progress-bar-fill-indeterminate")}
+        style={boundedValue == null ? undefined : { width: `${boundedValue}%` }}
+      />
+    </div>
+  );
+}
+
+export function LoadingScreen({
+  title = "Opening Quaestio…",
+  detail = "Preparing your study workspace on this device.",
+  progress,
+  className,
+}: {
+  title?: string;
+  detail?: string;
+  progress?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn("loading-screen", className)} role="status" aria-live="polite">
+      <div className="loading-screen-inner">
+        <InkLoader messages={[title]} progress={progress} />
+        <p className="loading-screen-detail">{detail}</p>
+      </div>
+    </div>
+  );
+}
+
+export function LoadingOverlay({
+  title,
+  detail,
+  progress,
+}: {
+  title: string;
+  detail?: string;
+  progress?: number;
+}) {
+  return (
+    <div className="loading-overlay" role="status" aria-live="polite" aria-modal="true">
+      <div className="loading-overlay-card">
+        <LoadingScreen title={title} detail={detail} progress={progress} className="loading-screen-overlay" />
+      </div>
+    </div>
+  );
+}
+
 export function InkLoader({
   messages = ["Quaestio is pondering…"],
   className,
@@ -89,7 +155,12 @@ export function InkLoader({
           <circle className="ink-loader-dot" cx="177" cy="258" r="17" />
         </svg>
       </span>
-      {progress != null && <span className="ink-loader-progress">About {Math.round(progress)}%</span>}
+      {progress != null && (
+        <div className="ink-loader-progress-wrap">
+          <span className="ink-loader-progress">About {Math.round(progress)}%</span>
+          <ProgressBar value={progress} label="Loading progress" />
+        </div>
+      )}
       <p className="label ink-loader-message">{messages[index % messages.length]}</p>
     </div>
   );

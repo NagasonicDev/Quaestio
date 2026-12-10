@@ -35,6 +35,7 @@ REPO = Path(__file__).resolve().parent.parent
 COMMON_SKILL_DIR = REPO / "scripts" / "question_import"
 TEMPLATE_NAME = "SKILL_TEMPLATE.md"
 WORKFLOW_NAME = "WORKFLOW.md"
+STEM_GUIDE_NAME = "STEM_DIAGRAM_GUIDE.md"
 INSTRUCTIONS_NAME = "course-instructions.md"
 SCHEMA_NAME = "import-schema.json"
 SKILL_NAME = "SKILL.md"
@@ -68,6 +69,17 @@ def workflow_text() -> str:
     if missing:
         raise SystemExit(f"{WORKFLOW_NAME} is missing {missing}; restore the "
                          f"quality contract before generating skills")
+    return text
+
+
+def stem_diagram_guide() -> str:
+    """The shared vector-diagram decision guide, refusing an empty guide."""
+    text = read(COMMON_SKILL_DIR / STEM_GUIDE_NAME).strip()
+    required = ("stem_figure()", "free_body", "action_required", "packaged asset")
+    missing = [phrase for phrase in required if phrase not in text]
+    if missing:
+        raise SystemExit(f"{STEM_GUIDE_NAME} is missing {missing}; restore the "
+                         "diagram import contract before generating skills")
     return text
 
 
@@ -189,6 +201,7 @@ def skill_substitutions(*, course_name: str, course_id: str,
             "most-specific-first order."
             if allow_multi_classification else
             "Pick exactly one node — this course allows only one per question."),
+        "STEM_DIAGRAM_GUIDE": stem_diagram_guide(),
         "COURSE_INSTRUCTIONS": instructions_markdown.strip() or "_(none recorded)_",
     }
 

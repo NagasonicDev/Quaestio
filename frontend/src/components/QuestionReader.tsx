@@ -9,6 +9,7 @@ import { formatQuestionType } from "../lib/questionTypes.ts";
 import { Meta, Panel } from "./system.tsx";
 import { MathText, normalizeEquationLatex } from "./MathText.tsx";
 import { FunctionGraphPreview } from "./FunctionGraphPreview.tsx";
+import { StemFigure } from "./StemFigure.tsx";
 import { flattenQuestionParts } from "../lib/questionParts.ts";
 
 function AssetImage({ assetPath, alt }: { assetPath: string; alt?: string | null }) {
@@ -55,7 +56,6 @@ function Block({ block }: { block: ContentBlock }) {
       );
 
     case "image":
-    case "diagram":
     case "graph":
       return (
         <figure className="my-2">
@@ -63,6 +63,18 @@ function Block({ block }: { block: ContentBlock }) {
           {c.caption && (
             <figcaption className="mt-1 text-[13px] text-muted-foreground">{c.caption}</figcaption>
           )}
+        </figure>
+      );
+
+    case "diagram":
+      return c.figure_type ? (
+        <figure className="my-2">
+          <StemFigure content={c} />
+        </figure>
+      ) : (
+        <figure className="my-2">
+          <AssetImage assetPath={c.asset_path ?? ""} alt={c.alt_text ?? ""} />
+          {c.caption && <figcaption className="mt-1 text-[13px] text-muted-foreground">{c.caption}</figcaption>}
         </figure>
       );
 

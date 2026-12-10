@@ -8,6 +8,7 @@ import { TourProvider, ImportTourProvider } from "./components/Tour.tsx";
 import { Layout } from "./components/Layout.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { GlossaryProvider } from "./components/GlossaryProvider.tsx";
+import { LoadingScreen } from "./components/system.tsx";
 const Dashboard = lazy(() => import("./pages/Dashboard.tsx").then((m) => ({ default: m.Dashboard })));
 const Browser = lazy(() => import("./pages/Browser.tsx").then((m) => ({ default: m.Browser })));
 const Practice = lazy(() => import("./pages/Practice.tsx").then((m) => ({ default: m.Practice })));
@@ -57,7 +58,7 @@ export default function App() {
               </div>
             )}
             <ErrorBoundary>
-            <Suspense fallback={<div className="p-6 text-sm">Loading…</div>}>
+            <Suspense fallback={<LoadingScreen title="Opening Quaestio…" detail="Loading the next part of your study workspace." />}>
               <Routes>
                 <Route element={<TourProvider><ImportTourProvider><GlossaryProvider><Layout /></GlossaryProvider></ImportTourProvider></TourProvider>}>
                   <Route index element={<Dashboard />} />

@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Textarea } from "./ui/textarea.tsx";
 import { normalizeEquationLatex } from "./MathText.tsx";
 import { FunctionGraphPreview } from "./FunctionGraphPreview.tsx";
+import { StemFigure } from "./StemFigure.tsx";
 import { DEFAULT_FUNCTION_GRAPH } from "../lib/functionGraph.ts";
 
 export interface EditableBlock {
@@ -50,7 +51,7 @@ export function emptyBlock(type: BlockType): EditableBlock {
     heading: { text: "", level: 3 },
     equation: { latex: "", display: true },
     image: { asset_path: "", alt_text: "", caption: "" },
-    diagram: { asset_path: "", alt_text: "", caption: "" },
+    diagram: { figure_type: "triangle", settings: { width: 480, height: 280 }, alt_text: "Triangle diagram", caption: "" },
     graph: { asset_path: "", alt_text: "", caption: "" },
     function: { expression: DEFAULT_FUNCTION_GRAPH.expression, x_min: DEFAULT_FUNCTION_GRAPH.xMin, x_max: DEFAULT_FUNCTION_GRAPH.xMax, y_min: DEFAULT_FUNCTION_GRAPH.yMin, y_max: DEFAULT_FUNCTION_GRAPH.yMax, x_label: DEFAULT_FUNCTION_GRAPH.xLabel, y_label: DEFAULT_FUNCTION_GRAPH.yLabel, caption: "" },
     table: { columns: ["", ""], rows: [["", ""]] },
@@ -312,9 +313,16 @@ function BlockFields({ block, onChange }: { block: EditableBlock; onChange: (con
       );
 
     case "image":
-    case "diagram":
     case "graph":
       return <ImageBlockFields content={c} onChange={set} />;
+
+    case "diagram":
+      return c.figure_type ? (
+        <div className="space-y-2">
+          <StemFigure content={c} editable onChange={onChange} />
+          <Input value={c.caption ?? ""} onChange={(e) => set({ caption: e.target.value })} placeholder="Caption (optional)" />
+        </div>
+      ) : <ImageBlockFields content={c} onChange={set} />;
 
     case "function":
       return (

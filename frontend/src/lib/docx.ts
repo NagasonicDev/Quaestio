@@ -27,6 +27,7 @@ import { contentOf, formatMarks, formatSourceBracket, marksLabel, solutionSlots,
 import { inlineMathImageId, resolveEquations, resolveImages, yieldToUi, type ResolvedImage } from "./resolvers.ts";
 import { latexToPlain, splitRichTokens } from "./mathText.ts";
 import { logTiming } from "./timing.ts";
+import { isStemFigureContent, normalizeStemFigure, stemFigureSvg } from "./stemFigures.ts";
 import { DEFAULT_EXAM_PROFILE, type ExamProfile } from "./examProfile.ts";
 import {
   EXAM,
@@ -117,6 +118,17 @@ function imageRun(img: ResolvedImage): ImageRun {
     type,
     data: img.data,
     transformation: { width: img.widthPx, height: img.heightPx },
+  });
+}
+
+function stemSvgRun(content: Record<string, any>): ImageRun {
+  const figure = normalizeStemFigure(content);
+  const fallback = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 8, 215, 99, 248, 207, 192, 240, 31, 0, 5, 0, 1, 255, 137, 153, 61, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+  return new ImageRun({
+    type: "svg",
+    data: new TextEncoder().encode(stemFigureSvg(content)),
+    fallback: { type: "png", data: fallback },
+    transformation: { width: figure.width, height: figure.height },
   });
 }
 
@@ -224,7 +236,6 @@ function renderBlock(
       break;
     }
     case "image":
-    case "diagram":
     case "graph":
     case "function": {
       const path = contentOf(block, "asset_path");
@@ -267,6 +278,22 @@ function renderBlock(
               spacing: { after: inches(0.18) },
             })
           );
+        }
+      }
+      break;
+    }
+    case "diagram": {
+      const caption = contentOf(block, "caption");
+      if (isStemFigureContent(block.content)) {
+        out.push(new Paragraph({ children: [stemSvgRun(block.content)], alignment: AlignmentType.CENTER, spacing: caption ? undefined : { after: inches(0.18) } }));
+        if (caption) out.push(new Paragraph({ children: [runProps({ text: String(caption), italics: true, sizePt: 9, color: GRAY })], alignment: AlignmentType.CENTER, spacing: { after: inches(0.18) } }));
+      } else {
+        const path = contentOf(block, "asset_path");
+        const resolved = lookup(block);
+        if (!resolved) out.push(new Paragraph({ children: [runProps({ text: `[missing image: ${typeof path === "string" ? path : ""}]`, italics: true })] }));
+        else {
+          out.push(new Paragraph({ children: [imageRun(resolved)], alignment: AlignmentType.CENTER }));
+          if (caption) out.push(new Paragraph({ children: [runProps({ text: String(caption), italics: true, sizePt: 9, color: GRAY })], alignment: AlignmentType.CENTER }));
         }
       }
       break;
@@ -889,4 +916,3 @@ export async function buildDocxSolutions(title: string, sections: DocSection[], 
   onProgress?.(totalWork(), totalWork());
   return blob;
 }
-

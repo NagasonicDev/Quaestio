@@ -5,7 +5,7 @@ import { BookOpen, Shuffle } from "lucide-react";
 import { api } from "../api/client.ts";
 import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
 import { useCourseConfig } from "../hooks/useCourseConfig.ts";
-import { LoadingState, PageHeader, Panel, PanelHead, Stat, MiniRows, Bars } from "../components/system.tsx";
+import { LoadingScreen, LoadingState, PageHeader, Panel, PanelHead, Stat, MiniRows, Bars } from "../components/system.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { NodeTree, flattenCounts } from "../components/NodeTree.tsx";
 const CourseOnboarding = lazy(() => import("../components/CourseOnboarding.tsx").then((m) => ({ default: m.CourseOnboarding })));
@@ -40,7 +40,7 @@ export function Dashboard() {
 
   if (!courseId) {
     return (
-      <Suspense fallback={<LoadingState label="Loading…" />}>
+      <Suspense fallback={<LoadingScreen title="Preparing your workspace…" detail="Loading the first-run setup tools." />}>
         <CourseOnboarding />
       </Suspense>
     );
