@@ -53,7 +53,7 @@ export function RecentQuestionsSidebar({ variant }: { variant: "rail" | "inline"
             <Link
               key={item.question_id}
               to={revealed ? `/questions/${item.question_id}?revealed=1` : `/questions/${item.question_id}`}
-              className="block rounded-md p-2.5 transition hover:bg-surface"
+              className="block rounded-md p-2.5 transition hover:bg-hover-surface"
             >
               <div className="mb-1 flex items-center gap-2">
                 <span

@@ -61,7 +61,7 @@ export function SaveStatusIndicator() {
         aria-describedby="save-status-tooltip"
         aria-live="polite"
         className={cn(
-          "inline-flex size-7 items-center justify-center rounded-full outline-none transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex size-7 items-center justify-center rounded-full outline-none transition-colors hover:bg-hover-surface focus-visible:ring-2 focus-visible:ring-ring",
           isSaving ? "text-muted-foreground" : "text-success"
         )}
       >

@@ -156,7 +156,7 @@ export function StimulusManager({ courseId, onSelect }: StimulusManagerProps) {
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    className="text-destructive hover:bg-destructive-surface hover:text-destructive"
                     title="Delete stimulus"
                     onClick={() => handleDelete(stimulus)}
                   >

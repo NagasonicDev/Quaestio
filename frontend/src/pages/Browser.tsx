@@ -252,7 +252,7 @@ export function Browser() {
             <Link
               key={item.question_id}
               to={`/questions/${item.question_id}`}
-              className="panel block p-4 transition hover:-translate-y-px hover:bg-surface"
+              className="panel block p-4 transition hover:-translate-y-px hover:bg-hover-surface"
             >
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Meta><span className="font-mono">{item.question_id}</span></Meta>
