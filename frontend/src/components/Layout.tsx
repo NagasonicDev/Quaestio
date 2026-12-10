@@ -126,10 +126,10 @@ function SidebarNavigation({ groups, onNavigate }: { groups: NavGroup[]; onNavig
 function BrandLockup({ compact = false }: { compact?: boolean }) {
   return (
     <span className={cn("brand-lockup", compact && "brand-lockup-compact")}>
-      <img className="brand-mark" src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
       <span className="brand-copy">
         <span className="brand-wordmark">
-          Quaestio<span className="brand-wordmark-dot" aria-hidden="true">.</span>
+          <img className="brand-inline-mark" src={BRAND_MARK_SRC} alt="" aria-hidden="true" />
+          <span>uaestio</span>
         </span>
         {!compact && <span className="brand-tagline">question bank · study workspace</span>}
       </span>
