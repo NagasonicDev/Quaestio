@@ -44,6 +44,16 @@ row is enforced by `scripts/audit_qbx.py`.
 | Empty bundle | Never deliver a bundle with zero questions. If the paper has no extractable questions, deliver nothing and report why. |
 | Unknown values | Never invent a type, tag, difficulty level, block type or node — each one either rejects the question or renders nothing at all. |
 
+## STEM diagrams
+
+When a maths, physics, or other STEM figure is reconstructible from verified
+geometry, prefer `stem_figure()` from `qbx_lib` over extracting a screenshot.
+It stores a compact `diagram` object and the app renders a transparent SVG
+with no background. Supported presets are `triangle`, `vector`, `free_body`,
+`coordinate_grid`, `circuit`, `wave`, and `custom`. Use accurate `alt_text`;
+use a packaged asset and `action_required` instead when the source contains
+visual data that cannot be safely reconstructed.
+
 `notes` is **dropped on import**. To flag a gap for follow-up, tag the question
 `action_required` and report it in your delivery summary.
 

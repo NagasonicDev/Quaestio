@@ -56,3 +56,17 @@ The final shell uses a deep ink navigation rail and warm paper canvas rather tha
 - Keep `frontend/public/manus-routes.json` as the route manifest; no new routes or services are required.
 - Add `frontend/public/quaestio-mark.svg` as the canonical brand asset, reuse it for the favicon and project logo metadata, and use the same lockup component in the desktop rail and mobile top bar.
 - Add a shared branded loading system: a first-paint loader in `frontend/index.html`, a full route-level Suspense loading screen, and reusable accessible progress bars/overlays for template installation, course-bundle import, and question import. Keep existing generation and notification progress, but replace remaining plain loading text fallbacks with the shared treatment.
+
+## Inbuilt STEM diagram system
+
+The existing `diagram` content block becomes dual-mode. Legacy content with `asset_path` keeps the current image renderer. Vector content has `figure_type` plus a compact `settings` object and is rendered as a standalone transparent SVG, following the parameterised generator approach in [STEM Figures](https://github.com/teacherdotdev/stem-figures). The output is a real object in the question flow: no screenshot, no page background, no external image or network dependency, and no base64 asset in the imported question.
+
+`frontend/src/lib/stemFigures.ts` owns the serialisable schema, safe normalisation, geometry helpers, and SVG string export. `frontend/src/components/StemFigure.tsx` owns the live reader and authoring surface. The first built-in presets cover triangles, free-body diagrams, vector diagrams, coordinate grids, circuits, waves, and arbitrary custom primitives. Figures use crisp line/shape/text primitives, label-aware placement, explicit viewBoxes, accessible labels, and black-first defaults that remain legible in monochrome. Optional colour is additive, not semantic.
+
+The import toolchain gains a `stem_figure()` constructor in `scripts/question_import/qbx_lib.py`. `WORKFLOW.md` teaches agents to use vector diagrams whenever the paper's figure can be reconstructed from geometry, keeping JSON small and avoiding crop/OCR/base64 work. When a figure contains information that cannot be safely reconstructed, agents continue to use a verified `.qbx` asset and tag unresolved cases as before. Existing question, stimulus, database, and asset persistence need no migration because content JSON is already extensible.
+
+Vector diagrams render in `QuestionReader`, the block editor, HTML paper/solution output, and DOCX output as SVG media. Existing asset-backed diagrams remain unchanged. Focused tests cover schema normalisation, transparent SVG output, representative presets, legacy fallback, and export paths.
+
+## Project structure
+
+`frontend/src/lib/stemFigures.ts` is pure and browser-safe. `frontend/src/components/StemFigure.tsx` provides the preview/editor. `QuestionReader.tsx` and `BlockEditor.tsx` place the object in reading and authoring flows. `examHtml.ts`, `docx.ts`, and `resolvers.ts` keep generated papers consistent with the live reader. `scripts/question_import/qbx_lib.py` and `scripts/question_import/WORKFLOW.md` define the compact import-agent contract. No new route or server feature is required.

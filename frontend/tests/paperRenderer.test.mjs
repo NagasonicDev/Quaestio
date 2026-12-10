@@ -101,6 +101,23 @@ test("resolveImages is shared: renderers use the passed asset map", async () => 
   assert.match(html, /src="data:image\/png;base64,/);
 });
 
+test("vector diagrams stay transparent SVG objects across exports", async () => {
+  const withDiagram = doc({
+    sections: [{ label: null, questions: [question({
+      body: [{ block_id: "stem", slot: "body", position: 0, block_type: "diagram", content: {
+        figure_type: "triangle", settings: { width: 240, height: 140 }, alt_text: "Triangle ABC",
+      } }],
+    })] }],
+  });
+  const html = await (await htmlRenderer.renderPaper(withDiagram, new Map())).text();
+  assert.match(html, /<svg[^>]+aria-label="Triangle ABC"/);
+  assert.doesNotMatch(html, /fill="white"/i);
+  const blob = await docxRenderer.renderPaper(withDiagram, new Map());
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  const svgFiles = Object.keys(zip.files).filter((name) => name.startsWith("word/media/") && name.endsWith(".svg"));
+  assert.ok(svgFiles.length >= 1, "DOCX should contain native SVG media");
+});
+
 test("an inline maths image is placed at its natural size in the docx", async () => {
   // Same box as the HTML test: 30x20 must survive into the docx extent, or the
   // maths prints smaller than the text it sits beside.
