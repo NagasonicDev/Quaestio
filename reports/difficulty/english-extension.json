@@ -1,0 +1,36 @@
+{
+  "template_id": "english-extension",
+  "question_count": 20,
+  "before_counts": {
+    "4": 20
+  },
+  "after_counts": {
+    "5": 7,
+    "6": 13
+  },
+  "changed_count": 20,
+  "changed_question_ids": [
+    "ee2020_q1",
+    "ee2020_q2",
+    "ee2021_q1",
+    "ee2021_q2a",
+    "ee2021_q2b",
+    "ee2021_q2c",
+    "ee2021_q2d",
+    "ee2021_q2e",
+    "ee2022_q1",
+    "ee2022_q2",
+    "ee2023_q1",
+    "ee2023_q2a",
+    "ee2023_q2b",
+    "ee2023_q2c",
+    "ee2023_q2d",
+    "ee2023_q2e",
+    "ee2024_q1",
+    "ee2024_q2",
+    "ee2025_q1",
+    "ee2025_q2"
+  ],
+  "rationale": "For English Extension, Band 5 covers substantial but comparatively conventional multi-text analysis/evaluation requiring a sustained argument across prescribed and related texts. Band 6 is reserved for extended responses that add an unfamiliar or dense stimulus, require creative design or transformation, demand synthesis across several linked requirements, or require a nuanced, independently supported line of reasoning; the 25-mark HSC tasks here meet that threshold when their stimulus/creative demands make the route materially less direct.",
+  "unresolved_ids": []
+}
