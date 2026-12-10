@@ -176,7 +176,7 @@ export function BlockEditor({ label, blocks, onChange, note }: BlockEditorProps)
                     <ArrowDown />
                   </Button>
                   <Button type="button" variant="ghost" size="icon" onClick={() => remove(block.tempId)}
-                    className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive" title="Remove block">
+                    className="h-7 w-7 text-destructive hover:bg-destructive-surface hover:text-destructive" title="Remove block">
                     <Trash2 />
                   </Button>
                 </div>
@@ -255,7 +255,7 @@ function ImageBlockFields({ content, onChange }: { content: Record<string, any>;
           </label>
         </div>
       ) : (
-        <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-border px-3 py-5 text-sm text-muted-foreground hover:bg-surface">
+        <label className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-border px-3 py-5 text-sm text-muted-foreground hover:bg-hover-surface">
           {uploading ? "Uploading…" : "Click to upload an image"}
           <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => handleFile(e.target.files?.[0] ?? null)} />
         </label>

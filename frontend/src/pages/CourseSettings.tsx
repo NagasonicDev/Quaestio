@@ -239,7 +239,7 @@ export function CourseSettings() {
                 ["tags", "Tags", Tags],
                 ["scope", "What's included", ListChecks],
               ] as const).map(([key, label, Icon]) => (
-                <button key={key} type="button" onClick={() => setExportTab(key)} aria-current={exportTab === key ? "page" : undefined} className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition ${exportTab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-surface hover:text-foreground"}`}>
+                <button key={key} type="button" onClick={() => setExportTab(key)} aria-current={exportTab === key ? "page" : undefined} className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition ${exportTab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-hover-surface hover:text-foreground"}`}>
                   <Icon className="size-4 shrink-0" aria-hidden /><span className="min-w-0 flex-1">{label}</span>
                 </button>
               ))}

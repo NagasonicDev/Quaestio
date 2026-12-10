@@ -247,8 +247,8 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
                   }}
                   className={cn(
                     "flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition",
-                    index === activeIndex ? "bg-accent" : "hover:bg-accent/60",
-                    isActive && "text-accent-foreground"
+                    index === activeIndex ? "bg-selected-surface text-primary" : "hover:bg-hover-surface",
+                    isActive && "text-primary"
                   )}
                 >
                   <span
@@ -275,7 +275,7 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
               setOpen(false);
               fileInputRef.current?.click();
             }}
-            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
+            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-primary transition hover:bg-hover-surface hover:text-primary"
           >
             <Upload className="size-4" />
             Import course
@@ -286,7 +286,7 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
               setOpen(false);
               navigate("/add-course");
             }}
-            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
+            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-primary transition hover:bg-hover-surface hover:text-primary"
           >
             <Plus className="size-4" />
             New course

@@ -49,7 +49,7 @@ export default function App() {
                 <span>Newer data is available from another tab. Reload to use it.</span>
                 <button
                   type="button"
-                  className="rounded-md border border-border px-3 py-1 text-sm font-medium"
+                  className="rounded-md border border-border px-3 py-1 text-sm font-medium transition-colors hover:bg-hover-surface"
                   onClick={() => window.location.reload()}
                 >
                   Reload
