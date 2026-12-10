@@ -18,17 +18,17 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="page-header mb-8 flex flex-col gap-4 sm:p-0 md:flex-row md:items-end md:justify-between">
+    <header className="page-header flex flex-col gap-3 sm:p-0 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <p className="page-eyebrow label mb-3 inline-flex items-center gap-2"><span className="page-eyebrow-mark" aria-hidden="true" />{eyebrow}</p>
-        <h1 className="page-title font-display text-3xl font-semibold leading-tight tracking-tight sm:text-[40px]">
+        <p className="page-eyebrow label inline-flex items-center gap-2"><span className="page-eyebrow-mark" aria-hidden="true" />{eyebrow}</p>
+        <h1 className="page-title">
           {title}
         </h1>
         {description && (
-          <p className="page-description mt-3 max-w-2xl text-sm text-muted-foreground">{description}</p>
+          <p className="page-description text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div className="flex w-full shrink-0 flex-wrap gap-2 md:w-auto md:justify-end">{actions}</div>}
+      {actions && <div className="page-actions flex w-full shrink-0 flex-wrap md:w-auto md:justify-end">{actions}</div>}
     </header>
   );
 }
@@ -105,10 +105,10 @@ export function PanelHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="panel-head flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+    <div className="panel-head flex items-center justify-between gap-3 border-b border-border">
       <div>
-        <h2 className="font-display text-lg font-semibold">{title}</h2>
-        {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
+        <h2 className="panel-title">{title}</h2>
+        {note && <p className="panel-note text-muted-foreground">{note}</p>}
       </div>
       {action}
     </div>
