@@ -149,7 +149,7 @@ function TopicActivity({ topics }: { topics: TopicProgress[] }) {
           </thead>
           <tbody>
             {visible.map((topic) => (
-              <tr key={topic.node_id} className="border-b border-border/60 last:border-0">
+              <tr key={topic.node_id} className="topic-activity-row border-b border-border/60 last:border-0">
                 <th scope="row" className="px-5 py-2.5 text-left font-normal">
                   <Link
                     to={`/practice?node_id=${topic.node_id}`}
