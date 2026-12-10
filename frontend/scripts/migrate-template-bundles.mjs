@@ -120,6 +120,82 @@ function walkQuestions(questions, callback) {
   }
 }
 
+function questionText(question) {
+  return JSON.stringify([
+    question.body,
+    question.prompt,
+    question.stem,
+    question.question_text,
+    question.mcq_options,
+  ]).toLocaleLowerCase();
+}
+
+function ancestorsOf(nodeId, index) {
+  const ids = [];
+  let current = nodeId;
+  while (current) {
+    ids.push(current);
+    current = index.byId.get(current)?.parent_node_id ?? null;
+  }
+  return ids;
+}
+
+function repairStudiesOfReligionBranches(question, index) {
+  const courseId = String(index.byId.values().next().value?.course_id ?? "");
+  if (!courseId.startsWith("studies-of-religion-")) return;
+
+  const text = questionText(question);
+  const branchKeywords = [
+    ["Buddhism", ["buddh", "sangha", "noble truth", "wesak", "dhamma"]],
+    ["Christianity", ["christ", "jesus", "baptism", "church", "christian"]],
+    ["Hinduism", ["hindu", "shiva", "vishnu", "gandhi", "puja", "dharma", "karma"]],
+    ["Islam", ["islam", "muslim", "qur", "allah", "mosque", "hajj"]],
+    ["Judaism", ["jew", "judaism", "torah", "synagogue", "shabbat"]],
+  ];
+  const postKeywords = [
+    ["HSC-M1-T2", ["aboriginal", "dreaming", "land rights", "native title", "mabo", "wik", "uluru", "dispossession", "stolen generation", "kinship", "ceremonial", "reconciliation"]],
+    ["HSC-M1-T3", ["ecumen", "interfaith", "religious expression", "national council", "nsw ecumenical"]],
+    ["HSC-M1-T1", ["new age", "secular", "religious landscape", "census", "migration", "immigration", "denomination", "religious affiliation", "multicultural"]],
+  ];
+
+  for (const moduleCode of ["PRE-M2", "HSC-M2", "HSC-M1"]) {
+    const branchIds = [...index.byCode.values()]
+      .filter((node) => node.code?.startsWith(`${moduleCode}-T`))
+      .map((node) => node.node_id);
+    if (branchIds.length < 2) continue;
+    const branchForId = (id) => {
+      const chain = ancestorsOf(id, index);
+      return branchIds.find((branchId) => chain.includes(branchId));
+    };
+    const present = [...new Set((question.node_ids ?? []).map(branchForId).filter(Boolean))];
+    if (present.length < 2) continue;
+
+    let target;
+    if (moduleCode === "HSC-M1") {
+      target = postKeywords.find(([, keywords]) => keywords.some((keyword) => text.includes(keyword)))?.[0];
+    } else {
+      const named = branchKeywords.find(([name, keywords]) => keywords.some((keyword) => text.includes(keyword)));
+      target = named && present.find((branchId) => index.byId.get(branchId)?.name === named[0]);
+    }
+    const targetId = target
+      ? (index.byCode.get(target)?.node_id ?? target)
+      : present[0];
+    question.node_ids = (question.node_ids ?? []).filter((id) => {
+      const branch = branchForId(id);
+      return !branch || branch === targetId;
+    });
+    if (!(question.node_ids ?? []).some((id) => dotPointPattern.test(index.byId.get(id)?.code ?? ""))) {
+      const descendants = [...index.byId.values()].filter((node) => {
+        if (!dotPointPattern.test(node.code ?? "")) return false;
+        return ancestorsOf(node.node_id, index).includes(targetId);
+      });
+      const fallback = descendants.sort((left, right) => similarity(right.name, text) - similarity(left.name, text))[0];
+      if (fallback) question.node_ids = [...(question.node_ids ?? []), fallback.node_id];
+    }
+  }
+  for (const part of question.parts ?? []) repairStudiesOfReligionBranches(part, index);
+}
+
 const templateById = new Map(COURSE_TEMPLATES.map((template) => [template.id, template]));
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const ids = requested.length ? requested : [...templateById.keys()];
@@ -135,6 +211,9 @@ for (const id of ids) {
   const newIndex = indexNodes(replacement.course.nodes ?? []);
 
   walkQuestions(courseJson.questions, (question) => remapQuestion(question, oldIndex, newIndex));
+  if (id.startsWith("studies-of-religion-")) {
+    walkQuestions(courseJson.questions, (question) => repairStudiesOfReligionBranches(question, newIndex));
+  }
   walkQuestions(courseJson.questions, (question) => expandAncestors(question, newIndex));
   courseJson.course = replacement.course;
 

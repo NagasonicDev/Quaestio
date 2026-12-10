@@ -100,3 +100,36 @@ test("Studies of Religion post-1945 classifications cover every topic", async ()
     assert.ok([...questionCounts.values()].every((count) => count > 0), `${templateId} has questions under all post-1945 topics`);
   }
 });
+
+test("Studies of Religion classifications do not union unrelated sibling branches", async () => {
+  for (const templateId of ["studies-of-religion-1", "studies-of-religion-2"]) {
+    const payload = await readBundle(path.join(templatesRoot, templateId, `${templateId}.qb`));
+    const nodes = payload.course.nodes ?? [];
+    const byId = new Map(nodes.map((node) => [node.node_id, node]));
+    const byCode = new Map(nodes.map((node) => [node.code, node]));
+    const branchFor = (code, moduleCode) => {
+      let node = byCode.get(code);
+      while (node && node.code !== moduleCode) {
+        const parent = byId.get(node.parent_node_id);
+        if (parent?.code === moduleCode) return node.code;
+        node = byId.get(node.parent_node_id);
+      }
+      return null;
+    };
+    const visit = (questions) => {
+      for (const question of questions ?? []) {
+        for (const moduleCode of ["PRE-M2", "HSC-M2", "HSC-M1"]) {
+          const branches = new Set((question.node_codes ?? [])
+            .map((code) => branchFor(code, moduleCode))
+            .filter(Boolean));
+          assert.ok(
+            branches.size <= 1,
+            `${templateId}/${question.question_id ?? "part"} has unrelated ${moduleCode} branches: ${[...branches].join(", ")}`,
+          );
+        }
+        visit(question.parts);
+      }
+    };
+    visit(payload.questions);
+  }
+});

@@ -224,6 +224,18 @@ test("Studies of Religion post-1945 points are distributed across all three topi
   }
 });
 
+test("Studies of Religion tradition points are distributed across every tradition branch", () => {
+  const dotPointCount = (node) => (node.children ?? []).filter((child) => /-D\d+$/.test(child.code)).length;
+  for (const id of ["studies-of-religion-1", "studies-of-religion-2"]) {
+    const course = buildTemplateBundle(COURSE_TEMPLATES.find((entry) => entry.id === id)).course;
+    for (const moduleCode of ["PRE-M2", "HSC-M2"]) {
+      const module = course.nodes.find((node) => node.code === moduleCode);
+      if (!module) continue;
+      assert.ok(module.children.every((topic) => dotPointCount(topic) > 0), `${id}/${moduleCode} has an empty tradition branch`);
+    }
+  }
+});
+
 test("every shipped template node declares an explicit, unique, well-formed code", () => {
   for (const t of COURSE_TEMPLATES) {
     const declared = new Set();

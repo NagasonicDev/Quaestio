@@ -174,6 +174,8 @@ function distributeModulePoints(
     leaf,
     words: new Set(meaningfulWords(leaf.node.name)),
   }));
+  const traditions = ["Buddhism", "Christianity", "Hinduism", "Islam", "Judaism"];
+  let activeTradition: string | null = null;
 
   for (const point of points) {
     const pointKey = syllabusNameKey(point);
@@ -192,6 +194,11 @@ function distributeModulePoints(
     ) continue;
     const explicit = pointTopicKey(courseId, group.year, group.module, point);
     let destination = explicit ? byKey.get(explicit) : undefined;
+    if (!destination && courseId.startsWith("studies-of-religion-") && group.topic === group.module) {
+      const tradition = traditions.find((name) => pointKey.includes(syllabusNameKey(name)));
+      if (tradition) activeTradition = tradition;
+      if (activeTradition) destination = byKey.get(syllabusNameKey(activeTradition));
+    }
     if (!destination) {
       const pointWords = new Set(meaningfulWords(point));
       const ranked = topicWords.map(({ leaf, words }) => ({
@@ -275,12 +282,25 @@ function enrichWithSyllabusDotPoints(
   for (const group of groups) {
     const topics = topicsByYear[group.year];
     const points = group.pointsAreJoined ? group.points : joinSyllabusListFragments(group.points);
+    const yearModules = allRefs.filter((ref) =>
+      (ref.node.code === group.year || ref.node.code.startsWith(`${group.year}-`))
+      && ref.depth === 1
+      && !/-D\d+$/.test(ref.node.code),
+    );
+    const moduleRanked = yearModules
+      .map((ref) => ({ ref, score: syllabusNameSimilarity(group.module, ref.node.name) }))
+      .sort((left, right) => right.score - left.score);
+    const bestModuleScore = moduleRanked[0]?.score ?? 0;
+    const matchedModules = moduleRanked.length && bestModuleScore > 0.35
+      ? moduleRanked.filter((entry) => Math.abs(entry.score - bestModuleScore) < 1e-9).map((entry) => entry.ref)
+      : [];
     // Some source exports flatten a module's child sections into one group. Split
     // those sections across the actual child topics instead of duplicating the
     // full list under every sibling or attaching it to the first sibling.
     if (syllabusNameKey(group.topic) === syllabusNameKey(group.module)) {
       const moduleKey = syllabusNameKey(group.module);
-      const moduleRefs = allRefs.filter((ref) => syllabusNameKey(ref.node.name) === moduleKey && ref.node.children?.length);
+      const moduleRefs = (matchedModules.length ? matchedModules : allRefs.filter((ref) => syllabusNameKey(ref.node.name) === moduleKey))
+        .filter((ref) => ref.node.children?.length);
       const scopes = moduleRefs.length ? moduleRefs : [null];
       for (const moduleRef of scopes) {
         const leaves = topics
@@ -292,7 +312,10 @@ function enrichWithSyllabusDotPoints(
       }
       continue;
     }
-    const ranked = topics.map((ref) => {
+    const scopedTopics = matchedModules.length
+      ? topics.filter((ref) => matchedModules.some((moduleRef) => moduleRef.names.every((name, index) => syllabusNameKey(ref.names[index] ?? "") === syllabusNameKey(name))))
+      : topics;
+    const ranked = (scopedTopics.length ? scopedTopics : topics).map((ref) => {
       const topicScore = syllabusNameSimilarity(group.topic, ref.node.name);
       const contextScore = Math.max(0, ...ref.names.map((name) => syllabusNameSimilarity(group.module, name)));
       return { ref, score: topicScore * 0.82 + contextScore * 0.18 };
