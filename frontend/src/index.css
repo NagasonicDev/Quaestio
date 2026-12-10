@@ -150,6 +150,17 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-active: var(--secondary-active);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-hover-surface: var(--hover-surface);
+  --color-selected-surface: var(--selected-surface);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-active: var(--destructive-active);
+  --color-destructive-surface: var(--destructive-surface);
 }
 
 @layer base {
@@ -1169,8 +1180,8 @@ input[type="range"] {
   --brand-ink: #172033;
   --brand-ink-deep: #101726;
   --brand-paper: #f7f8fc;
-  --brand-coral: #5268d8;
-  --brand-mint: #65c7ae;
+  --brand-coral: var(--primary);
+  --brand-mint: var(--accent);
   --background: #f7f8fc;
   --foreground: #172033;
   --card: #ffffff;
@@ -1197,10 +1208,25 @@ input[type="range"] {
   --sidebar-border: rgba(247, 248, 252, 0.14);
   --editorial-ink: #172033;
   --editorial-ink-soft: #25314a;
-  --editorial-accent: #5268d8;
+  --editorial-accent: var(--primary);
+  --primary-hover: #4559c4;
+  --primary-active: #3d4faf;
+  --secondary-hover: #dce4ff;
+  --secondary-active: #d0dafb;
+  --accent-hover: #54b99f;
+  --accent-active: #46a88e;
+  --hover-surface: #eef2fb;
+  --selected-surface: #edf0ff;
+  --destructive-hover: color-mix(in oklab, var(--destructive) 88%, #000);
+  --destructive-active: color-mix(in oklab, var(--destructive) 78%, #000);
+  --destructive-surface: color-mix(in oklab, var(--destructive) 10%, transparent);
 }
 
 .dark {
+  --brand-ink: #101726;
+  --brand-ink-deep: #0b101a;
+  --brand-coral: var(--primary);
+  --brand-mint: var(--accent);
   --background: #101726;
   --foreground: #f7f8fc;
   --card: #1c2740;
@@ -1227,7 +1253,18 @@ input[type="range"] {
   --sidebar-border: rgba(247, 248, 252, 0.14);
   --editorial-ink: #101726;
   --editorial-ink-soft: #27334f;
-  --editorial-accent: #6b80e8;
+  --editorial-accent: var(--primary);
+  --primary-hover: #7b8ef0;
+  --primary-active: #899bf4;
+  --secondary-hover: #334361;
+  --secondary-active: #3b4c6b;
+  --accent-hover: #78d7c0;
+  --accent-active: #8ae0cb;
+  --hover-surface: #263653;
+  --selected-surface: #2a3961;
+  --destructive-hover: color-mix(in oklab, var(--destructive) 88%, #fff);
+  --destructive-active: color-mix(in oklab, var(--destructive) 78%, #fff);
+  --destructive-surface: color-mix(in oklab, var(--destructive) 18%, transparent);
 }
 
 body,
@@ -1313,10 +1350,10 @@ h6,
 
 .sidebar-link-active,
 .sidebar-link-active:hover {
-  border-color: var(--brand-indigo, #5268d8);
-  background: #5268d8;
-  color: #ffffff;
-  box-shadow: 0 8px 18px rgba(82, 104, 216, 0.24);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 8px 18px color-mix(in oklab, var(--primary) 24%, transparent);
 }
 
 .brand-wordmark-dot,
@@ -1401,7 +1438,7 @@ h6,
 .ink-loader-mark::before {
   position: absolute;
   inset: 0.25rem;
-  border: 1px solid color-mix(in oklab, #5268d8 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 12%, transparent);
   border-radius: 1.4rem;
   content: "";
 }
@@ -1411,7 +1448,7 @@ h6,
   inset: 0.6rem;
   z-index: -1;
   border-radius: 1.6rem;
-  background: color-mix(in oklab, #5268d8 9%, transparent);
+  background: color-mix(in oklab, var(--primary) 9%, transparent);
   content: "";
   filter: blur(10px);
   animation: quaestio-loader-glow 2.2s ease-in-out infinite;
@@ -1433,11 +1470,11 @@ h6,
 }
 
 .ink-loader-trace-base {
-  stroke: color-mix(in oklab, #5268d8 16%, transparent);
+  stroke: color-mix(in oklab, var(--primary) 16%, transparent);
 }
 
 .ink-loader-trace {
-  stroke: #5268d8;
+  stroke: var(--primary);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: quaestio-loader-trace 2.6s cubic-bezier(0.76, 0, 0.24, 1) infinite;
@@ -1450,11 +1487,11 @@ h6,
 }
 
 .ink-loader-dot-base {
-  fill: color-mix(in oklab, #65c7ae 22%, transparent);
+  fill: color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
 .ink-loader-dot {
-  fill: #65c7ae;
+  fill: var(--accent);
   opacity: 0;
   transform: scale(0.25);
   animation: quaestio-loader-dot 2.6s cubic-bezier(0.76, 0, 0.24, 1) infinite;
@@ -1780,4 +1817,15 @@ textarea {
   .sidebar-inner {
     padding-inline: 0.85rem;
   }
+}
+
+/* Shared interaction language. Controls may add a more specific semantic
+   state, but ordinary hover and focus feedback always comes from these tokens. */
+:where(button, a[href], summary, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+:where(button, a[href], summary, [role="button"]):disabled {
+  cursor: not-allowed;
 }

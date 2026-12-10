@@ -70,7 +70,7 @@ function NodeRow({
 
   return (
     <li>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-2 transition hover:bg-surface">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-2 transition hover:bg-hover-surface">
         <div className="flex w-4 shrink-0 justify-center">
           {hasChildren ? (
             <button

@@ -5,18 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils.ts";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[0.6rem] text-sm font-medium cursor-pointer transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[0.6rem] text-sm font-medium cursor-pointer transition-[background-color,border-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:-translate-y-px hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:-translate-y-px hover:bg-primary-hover active:translate-y-0 active:bg-primary-active",
         destructive:
-          "bg-destructive text-destructive-foreground hover:-translate-y-px hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:-translate-y-px hover:bg-destructive-hover active:translate-y-0 active:bg-destructive-active",
         outline:
-          "border border-input bg-surface hover:border-primary hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-input bg-surface text-foreground hover:border-primary hover:bg-hover-surface hover:text-primary",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active",
+        ghost: "text-foreground hover:bg-hover-surface hover:text-foreground",
+        link: "text-primary underline-offset-4 hover:text-primary-hover hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

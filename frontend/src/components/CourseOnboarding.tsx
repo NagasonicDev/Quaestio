@@ -255,7 +255,7 @@ export function CourseOnboarding() {
                     <p className="label">A fresh start</p>
                     <p className="mt-1 font-display text-lg font-semibold">Your study space</p>
                   </div>
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-selected-surface text-primary">
                     <Layers3 className="size-5" />
                   </div>
                 </div>

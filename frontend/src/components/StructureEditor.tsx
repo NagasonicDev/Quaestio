@@ -178,7 +178,7 @@ function LevelRow({
         variant="ghost"
         size="icon"
         onClick={remove}
-        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="h-8 w-8 text-destructive hover:bg-destructive-surface hover:text-destructive"
         title="Delete level"
       >
         <Trash2 />
@@ -297,7 +297,7 @@ function DifficultyLevelRow({
         size="icon"
         onClick={() => void remove()}
         disabled={!canDelete || saving}
-        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="h-8 w-8 text-destructive hover:bg-destructive-surface hover:text-destructive"
         title="Delete level"
       >
         <Trash2 />
@@ -378,7 +378,7 @@ function NodeEditRow({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="justify-self-start min-w-0 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface"
+            className="justify-self-start min-w-0 rounded-md px-2 py-1.5 text-left text-sm hover:bg-hover-surface"
           >
             {node.name}
           </button>
@@ -449,7 +449,7 @@ function NodeEditRow({
                 variant="ghost"
                 size="icon"
                 onClick={remove}
-                className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="h-8 w-8 text-destructive hover:bg-destructive-surface hover:text-destructive"
                 title="Delete node"
               >
                 <Trash2 />
