@@ -76,6 +76,26 @@ test("all shipped template questions have dot points and ancestor classification
   assert.ok(questionCount > 0, "the template audit should inspect at least one question");
 });
 
+test("all shipped template question tags are declared by the course", async () => {
+  const entries = await fs.readdir(templatesRoot, { withFileTypes: true });
+  const templateDirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+
+  for (const templateId of templateDirs) {
+    const payload = await readBundle(path.join(templatesRoot, templateId, `${templateId}.qb`));
+    const allowed = new Set(payload.course.tags ?? []);
+    const visitQuestions = (questions, parentLabel = "") => {
+      for (const question of questions ?? []) {
+        const label = `${templateId}/${question.question_id ?? question.part_label ?? "part"}${parentLabel}`;
+        for (const tag of question.tags ?? []) {
+          assert.ok(allowed.has(tag), `${label} uses undeclared tag ${tag}`);
+        }
+        visitQuestions(question.parts, `${label} part`);
+      }
+    };
+    visitQuestions(payload.questions);
+  }
+});
+
 test("Studies of Religion post-1945 classifications cover every topic", async () => {
   for (const templateId of ["studies-of-religion-1", "studies-of-religion-2"]) {
     const payload = await readBundle(path.join(templatesRoot, templateId, `${templateId}.qb`));
