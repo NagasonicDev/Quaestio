@@ -150,12 +150,12 @@ export function Modal({
           )}
         >
           {header && (
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-4">
+            <header className="modal-header flex shrink-0 items-center justify-between gap-3 border-b border-border">
               <div className="min-w-0">
-                <h2 id={titleId} className="font-display text-lg font-semibold">
+                <h2 id={titleId} className="modal-title">
                   {header}
                 </h2>
-                {headerNote && <p className="mt-0.5 text-xs text-muted-foreground">{headerNote}</p>}
+                {headerNote && <p className="modal-note text-muted-foreground">{headerNote}</p>}
               </div>
               <Button
                 size="icon"
@@ -171,7 +171,7 @@ export function Modal({
           )}
           {description && <span id={descriptionId} className="sr-only">{description}</span>}
           <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-          {footer && <div className="flex shrink-0 gap-2 border-t border-border px-5 py-3">{footer}</div>}
+          {footer && <div className="modal-footer flex shrink-0 gap-2 border-t border-border">{footer}</div>}
         </div>
       </div>
     </div>,

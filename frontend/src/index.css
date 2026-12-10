@@ -1491,3 +1491,293 @@ h6,
   0%, 68% { opacity: 0; transform: scale(0.25); }
   76%, 100% { opacity: 1; transform: scale(1); }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Quaestio consistency system                                        */
+/* ------------------------------------------------------------------ */
+:root {
+  --page-gap: 2rem;
+  --surface-radius: 0.75rem;
+  --control-radius: 0.6rem;
+  --page-padding-inline: clamp(1.25rem, 4vw, 4rem);
+  --ui-font: "Plus Jakarta Sans", sans-serif;
+  --mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--ui-font);
+}
+
+body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.font-mono,
+.label,
+.page-eyebrow,
+.meta,
+.sidebar-nav-heading,
+.sidebar-footer-label {
+  font-family: var(--mono-font);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.page-title,
+.panel-title,
+.brand-wordmark {
+  font-family: var(--ui-font);
+  letter-spacing: -0.04em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.15;
+}
+
+.page-header {
+  gap: 1rem;
+  margin-bottom: 0 !important;
+  padding-bottom: 1.5rem;
+}
+
+.page-header + * {
+  margin-top: var(--page-gap) !important;
+}
+
+.page-eyebrow {
+  margin-bottom: 0.75rem !important;
+  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+.page-eyebrow-mark {
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 0;
+  background: var(--brand-mint);
+  transform: rotate(45deg);
+}
+
+.page-title {
+  max-width: 22ch;
+  color: var(--foreground);
+  font-size: clamp(2.15rem, 3vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+}
+
+.page-description {
+  max-width: 54rem;
+  margin-top: 0.85rem !important;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.page-actions {
+  gap: 0.625rem;
+}
+
+.panel,
+.editorial-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--surface-radius) !important;
+  background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.panel:hover {
+  border-color: color-mix(in oklab, var(--primary) 24%, var(--border));
+}
+
+.panel-head {
+  min-height: 4rem;
+  padding: 1.125rem 1.25rem;
+  background: color-mix(in oklab, var(--foreground) 2%, transparent);
+}
+
+.panel-title {
+  color: var(--card-foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.panel-note {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.modal-header {
+  min-height: 4rem;
+  padding: 1.125rem 1.25rem;
+  background: color-mix(in oklab, var(--foreground) 2%, transparent);
+}
+
+.modal-title {
+  color: var(--card-foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+
+.modal-note {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.modal-footer {
+  padding: 0.875rem 1.25rem;
+}
+
+.stat-panel {
+  min-height: 7.25rem;
+  padding: 1.25rem;
+}
+
+.label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+}
+
+button,
+input,
+select,
+textarea {
+  line-height: 1.35;
+}
+
+button {
+  font-size: 0.8125rem;
+}
+
+input,
+select,
+textarea {
+  border-radius: var(--control-radius) !important;
+}
+
+.app-shell {
+  --sidebar-width: 248px;
+  background: var(--background);
+}
+
+.app-content-wrap {
+  padding: 2.75rem var(--page-padding-inline) 4.5rem;
+}
+
+.app-content-grid {
+  width: min(100%, 1440px);
+  gap: 2rem;
+}
+
+.app-sidebar {
+  border-right-color: color-mix(in oklab, var(--brand-paper) 14%, transparent);
+}
+
+.sidebar-inner {
+  gap: 1.35rem;
+  padding: 1.25rem 0.9rem 1rem;
+}
+
+.sidebar-course {
+  border-radius: var(--control-radius);
+  padding: 0.9rem;
+}
+
+.sidebar-nav {
+  gap: 1.15rem;
+}
+
+.sidebar-nav-items {
+  gap: 0.3rem;
+}
+
+.sidebar-link {
+  min-height: 2.5rem;
+  border-radius: 0.55rem;
+  font-size: 0.8rem;
+}
+
+.sidebar-link-active,
+.sidebar-link-active:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+.sidebar-footer {
+  padding-top: 1.1rem;
+}
+
+.generation-banner {
+  min-height: 3.75rem;
+}
+
+@media (max-width: 1023px) {
+  .app-content-wrap {
+    padding: 2.25rem 1.5rem 4rem;
+  }
+
+  .page-title {
+    max-width: 20ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-content-wrap {
+    padding: 1.5rem 0.9rem 3.5rem;
+  }
+
+  .page-header {
+    padding-bottom: 1.15rem;
+  }
+
+  .page-title {
+    max-width: none;
+    font-size: 2.25rem;
+  }
+
+  .page-description {
+    font-size: 0.875rem;
+  }
+
+  .panel-head {
+    padding: 1rem;
+  }
+
+  .modal-header {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+
+  .sidebar-inner {
+    padding-inline: 0.85rem;
+  }
+}
