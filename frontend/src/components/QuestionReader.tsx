@@ -160,7 +160,7 @@ export function BlockList({ blocks, interactiveChoices, selectedChoice, onSelect
                   const label = match?.[1]?.toUpperCase() ?? String.fromCharCode(65 + i);
                   const chosen = selectedChoice === label;
                   const correct = correctChoice === label;
-                  const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-primary/10" : "border-border hover:border-primary/60";
+                  const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-selected-surface" : "border-border hover:border-primary";
                   return <button key={i} type="button" disabled={submitted} onClick={() => onSelectChoice?.(label)} className={`flex items-start gap-3 rounded-md border-2 p-3 text-left transition-colors ${style}`}>
                     <span className="grid size-7 shrink-0 place-items-center rounded-full border font-mono text-xs font-semibold">{label}</span>
                     <span className="pt-0.5"><MathText text={match?.[2] ?? String(item)} /></span>
@@ -209,7 +209,7 @@ export function QuestionReader({ question, selectedChoice, onSelectChoice, submi
           const label = String.fromCharCode(65 + i);
           const chosen = selectedChoice === label;
           const correct = correctChoice === label;
-          const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-primary/10" : "border-border hover:border-primary/60";
+          const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-selected-surface" : "border-border hover:border-primary";
           const optionBlocks = option.content.map((block, j) => ({ ...block, block_id: `practice-option-${i}-${j}`, slot: "body" as const, position: j }));
           return <button key={i} type="button" disabled={submitted} onClick={() => onSelectChoice?.(label)} className={`flex w-full min-w-0 items-start gap-3 overflow-hidden rounded-md border-2 p-3 text-left transition-colors ${style}`}>
             <span className="grid size-7 shrink-0 place-items-center rounded-full border font-mono text-xs font-semibold">{label}</span>

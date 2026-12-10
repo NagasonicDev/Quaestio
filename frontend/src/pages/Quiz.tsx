@@ -447,7 +447,7 @@ export function Quiz() {
               : status === "skipped"
                 ? "border-border bg-transparent text-muted-foreground/70"
                 : "border-accent-foreground/30 bg-accent-foreground/10 text-accent-foreground";
-          return <li key={question.question_id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 px-5 py-4 transition-colors hover:bg-secondary/40 sm:px-6">
+          return <li key={question.question_id} className="grid grid-cols-[32px_minmax(0,1fr)_auto] items-start gap-3 px-5 py-4 transition-colors hover:bg-hover-surface sm:px-6">
             <span className="pt-0.5 font-mono text-xs text-muted-foreground/70">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
               <div className="mb-1 flex flex-wrap items-center gap-2.5">

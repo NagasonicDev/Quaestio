@@ -368,7 +368,7 @@ export function Layout() {
                   {item.message && <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{item.message}</p>}
                   {isProgress && <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{Math.round(item.progress ?? 0)}%</p>}
                 </div>
-                {!isProgress && <button type="button" aria-label="Dismiss notification" onClick={() => dismissNotification(item.id)} className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>}
+                {!isProgress && <button type="button" aria-label="Dismiss notification" onClick={() => dismissNotification(item.id)} className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:bg-hover-surface hover:text-foreground"><X className="size-4" /></button>}
               </div>
               {isProgress && (
                 <div className="h-1.5 w-full bg-muted" role="progressbar" aria-label={`${item.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(item.progress ?? 0)}>

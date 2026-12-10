@@ -37,7 +37,7 @@ export function ConfidencePicker({
               key={option.value}
               className={cn(
                 "cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors focus-within:ring-1 focus-within:ring-ring",
-                checked ? "border-primary bg-primary/10" : "border-border hover:border-primary/60"
+                checked ? "border-primary bg-selected-surface" : "border-border hover:border-primary"
               )}
             >
               <input
@@ -86,8 +86,8 @@ export function SelfAssessment({
               className={cn(
                 "cursor-pointer rounded-md border p-2.5 transition-colors focus-within:ring-1 focus-within:ring-ring",
                 checked
-                  ? "border-primary bg-primary/10"
-                  : "border-border hover:border-primary/60 hover:bg-accent/40"
+                  ? "border-primary bg-selected-surface"
+                  : "border-border hover:border-primary hover:bg-hover-surface"
               )}
             >
               <input

@@ -648,7 +648,7 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
                             type="button"
                             size="sm"
                             variant="ghost"
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            className="text-destructive hover:bg-destructive-surface hover:text-destructive"
                             onClick={() => handleUnlinkStimulus(s)}
                             disabled={linking}
                           >
