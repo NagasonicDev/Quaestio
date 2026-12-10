@@ -1607,6 +1607,15 @@ h6 {
   border-color: color-mix(in oklab, var(--primary) 24%, var(--border));
 }
 
+.topic-activity-row {
+  transition: background-color 140ms ease;
+}
+
+.topic-activity-row:hover,
+.topic-activity-row:focus-within {
+  background-color: color-mix(in oklab, var(--primary) 7%, transparent);
+}
+
 .panel-head {
   min-height: 4rem;
   padding: 1.125rem 1.25rem;
