@@ -1201,6 +1201,9 @@ input[type="range"] {
 }
 
 .dark {
+  --brand-ink: #101726;
+  --brand-ink-deep: #101726;
+  --brand-paper: #f7f8fc;
   --background: #101726;
   --foreground: #f7f8fc;
   --card: #1c2740;
