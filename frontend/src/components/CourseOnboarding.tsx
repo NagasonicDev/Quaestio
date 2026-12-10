@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { api } from "../api/client.ts";
 import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
+import { LoadingOverlay } from "./system.tsx";
 import { Button } from "./ui/button.tsx";
 import { useConfirm } from "./ui/modal.tsx";
 import { notify, startOperationNotification } from "../lib/notifications.ts";
@@ -156,6 +157,13 @@ export function CourseOnboarding() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-7 pb-10 pt-2 sm:pt-8">
+      {install.isPending && install.progress && (
+        <LoadingOverlay
+          title={install.progress.stage}
+          detail="Your new course is being assembled on this device. You can continue when setup is complete."
+          progress={install.progress.percent}
+        />
+      )}
       <section className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
         <div className="relative grid min-w-0 gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-12">
           <div className="min-w-0">

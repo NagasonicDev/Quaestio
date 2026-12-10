@@ -55,3 +55,4 @@ The final shell uses a deep ink navigation rail and warm paper canvas rather tha
 - Keep the existing `CourseSelector` behavior and use its compact mode inside the rail/drawer.
 - Keep `frontend/public/manus-routes.json` as the route manifest; no new routes or services are required.
 - Add `frontend/public/quaestio-mark.svg` as the canonical brand asset, reuse it for the favicon and project logo metadata, and use the same lockup component in the desktop rail and mobile top bar.
+- Add a shared branded loading system: a first-paint loader in `frontend/index.html`, a full route-level Suspense loading screen, and reusable accessible progress bars/overlays for template installation, course-bundle import, and question import. Keep existing generation and notification progress, but replace remaining plain loading text fallbacks with the shared treatment.

@@ -10,9 +10,77 @@
     <link rel="canonical" href="https://nagasonicdev.github.io/Quaestio/" />
     <meta name="google-site-verification" content="6lLIW2Plwx19_Ofkq9fP2uiB4NhLL5ArjnbiDc20U4g" />
     <title>quaestio — Build a better question bank</title>
+    <style>
+      #root:empty::before {
+        display: none;
+      }
+      .first-paint-loader {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: #f7f8fc;
+        color: #172033;
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+      .first-paint-loader-card {
+        display: grid;
+        justify-items: center;
+        gap: 1rem;
+        text-align: center;
+      }
+      .first-paint-loader-mark {
+        width: 5rem;
+        height: 5rem;
+        filter: drop-shadow(0 10px 16px rgba(23, 32, 51, 0.16));
+        animation: first-paint-pulse 2s ease-in-out infinite;
+      }
+      .first-paint-loader-title {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .first-paint-loader-bar {
+        width: min(15rem, 70vw);
+        height: 0.25rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(82, 104, 216, 0.14);
+      }
+      .first-paint-loader-bar::before {
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: inherit;
+        background: #5268d8;
+        content: "";
+        animation: first-paint-progress 1.35s ease-in-out infinite;
+      }
+      @keyframes first-paint-pulse {
+        0%, 100% { opacity: 0.78; transform: scale(0.97); }
+        50% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes first-paint-progress {
+        0% { transform: translateX(-120%); }
+        100% { transform: translateX(280%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .first-paint-loader-mark,
+        .first-paint-loader-bar::before { animation: none; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="first-paint-loader" role="status" aria-live="polite" aria-label="Opening Quaestio">
+        <div class="first-paint-loader-card">
+          <img class="first-paint-loader-mark" src="/quaestio-mark.svg" alt="" />
+          <p class="first-paint-loader-title">Opening Quaestio…</p>
+          <div class="first-paint-loader-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

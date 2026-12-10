@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ChevronDown, Layers, Plus, Search } from "lucide-react";
-import { PageHeader } from "../components/system.tsx";
+import { LoadingOverlay, PageHeader } from "../components/system.tsx";
 import { Button } from "../components/ui/button.tsx";
 import { Input } from "../components/ui/input.tsx";
 import { cn } from "../lib/utils.ts";
@@ -45,6 +45,13 @@ export function Templates() {
 
   return (
     <div className="space-y-9">
+      {install.isPending && install.progress && (
+        <LoadingOverlay
+          title={install.progress.stage}
+          detail="Your new course is being assembled on this device. You can continue when setup is complete."
+          progress={install.progress.percent}
+        />
+      )}
       <PageHeader
         eyebrow="Course templates"
         title="Start from a template"
