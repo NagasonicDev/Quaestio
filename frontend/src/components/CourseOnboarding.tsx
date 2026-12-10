@@ -168,7 +168,7 @@ export function CourseOnboarding() {
         <div className="relative grid min-w-0 gap-8 p-7 sm:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:p-12">
           <div className="min-w-0">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              <Sparkles className="size-3.5 text-accent-foreground" /> Your question workspace
+              <Sparkles className="size-3.5 text-primary" /> Your question workspace
             </div>
             <h1 className="max-w-xl font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
               Make room for <span className="text-primary">better questions.</span>
