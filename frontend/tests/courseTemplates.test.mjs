@@ -55,9 +55,6 @@ test("removed current-syllabus templates are not shipped while older variants re
   ]);
   assert.deepEqual(COURSE_TEMPLATES.filter((t) => removed.has(t.name)), []);
   for (const name of [
-    "Ancient History (2017)",
-    "Biology (2017)",
-    "Chemistry (2017)",
     "Economics (2011)",
     "Legal Studies (2009)",
     "Modern History (2017)",
