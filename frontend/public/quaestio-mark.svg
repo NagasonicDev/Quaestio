@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
-  <title id="title">quaestio mark</title>
-  <desc id="desc">An indigo rounded Q chat bubble with a mint signal.</desc>
-  <rect width="96" height="96" rx="24" fill="#5268D8"/>
-  <path fill="#F7F8FC" d="M27 21h42c7.2 0 13 5.8 13 13v24c0 7.2-5.8 13-13 13H53.5L42 82.5V71H27c-7.2 0-13-5.8-13-13V34c0-7.2 5.8-13 13-13Z"/>
-  <path fill="#5268D8" d="m53 55 27 27-9 9-27-27z"/>
-  <rect x="30" y="72" width="13" height="13" rx="3" fill="#65C7AE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 210 290" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
+  <title id="title">quaestio q mark</title>
+  <desc id="desc">The complete Quaestio q lettermark with its open bowl, straight descender, and separate mint dot.</desc>
+  <path d="M 177 48 A 78 78 0 1 0 177 126 L 177 218" fill="none" stroke="#5268D8" stroke-width="34" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <circle cx="177" cy="258" r="17" fill="#65C7AE"/>
 </svg>
