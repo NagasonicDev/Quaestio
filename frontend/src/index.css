@@ -1369,6 +1369,19 @@ h6,
   color: var(--brand-paper);
 }
 
+/* Keep course actions inside the rail at every supported sidebar width. The
+   shared button primitive keeps labels on one line, so the actions need their
+   own full-width rows rather than competing for a two-column flex row. */
+.sidebar-selector > button:nth-of-type(n + 2) {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+
 /* Logo-led loading state: draw the exact Q mark from its top, around the bowl,
    down the descender, then land on the separate question-mark dot. */
 .ink-loader {
