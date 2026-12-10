@@ -92,9 +92,9 @@ test("the evidence note always shows the sample size", () => {
 test("a parent's numbers include its children's", () => {
   const tree = [node("p", "Paper", [node("c1", "Algebra", [], 1, "p"), node("c2", "Geometry", [], 1, "p")])];
   const direct = new Map([
-    ["p", activity({ questions: 2, seen: 2, attempted: 1, reviewed: 1, review_events: 1, last_reviewed_at: "2026-09-28 09:00:00" })],
-    ["c1", activity({ questions: 5, seen: 5, attempted: 4, reviewed: 4, review_events: 6, difficult_ratings: 2, due_now: 1, last_reviewed_at: "2026-09-29 20:00:00" })],
-    ["c2", activity({ questions: 3 })],
+    ["p", activity({ questions: 2, question_ids: new Set(["q1", "q2"]), seen: 2, attempted: 1, reviewed: 1, review_events: 1, last_reviewed_at: "2026-09-28 09:00:00" })],
+    ["c1", activity({ questions: 5, question_ids: new Set(["q3", "q4", "q5", "q6", "q7"]), seen: 5, attempted: 4, reviewed: 4, review_events: 6, difficult_ratings: 2, due_now: 1, last_reviewed_at: "2026-09-29 20:00:00" })],
+    ["c2", activity({ questions: 3, question_ids: new Set(["q8", "q9", "q10"]) })],
   ]);
   const { p: paper, c1: algebra, c2: geometry } = topics(tree, direct);
   assert.equal(paper.name, "Paper");
@@ -111,6 +111,23 @@ test("a parent's numbers include its children's", () => {
   assert.equal(geometry.subtree_reviewed, 0);
   assert.equal(geometry.standing, null);
   assert.equal(geometry.days_since_review, null);
+});
+
+test("a subtree counts a question once when it is classified under multiple child nodes", () => {
+  const tree = [node("p", "Paper", [node("c1", "Algebra", [], 1, "p"), node("c2", "Geometry", [], 1, "p")])];
+  const direct = new Map([
+    ["p", activity({ questions: 1, question_ids: new Set(["q3"]) })],
+    ["c1", activity({ questions: 2, question_ids: new Set(["q1", "q2"]) })],
+    ["c2", activity({ questions: 1, question_ids: new Set(["q1"]) })],
+  ]);
+  const { p: paper, c1: algebra, c2: geometry } = topics(tree, direct);
+
+  assert.equal(algebra.subtree_questions, 2);
+  assert.equal(geometry.subtree_questions, 1);
+  assert.equal(paper.subtree_questions, 3);
+
+  const action = pickNextAction({ totalQuestions: 3, dueNow: 0, topics: [paper, algebra, geometry] });
+  assert.equal(action.detail, "3 questions you have not practised yet.");
 });
 
 test("a topic's standing uses subtree reviews but its own difficulty signals", () => {

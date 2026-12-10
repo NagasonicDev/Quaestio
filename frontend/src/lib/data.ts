@@ -2953,9 +2953,12 @@ export async function studyProgress(courseId: string): Promise<StudyProgress> {
   const direct = new Map<string, NodeActivity>();
   const bump = (nodeId: string, a: QuestionActivity): void => {
     const current = direct.get(nodeId) ?? EMPTY_ACTIVITY;
+    const questionIds = new Set(current.question_ids);
+    questionIds.add(a.question_id);
     const due = a.state.next_due_at != null && a.state.next_due_at <= at;
     direct.set(nodeId, {
-      questions: current.questions + 1,
+      questions: questionIds.size,
+      question_ids: questionIds,
       seen: current.seen + (a.events > 0 ? 1 : 0),
       attempted: current.attempted + (a.attempted > 0 ? 1 : 0),
       reviewed: current.reviewed + (a.reviewed > 0 ? 1 : 0),

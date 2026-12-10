@@ -35,6 +35,8 @@ export type TopicStanding = "needs_another_review" | "holding_steady" | null;
 /** Per-node activity, counting only questions classified directly on that node. */
 export interface NodeActivity {
   questions: number;
+  /** Question identities classified directly on this node. */
+  question_ids: ReadonlySet<string>;
   seen: number;
   attempted: number;
   reviewed: number;
@@ -63,6 +65,7 @@ export interface TopicActivity extends NodeActivity {
 
 export const EMPTY_ACTIVITY: NodeActivity = {
   questions: 0,
+  question_ids: new Set<string>(),
   seen: 0,
   attempted: 0,
   reviewed: 0,
@@ -121,7 +124,9 @@ export function rollupTopicActivity(
   const visit = (node: CourseNode): TopicActivity => {
     const base = direct.get(node.node_id) ?? EMPTY_ACTIVITY;
     const children = node.children.map(visit);
-    const subtree_questions = children.reduce((sum, c) => sum + c.subtree_questions, base.questions);
+    const questionIds = new Set(base.question_ids);
+    for (const child of children) child.question_ids.forEach((questionId) => questionIds.add(questionId));
+    const subtree_questions = questionIds.size;
     const subtree_reviewed = children.reduce((sum, c) => sum + c.subtree_reviewed, base.reviewed);
     const subtree_due_now = children.reduce((sum, c) => sum + c.subtree_due_now, base.due_now);
     const lastChild = children
@@ -136,6 +141,7 @@ export function rollupTopicActivity(
     const evidence = evidenceFor(subtree_reviewed);
     const activity: TopicActivity = {
       ...base,
+      question_ids: questionIds,
       node_id: node.node_id,
       name: node.name,
       level_index: node.level_index,
@@ -169,10 +175,24 @@ export type NextAction =
   | { kind: "start_practising"; title: string; detail: string; question_count: number }
   | { kind: "keep_going"; title: string; detail: string; question_count: number };
 
+export type RecommendationTopic = Pick<
+  TopicActivity,
+  | "node_id"
+  | "name"
+  | "subtree_questions"
+  | "subtree_reviewed"
+  | "subtree_due_now"
+  | "difficult_ratings"
+  | "evidence"
+  | "standing"
+  | "evidence_note"
+  | "last_reviewed_at"
+>;
+
 export interface NextActionInput {
   totalQuestions: number;
   dueNow: number;
-  topics: readonly TopicActivity[];
+  topics: readonly RecommendationTopic[];
   /** True while the student has deliberately snoozed the review queue. */
   queuePaused?: boolean;
 }
