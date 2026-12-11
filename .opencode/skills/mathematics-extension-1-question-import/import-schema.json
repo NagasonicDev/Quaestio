@@ -1,0 +1,1672 @@
+{
+  "course_id": "mathematics-extension-1",
+  "course_name": "Mathematics Extension 1",
+  "schema_version": 1,
+  "valid_type_keys": [
+    "multiple_choice",
+    "short_answer",
+    "extended_response"
+  ],
+  "valid_difficulty_levels": [
+    {
+      "level": 1,
+      "label": "Band 1"
+    },
+    {
+      "level": 2,
+      "label": "Band 2"
+    },
+    {
+      "level": 3,
+      "label": "Band 3"
+    },
+    {
+      "level": 4,
+      "label": "Band 4"
+    },
+    {
+      "level": 5,
+      "label": "Band 5"
+    },
+    {
+      "level": 6,
+      "label": "Band 6"
+    }
+  ],
+  "allow_multi_classification": true,
+  "valid_tags": [
+    "action_required",
+    "algebraic_manipulation",
+    "binomial",
+    "calculation",
+    "calculus",
+    "combinatorics",
+    "distributions",
+    "extended_response",
+    "graphing",
+    "modelling",
+    "multiple_choice",
+    "problem_solving",
+    "proof",
+    "short_answer",
+    "trigonometry",
+    "vectors"
+  ],
+  "node_path_separator": " / ",
+  "valid_node_ids": [
+    {
+      "node_id": "mathematics-extension-1-n1",
+      "code": "PRE",
+      "name": "Year 11",
+      "level_index": 0
+    },
+    {
+      "node_id": "mathematics-extension-1-n2",
+      "code": "PRE-M1",
+      "name": "Further work with functions",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n3",
+      "code": "PRE-M1-T1",
+      "name": "Graphical relationships",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n4",
+      "code": "PRE-M1-T1-D1",
+      "name": "Examine the relationship between the graph of and the graph of using graphing applications, and graph given in algebraic or graphical form, identifying any vertical and horizontal asymptotes of and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n5",
+      "code": "PRE-M1-T1-D2",
+      "name": "Graph , and in both radians and degrees, identifying key properties including asymptotes, period, domain, range and symmetry, and compare each graph with the graph of its reciprocal",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n6",
+      "code": "PRE-M1-T1-D3",
+      "name": "Examine the relationship between the graph of and the graphs of and using graphing applications, and graph and given in algebraic or graphical form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n7",
+      "code": "PRE-M1-T1-D4",
+      "name": "Examine the relationship between the graphs of and and the graphs of and using graphing applications, and graph and given and in algebraic or graphical form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n8",
+      "code": "PRE-M1-T1-D5",
+      "name": "Determine the domains and ranges of the sum and difference of functions where possible, and, if appropriate, verify them using a graphing application",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n9",
+      "code": "PRE-M1-T1-D6",
+      "name": "Apply knowledge of graphical relationships to solve problems involving graphs of functions, justifying conclusions in the context of the problem where appropriate",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n10",
+      "code": "PRE-M1-T1-D7",
+      "name": "Use the notation (read as factorial), where for positive integers",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n11",
+      "code": "PRE-M1-T1-D8",
+      "name": "Use and the convention in calculations and to simplify algebraic expressions involving factorials",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n12",
+      "code": "PRE-M1-T1-D9",
+      "name": "Establish and use the multiplication principle: if a selection can be made in two stages, where there are choices for the first stage and choices for the second stage then there are choices for the selection",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n13",
+      "code": "PRE-M1-T1-D10",
+      "name": "Apply the multiplication principle to explain why the number of ways of ordering distinct objects in a straight line is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n14",
+      "code": "PRE-M1-T1-D11",
+      "name": "Define a permutation as an ordered selection of some or all objects from a set of distinct objects",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n15",
+      "code": "PRE-M1-T1-D12",
+      "name": "Use the notation to represent an ordered selection of objects from distinct objects and observe that and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n16",
+      "code": "PRE-M1-T1-D13",
+      "name": "Use the multiplication principle to establish that the number of ordered selections of objects from distinct objects is and show that",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n17",
+      "code": "PRE-M1-T2",
+      "name": "Inverse functions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n18",
+      "code": "PRE-M1-T2-D1",
+      "name": "Describe a function as one-to-one if every element in the range of the function corresponds to exactly one element of the domain",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n19",
+      "code": "PRE-M1-T2-D2",
+      "name": "Establish that the reflection of a point in the line reverses the coordinates of the point",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n20",
+      "code": "PRE-M1-T2-D3",
+      "name": "Define an inverse function informally as a function that reverses or undoes the effect of the function",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n21",
+      "code": "PRE-M1-T2-D4",
+      "name": "Recognise that inverse functions exist for one-to-one functions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n22",
+      "code": "PRE-M1-T2-D5",
+      "name": "Determine the equation for the inverse function of a given one-to-one function by interchanging the variables and in",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n23",
+      "code": "PRE-M1-T2-D6",
+      "name": "Compare the graphs of a function and its inverse function using graphing applications, and recognise that the two graphs are reflections of each other in the line",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n24",
+      "code": "PRE-M1-T2-D7",
+      "name": "Establish that the domain of is the range of , and the range of is the domain of , and use this relationship to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n25",
+      "code": "PRE-M1-T2-D8",
+      "name": "Graph the inverse function of a given one-to-one function",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n26",
+      "code": "PRE-M1-T2-D9",
+      "name": "Explain that the reflection in the line exchanges horizontal and vertical lines and recognise that the horizontal line test can therefore be applied to the graph of to determine whether its reflection in the line is a function",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n27",
+      "code": "PRE-M1-T2-D10",
+      "name": "Apply restrictions to the domain of a function, if it is not one-to-one, to obtain an inverse function",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n28",
+      "code": "PRE-M1-T2-D11",
+      "name": "Define formally to be the inverse function of if the relationships and hold, and use this definition to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n29",
+      "code": "PRE-M1-T2-D12",
+      "name": "Solve problems based on the relationship between a function and its inverse function using algebraic and graphical techniques, including determining the points of intersection of a function and its inverse, where they exist",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n30",
+      "code": "PRE-M1-T3",
+      "name": "Parametric form of a function or relation",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n31",
+      "code": "PRE-M1-T3-D1",
+      "name": "Recognise that a curve may be represented by two parametric equations that give and as functions of a parameter and that the curve may also have a Cartesian equation in and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n32",
+      "code": "PRE-M1-T3-D2",
+      "name": "Express linear and quadratic functions and circles in parametric form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n33",
+      "code": "PRE-M1-T3-D3",
+      "name": "Convert linear and quadratic functions and circles from parametric form to Cartesian form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n34",
+      "code": "PRE-M1-T3-D4",
+      "name": "Graph linear and quadratic functions and circles expressed in parametric form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n35",
+      "code": "PRE-M1-T4",
+      "name": "Inequalities",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n36",
+      "code": "PRE-M1-T4-D1",
+      "name": "Solve cubic inequalities where the cubic is expressed as a product of linear factors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n37",
+      "code": "PRE-M1-T4-D2",
+      "name": "Solve inequalities involving rational expressions with variables in the denominator",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n38",
+      "code": "PRE-M1-T4-D3",
+      "name": "Solve absolute value inequalities of the form , , , , where , and are constants, using algebraic and graphical methods or the characterisation of as the distance of from the origin",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n39",
+      "code": "PRE-M2",
+      "name": "Polynomials",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n40",
+      "code": "PRE-M2-T1",
+      "name": "Language and graphs of polynomials",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n41",
+      "code": "PRE-M2-T1-D1",
+      "name": "Define a polynomial function of degree , where is a non-negative integer, to be a function that can be expressed in the form , for real and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n42",
+      "code": "PRE-M2-T1-D2",
+      "name": "Define the leading term of to be the term of highest degree and define the leading coefficient of to be the coefficient of the leading term",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n43",
+      "code": "PRE-M2-T1-D3",
+      "name": "Define the constant term of to be",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n44",
+      "code": "PRE-M2-T1-D4",
+      "name": "Define a polynomial to be monic if its leading coefficient is 1",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n45",
+      "code": "PRE-M2-T1-D5",
+      "name": "Define the zero polynomial to be to be the polynomial with all the coefficients equal to zero and recognise that the zero polynomial has no leading term, no leading coefficient, no degree and constant term 0",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n46",
+      "code": "PRE-M2-T1-D6",
+      "name": "Determine the degree of when two non-zero polynomials and , of degrees and respectively, are added",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n47",
+      "code": "PRE-M2-T1-D7",
+      "name": "Explain how the leading coefficient and the degree determine whether or as and as",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n48",
+      "code": "PRE-M2-T1-D8",
+      "name": "Define the zeroes of to be the numbers such that , and define the roots of the polynomial equation to be its solutions, and recognise that every real number is a zero of the zero polynomial",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n49",
+      "code": "PRE-M2-T1-D9",
+      "name": "Define as a repeated zero or multiple zero of a non-zero polynomial when is a factor of , and as a single zero of when is not a factor of , for",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n50",
+      "code": "PRE-M2-T1-D10",
+      "name": "Define as a zero of of multiplicity if , where is a positive integer and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n51",
+      "code": "PRE-M2-T1-D11",
+      "name": "State the multiplicity of each root of a polynomial equation given in factored form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n52",
+      "code": "PRE-M2-T1-D12",
+      "name": "Find the zeroes of a polynomial that is expressed as a product of linear factors, determine their multiplicity and graph the polynomial",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n53",
+      "code": "PRE-M2-T2",
+      "name": "Remainder and factor theorems",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n54",
+      "code": "PRE-M2-T2-D1",
+      "name": "Examine the process of division of polynomials by comparing with the process of division with remainders for whole numbers, and use the terms dividend, divisor, quotient and remainder",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n55",
+      "code": "PRE-M2-T2-D2",
+      "name": "Express in the form the result of dividing by a divisor , that is not the zero polynomial, with quotient and remainder , and explain why either or",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n56",
+      "code": "PRE-M2-T2-D3",
+      "name": "Express the result of the division also in the form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n57",
+      "code": "PRE-M2-T2-D4",
+      "name": "Explain why division by yields , where is a constant, and why is a factor if and only if",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n58",
+      "code": "PRE-M2-T2-D5",
+      "name": "Prove and apply the remainder theorem for polynomials: when is divided by , the remainder is , and solve related polynomial problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n59",
+      "code": "PRE-M2-T2-D6",
+      "name": "Prove and apply the factor theorem for polynomials: if and only if is a factor of , and solve related polynomial problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n60",
+      "code": "PRE-M2-T2-D7",
+      "name": "Use the factor theorem to find all factors of of the form , where is an integer, and use division to find the remaining factor of the polynomial",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n61",
+      "code": "PRE-M2-T3",
+      "name": "Sums and products of zeroes of polynomials",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n62",
+      "code": "PRE-M2-T3-D1",
+      "name": "Prove that if a quadratic has zeroes and then , the sum of the zeroes, and , the product of the zeroes",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n63",
+      "code": "PRE-M2-T3-D2",
+      "name": "Prove that if a cubic has three zeroes , , , then , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n64",
+      "code": "PRE-M2-T3-D3",
+      "name": "Prove that if a quartic has four zeroes , , , then , , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n65",
+      "code": "PRE-M2-T3-D4",
+      "name": "Use the formulas for the sums and products of zeroes to solve problems involving zeroes and coefficients of quadratic, cubic and quartic polynomials",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n66",
+      "code": "PRE-M3",
+      "name": "Further trigonometry",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n67",
+      "code": "PRE-M3-T1",
+      "name": "Trigonometry in three dimensions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n68",
+      "code": "PRE-M3-T1-D1",
+      "name": "Interpret information about a 3-dimensional context given in diagrammatical form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n69",
+      "code": "PRE-M3-T1-D2",
+      "name": "Interpret information about a 3-dimensional context given in written form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n70",
+      "code": "PRE-M3-T1-D3",
+      "name": "Apply trigonometry to solve problems in three dimensions where a diagram is given",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n71",
+      "code": "PRE-M3-T2",
+      "name": "Further trigonometric identities",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n72",
+      "code": "PRE-M3-T2-D1",
+      "name": "Derive the sum and difference expansions for the trigonometric functions , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n73",
+      "code": "PRE-M3-T2-D2",
+      "name": "Use sum and difference expansion formulas to solve problems and prove results",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n74",
+      "code": "PRE-M3-T2-D3",
+      "name": "Derive the double angle formulas , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n75",
+      "code": "PRE-M3-T2-D4",
+      "name": "Use the double angle formulas to solve problems and prove results",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n76",
+      "code": "PRE-M3-T2-D5",
+      "name": "Use patterns and symmetry in Pascal’s triangle to confirm the identities for and for",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n77",
+      "code": "PRE-M3-T2-D6",
+      "name": "Apply given or proven identities involving binomial coefficients to prove further identities, without the use of calculus",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n78",
+      "code": "PRE-M3-T3",
+      "name": "Further trigonometric equations",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n79",
+      "code": "PRE-M3-T3-D1",
+      "name": "Solve trigonometric equations involving factorisation and/or substitution of trigonometric identities over restricted domains",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n80",
+      "code": "PRE-M3-T3-D2",
+      "name": "Examine the representations of as or with and without graphing applications, where and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n81",
+      "code": "PRE-M3-T3-D3",
+      "name": "Apply the representations of as or to graph functions, solve equations of the form over restricted domains, and model and solve related problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n82",
+      "code": "PRE-M3-T3-D4",
+      "name": "Interpret solutions of trigonometric equations graphically with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n83",
+      "code": "PRE-M3-T3-D5",
+      "name": "Model and solve practical problems using trigonometric equations and analyse their solutions in a variety of contexts",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n84",
+      "code": "PRE-M4",
+      "name": "Permutations and combinations",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n85",
+      "code": "PRE-M4-D1",
+      "name": "Solve problems involving permutations, including situations where the objects are not all distinct",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n86",
+      "code": "PRE-M4-D2",
+      "name": "Solve problems involving permutations with restrictions on the placement of one or more objects",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n87",
+      "code": "PRE-M4-D3",
+      "name": "Explain why the number of ways to arrange distinct objects in a circle is",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n88",
+      "code": "PRE-M4-D4",
+      "name": "Solve problems involving circular arrangements of distinct objects with or without restrictions on the placement of one or more objects",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n89",
+      "code": "PRE-M4-D5",
+      "name": "Define a combination and use the notation or to represent the number of ways of selecting a subset of objects from distinct objects, where order is not important",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n90",
+      "code": "PRE-M4-D6",
+      "name": "Establish and use the formula",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n91",
+      "code": "PRE-M4-D7",
+      "name": "Show that and",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n92",
+      "code": "PRE-M4-D8",
+      "name": "Show that, for by selecting objects from distinct objects for inclusions and objects from distinct objects for exclusion",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n93",
+      "code": "PRE-M4-D9",
+      "name": "Prove for algebraically and using combinatorial arguments",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n94",
+      "code": "PRE-M4-D10",
+      "name": "Solve problems involving combinations with or without restrictions on the selection of one or more objects",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n95",
+      "code": "PRE-M4-D11",
+      "name": "Solve problems involving both permutations and combinations, including problems which require consideration of cases",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n96",
+      "code": "PRE-M4-D12",
+      "name": "Solve probability problems involving permutations and combinations",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n97",
+      "code": "PRE-M5",
+      "name": "The binomial theorem",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n98",
+      "code": "PRE-M5-D1",
+      "name": "Recognise that a binomial is an expression with two terms, and that a binomial expansion is an expansion of a power of a binomial",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n99",
+      "code": "PRE-M5-D2",
+      "name": "Examine the symmetry formed by the coefficients of decreasing powers of in the expansion of for and arrange the coefficients into Pascal’s triangle",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n100",
+      "code": "PRE-M5-D3",
+      "name": "Recognise the equivalence between the coefficient of in the expansion of and, when is a positive integer",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n101",
+      "code": "PRE-M5-D4",
+      "name": "Derive the binomial theorem: , when is a positive integer",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n102",
+      "code": "PRE-M5-D5",
+      "name": "Apply the binomial theorem to expand and simplify expressions of the form",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n103",
+      "code": "PRE-M5-D6",
+      "name": "Use the binomial theorem to determine the coefficient of a term with a specific power or the constant term in a binomial expansion",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n104",
+      "code": "PRE-M5-D7",
+      "name": "Use the identities,, for and for to simplify expressions involving the binomial coefficients",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n105",
+      "code": "PRE-M5-D8",
+      "name": "Prove identities involving binomial coefficients in binomial expansions by substituting values, comparing coefficients or applying a combinatorial argument to a specified context",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n106",
+      "code": "HSC",
+      "name": "Year 12",
+      "level_index": 0
+    },
+    {
+      "node_id": "mathematics-extension-1-n107",
+      "code": "HSC-M1",
+      "name": "Proof by mathematical induction",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n108",
+      "code": "HSC-M1-D1",
+      "name": "Examine the nature of inductive proof, including the statement to be proved, the base case and the inductive step",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n109",
+      "code": "HSC-M1-D2",
+      "name": "Prove results for sums using mathematical induction",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n110",
+      "code": "HSC-M1-D3",
+      "name": "Prove divisibility results using mathematical induction",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n111",
+      "code": "HSC-M1-D4",
+      "name": "Identify errors in false ‘proofs by induction’, such as cases where only one of the two required steps of a proof by induction is true",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n112",
+      "code": "HSC-M2",
+      "name": "Introduction to vectors",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n113",
+      "code": "HSC-M2-T1",
+      "name": "Vector representation and notation",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n114",
+      "code": "HSC-M2-T1-D1",
+      "name": "Define a vector as a quantity having both magnitude and direction",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n115",
+      "code": "HSC-M2-T1-D2",
+      "name": "Associate vectors with directed line segments and recognise that a vector may have many directed line segments associated with it",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n116",
+      "code": "HSC-M2-T1-D3",
+      "name": "Identify and use notation for vectors in both two dimensions and three dimensions, including , and , where is the vector with magnitude and direction those of the directed line segment from to",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n117",
+      "code": "HSC-M2-T1-D4",
+      "name": "Use notations , and to represent the magnitude of a vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n118",
+      "code": "HSC-M2-T1-D5",
+      "name": "Describe a position vector as a vector with its tail at the origin",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n119",
+      "code": "HSC-M2-T1-D6",
+      "name": "Represent vectors graphically with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n120",
+      "code": "HSC-M2-T1-D7",
+      "name": "Recognise and use the fact that two vectors are equal if they have the same magnitude and direction to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n121",
+      "code": "HSC-M2-T2",
+      "name": "Introduction to 2D and 3D vectors",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n122",
+      "code": "HSC-M2-T2-D1",
+      "name": "Use Cartesian coordinates to represent points in 2-dimensional (2D) and 3-dimensional (3D) space with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n123",
+      "code": "HSC-M2-T2-D2",
+      "name": "Use the midpoint and distance formulas in two dimensions and three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n124",
+      "code": "HSC-M2-T2-D3",
+      "name": "Identify that, in three dimensions, all points on the -plane have a -coordinate of 0, and deduce similar properties for points on the and -planes and thus the equations of the three coordinate planes",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n125",
+      "code": "HSC-M2-T2-D4",
+      "name": "Define the zero vector , written as , as the vector with zero magnitude and no direction",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n126",
+      "code": "HSC-M2-T2-D5",
+      "name": "Define unit vectors as vectors of magnitude 1",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n127",
+      "code": "HSC-M2-T2-D6",
+      "name": "Recognise and use and as the notation for the unit vector in the direction of",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n128",
+      "code": "HSC-M2-T2-D7",
+      "name": "Define the standard perpendicular unit vectors and in two dimensions and , and in three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n129",
+      "code": "HSC-M2-T2-D8",
+      "name": "Express 2D vectors in component form, ; as an ordered pair, ; and in column vector notation",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n130",
+      "code": "HSC-M2-T2-D9",
+      "name": "Recognise as the vector associated with the directed line segment from the point to in two dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n131",
+      "code": "HSC-M2-T2-D10",
+      "name": "Express 3D vectors in component form, ; as an ordered triple, ; and in column vector notation",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n132",
+      "code": "HSC-M2-T2-D11",
+      "name": "Recognise as the vector associated with the directed line segment from to in three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n133",
+      "code": "HSC-M2-T3",
+      "name": "Operating with vectors",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n134",
+      "code": "HSC-M2-T3-D1",
+      "name": "Define a scalar as a real number that is used to multiply a vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n135",
+      "code": "HSC-M2-T3-D2",
+      "name": "Represent geometrically a scalar multiple of a vector in two dimensions and three dimensions with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n136",
+      "code": "HSC-M2-T3-D3",
+      "name": "Perform multiplication of a vector by a scalar algebraically in component form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n137",
+      "code": "HSC-M2-T3-D4",
+      "name": "Establish and identify , for a non-zero scalar , as a condition for two non-zero vectors and to be parallel to each other and determine with justification if two vectors are parallel to one another",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n138",
+      "code": "HSC-M2-T3-D5",
+      "name": "Identify and as vectors perpendicular to and with equal magnitude",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n139",
+      "code": "HSC-M2-T3-D6",
+      "name": "Perform addition and subtraction of vectors algebraically in component form, and verify, with and without graphing applications, that geometrically these are obtained using the triangle law or the parallelogram law",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n140",
+      "code": "HSC-M2-T3-D7",
+      "name": "Establish and calculate the magnitude of a vector using for 2D vectors and for 3D vectors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n141",
+      "code": "HSC-M2-T3-D8",
+      "name": "Use the magnitude of a vector to find the unit vector in two dimensions and three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n142",
+      "code": "HSC-M2-T4",
+      "name": "Further operations with vectors",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n143",
+      "code": "HSC-M2-T4-D1",
+      "name": "Define as the scalar (dot) product of vectors and and use the scalar product to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n144",
+      "code": "HSC-M2-T4-D2",
+      "name": "Define as the scalar product of vectors and and use the scalar product to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n145",
+      "code": "HSC-M2-T4-D3",
+      "name": "Use as a geometric expression of the scalar product of non-zero vectors and in two dimensions and three dimensions, where is the angle between the vectors and .",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n146",
+      "code": "HSC-M2-T4-D4",
+      "name": "Verify the equivalence of with the algebraic definition of the scalar product, for two dimensions and for three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n147",
+      "code": "HSC-M2-T4-D5",
+      "name": "Derive and use the property to establish the scalar product definition of the magnitude of a vector () in two dimensions and three dimensions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n148",
+      "code": "HSC-M2-T4-D6",
+      "name": "Calculate the angle between two non-zero vectors and , in both two dimensions and three dimensions, using the scalar product by deriving and applying the relationship",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n149",
+      "code": "HSC-M2-T4-D7",
+      "name": "Establish as a condition for two non-zero vectors and to be perpendicular to each other and use it to determine if two vectors are perpendicular",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n150",
+      "code": "HSC-M2-T4-D8",
+      "name": "Establish as another way to determine if two non-zero vectors and are parallel",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n151",
+      "code": "HSC-M2-T4-D9",
+      "name": "Define the projection of a vector onto a vector , denoted by , to be the vector component of in the direction of vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n152",
+      "code": "HSC-M2-T4-D10",
+      "name": "Examine the proof of the formula and use the formula to solve problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n153",
+      "code": "HSC-M2-T4-D11",
+      "name": "Determine that the component of a vector perpendicular to another vector is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n154",
+      "code": "HSC-M2-T5",
+      "name": "Motion in vector form in two dimensions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n155",
+      "code": "HSC-M2-T5-D1",
+      "name": "Describe the position of an object at a point in 2D space using a vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n156",
+      "code": "HSC-M2-T5-D2",
+      "name": "Describe the changing positions of an object by expressing its vector as a function of time using , or where and are functions of time",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n157",
+      "code": "HSC-M2-T5-D3",
+      "name": "Recognise that and form a pair of parametric equations for the path of the object",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n158",
+      "code": "HSC-M2-T5-D4",
+      "name": "Find the Cartesian equation of the path of an object, where the path is a straight line, parabola or circle",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n159",
+      "code": "HSC-M2-T5-D5",
+      "name": "Express the change in an object’s position between two points as a displacement vector and recognise the magnitude of the displacement vector as the distance between the two points",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n160",
+      "code": "HSC-M2-T5-D6",
+      "name": "Solve motion problems involving constant velocity using vectors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n161",
+      "code": "HSC-M2-T5-D7",
+      "name": "Solve relative velocity problems involving constant crosswind/cross-current using vector diagrams, and describe the direction of a vector where required",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n162",
+      "code": "HSC-M2-T5-D8",
+      "name": "Find the velocity vector and acceleration vector of an object using differential calculus",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n163",
+      "code": "HSC-M2-T5-D9",
+      "name": "Find the position vector and the velocity vector of an object using integral calculus given its acceleration vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n164",
+      "code": "HSC-M2-T5-D10",
+      "name": "Solve motion problems involving non-constant velocity using vectors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n165",
+      "code": "HSC-M2-T6",
+      "name": "Projectile motion",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n166",
+      "code": "HSC-M2-T6-D1",
+      "name": "Recognise that the gravitational force on a mass may be regarded as a constant acting in a downwards direction when the motion of the object is restricted to a small region near the Earth’s surface",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n167",
+      "code": "HSC-M2-T6-D2",
+      "name": "Model and analyse a projectile’s path where the projectile is a point and air resistance is negligible, subject to only acceleration due to gravity, assuming that the projectile is moving close to the Earth’s surface",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n168",
+      "code": "HSC-M2-T6-D3",
+      "name": "Represent the motion of a projectile using vectors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n169",
+      "code": "HSC-M2-T6-D4",
+      "name": "Recognise that the horizontal and vertical components of the motion of a projectile can be represented by horizontal and vertical vectors",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n170",
+      "code": "HSC-M2-T6-D5",
+      "name": "Derive and use the equations of motion of a projectile in vector form by splitting 2D motion into horizontal and vertical components to solve problems on projectiles",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n171",
+      "code": "HSC-M2-T6-D6",
+      "name": "Find the Cartesian equation of the path of a projectile using parametric equations for the horizontal and vertical components of the displacement vector",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n172",
+      "code": "HSC-M2-T6-D7",
+      "name": "Determine features of the flight of a projectile, including time of flight, maximum height, range, instantaneous velocity and impact velocity",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n173",
+      "code": "HSC-M2-T6-D8",
+      "name": "Solve problems relating to the path of a projectile in which the initial velocity and/or angle of projection may be unknown, in a variety of contexts",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n174",
+      "code": "HSC-M3",
+      "name": "Inverse trigonometric functions",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n175",
+      "code": "HSC-M3-T1",
+      "name": "Definitions of inverse trigonometric functions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n176",
+      "code": "HSC-M3-T1-D1",
+      "name": "Graph , and , for using graphing applications and recognise that these three functions fail the horizontal line test",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n177",
+      "code": "HSC-M3-T1-D2",
+      "name": "Examine possible domain restrictions of , and to obtain the corresponding inverse functions using graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n178",
+      "code": "HSC-M3-T1-D3",
+      "name": "Define or to be the inverse function of restricted to , and determine the domain and range of",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n179",
+      "code": "HSC-M3-T1-D4",
+      "name": "Evaluate and simplify expressions, and prove results using the definitions of , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n180",
+      "code": "HSC-M3-T2",
+      "name": "Graphs of inverse trigonometric functions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n181",
+      "code": "HSC-M3-T2-D1",
+      "name": "Graph for , then use a reflection in to graph with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n182",
+      "code": "HSC-M3-T2-D2",
+      "name": "Classify , and as odd, even, or neither odd nor even",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n183",
+      "code": "HSC-M3-T2-D3",
+      "name": "Examine the properties , , and using graphing applications and prove them algebraically",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n184",
+      "code": "HSC-M3-T2-D4",
+      "name": "Use the properties , , and to solve problems, simplify expressions and prove results",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n185",
+      "code": "HSC-M3-T2-D5",
+      "name": "Graph the composite functions , and by considering their domains and ranges",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n186",
+      "code": "HSC-M3-T2-D6",
+      "name": "Examine the graphs of the composite functions , and , establish the values of for which the formulas , and are true, and apply the formulas to solve problems, simplify expressions and prove results",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n187",
+      "code": "HSC-M3-T2-D7",
+      "name": "Use graphing applications to explore reflections, translations and dilations of the functions , and , and confirm that the principles of transformations hold for the inverse trigonometric functions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n188",
+      "code": "HSC-M3-T2-D8",
+      "name": "Apply the principles of transformations to inverse trigonometric functions to determine the function rule and graph the function, finding the domain and range of the transformed graph and determining any intercepts and asymptotes where appropriate",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n189",
+      "code": "HSC-M4",
+      "name": "Further calculus skills",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n190",
+      "code": "HSC-M4-T1",
+      "name": "Further derivatives of functions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n191",
+      "code": "HSC-M4-T1-D1",
+      "name": "Find the derivative of a function defined parametrically using the chain rule",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n192",
+      "code": "HSC-M4-T1-D2",
+      "name": "Solve problems involving derivatives of functions defined parametrically",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n193",
+      "code": "HSC-M4-T1-D3",
+      "name": "Verify using the chain rule that the derivative of the inverse function is the reciprocal of the derivative of the function, evaluated at the value of the inverse function, that is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n194",
+      "code": "HSC-M4-T1-D4",
+      "name": "Solve problems involving derivatives of inverse functions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n195",
+      "code": "HSC-M4-T1-D5",
+      "name": "Examine the proofs of the derivatives of , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n196",
+      "code": "HSC-M4-T1-D6",
+      "name": "Use the chain rule to show that , and and apply the results to solve problems involving derivatives of , and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n197",
+      "code": "HSC-M4-T1-D7",
+      "name": "Apply the product, quotient and chain rules to find derivatives of functions of the form and where and are any of the functions covered in the scope of the Mathematics Advanced 11–12 Syllabus (2024) or inverse trigonometric functions and solve related problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n198",
+      "code": "HSC-M4-T2",
+      "name": "Techniques of integration",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n199",
+      "code": "HSC-M4-T2-D1",
+      "name": "Find indefinite and definite integrals involving expressions of the form or",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n200",
+      "code": "HSC-M4-T2-D2",
+      "name": "Use integration by substitution to evaluate definite and indefinite integrals given the substitution, where the substitution is expressed as a function of the variable of integration or where the variable of integration is the subject of the substitution",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n201",
+      "code": "HSC-M4-T2-D3",
+      "name": "Prove and use the identities and to find integrals involving and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n202",
+      "code": "HSC-M5",
+      "name": "Further applications of calculus",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n203",
+      "code": "HSC-M5-T1",
+      "name": "Multiplicity of zeroes of polynomial functions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n204",
+      "code": "HSC-M5-T1-D1",
+      "name": "Use the product rule to prove that if has a zero, , of multiplicity , then is a zero of of multiplicity , and use the result to determine the multiplicity of a discovered zero of and solve related polynomial problems",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n205",
+      "code": "HSC-M5-T1-D2",
+      "name": "Prove that if is a zero of multiplicity , meeting the -axis at , then if , the curve crosses the -axis at at an acute or obtuse angle; if is even, the curve is tangent to the -axis at and does not cross it; if is odd, the curve has a horizontal inflection at",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n206",
+      "code": "HSC-M5-T1-D3",
+      "name": "Graph a polynomial function in factored form, identifying its turning points and points of inflection if possible, and explore its behaviour as and , verifying the shape of the graph using graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n207",
+      "code": "HSC-M5-T2",
+      "name": "Further rates of change",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n208",
+      "code": "HSC-M5-T2-D1",
+      "name": "Develop models in contexts where a rate of change of a function can be expressed as a rate of change of a composition of two functions, so that the chain rule can be applied",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n209",
+      "code": "HSC-M5-T2-D2",
+      "name": "Solve problems involving related rates of change using the chain rule, given the required formulas for problems relating to area, surface area or volume",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n210",
+      "code": "HSC-M5-T2-D3",
+      "name": "Describe and examine the graphs of practical situations where the rate of change of a quantity is proportional to the amount by which the quantity exceeds some fixed value",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n211",
+      "code": "HSC-M5-T2-D4",
+      "name": "Explain that if the rate of change of a quantity over time is proportional to the difference at any instant, then this may be represented by the equation , where is a constant",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n212",
+      "code": "HSC-M5-T2-D5",
+      "name": "Verify by substitution that the function , where is a constant, satisfies the relationship , and that in the case where",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n213",
+      "code": "HSC-M5-T2-D6",
+      "name": "Graph the function , where and and and , with and without graphing applications, and identify any asymptotes",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n214",
+      "code": "HSC-M5-T2-D7",
+      "name": "Use , and the graph of for , where or and or , to model and solve problems where a limiting value of exists, including Newton’s Law of Cooling and ecosystems with a natural carrying capacity, and justify conclusions in the context of the problem",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n215",
+      "code": "HSC-M5-T3",
+      "name": "Areas between curves and volumes of solids of revolution",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n216",
+      "code": "HSC-M5-T3-D1",
+      "name": "Calculate areas of regions between curves determined by functions in both real-life and abstract contexts",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n217",
+      "code": "HSC-M5-T3-D2",
+      "name": "Examine a solid of revolution whose boundary is formed by rotating an arc of a function about the -axis or -axis with and without graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n218",
+      "code": "HSC-M5-T3-D3",
+      "name": "Calculate the volume of a solid of revolution formed by rotating a region in the plane about the -axis or -axis in both real-life and abstract contexts",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n219",
+      "code": "HSC-M5-T3-D4",
+      "name": "Calculate the volume of a solid of revolution formed by rotating the region between two curves about either the -axis or -axis in both real-life and abstract contexts",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n220",
+      "code": "HSC-M5-T4",
+      "name": "Differential equations",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n221",
+      "code": "HSC-M5-T4-D1",
+      "name": "Define a differential equation as an equation involving an unknown function and one or more of its derivatives",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n222",
+      "code": "HSC-M5-T4-D2",
+      "name": "Define and identify the order of a differential equation as the order of the highest derivative contained within the equation",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n223",
+      "code": "HSC-M5-T4-D3",
+      "name": "Recognise that a solution to a first order differential equations is a function, and that there may be infinitely many functions that are solutions to a given first order differential equation",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n224",
+      "code": "HSC-M5-T4-D4",
+      "name": "Recognise the solutions to differential equations in the context of slope fields, and that slope fields are useful in determining the behaviour of solutions when the differential equation cannot be easily solved",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n225",
+      "code": "HSC-M5-T4-D5",
+      "name": "Recognise that a unique solution of a differential equation can be determined when sufficient initial conditions are given, and refer to a problem involving a differential equation and initial conditions as an initial value problem (IVP)",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n226",
+      "code": "HSC-M5-T4-D6",
+      "name": "Graph solutions to first order differential equations given a slope field and identify the unique solution curve that satisfies a set of initial conditions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n227",
+      "code": "HSC-M5-T4-D7",
+      "name": "Explore problems given a slope field representing a practical context and justify conclusions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n228",
+      "code": "HSC-M5-T4-D8",
+      "name": "Form a slope field for a first order differential equation using graphing applications",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n229",
+      "code": "HSC-M5-T4-D9",
+      "name": "Recognise the features of a slope field corresponding to a first order differential equation and vice versa",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n230",
+      "code": "HSC-M5-T4-D10",
+      "name": "Solve first order differential equations of the form",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n231",
+      "code": "HSC-M5-T4-D11",
+      "name": "Solve first order differential equations of the form , where possible expressing the solution as a function with as the subject",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n232",
+      "code": "HSC-M5-T4-D12",
+      "name": "Recognise and solve the first order differential equations for exponential growth and decay: and",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n233",
+      "code": "HSC-M5-T4-D13",
+      "name": "Solve first order differential equations of the form using separation of variables, where possible expressing the solution as a function with as the subject",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n234",
+      "code": "HSC-M5-T4-D14",
+      "name": "Graph solutions of first order differential equations using graphing applications and examine the behaviour of solutions for different values of the constant of integration and initial conditions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n235",
+      "code": "HSC-M5-T4-D15",
+      "name": "Solve differential equations of the form for some constants and , given the appropriate decomposition into partial fractions, to obtain the logistic function",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n236",
+      "code": "HSC-M5-T4-D16",
+      "name": "Model and solve differential equations in practical scenarios including in chemistry, biology and economics",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n237",
+      "code": "HSC-M6",
+      "name": "The binomial distribution and sampling distribution of the mean",
+      "level_index": 1
+    },
+    {
+      "node_id": "mathematics-extension-1-n238",
+      "code": "HSC-M6-T1",
+      "name": "Bernoulli distributions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n239",
+      "code": "HSC-M6-T1-D1",
+      "name": "Define a Bernoulli random variable as a model for two-outcome situations, referred to as success and failure",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n240",
+      "code": "HSC-M6-T1-D2",
+      "name": "Model a Bernoulli trial using a random variable, , where the probability of success, , is and the probability of failure, , is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n241",
+      "code": "HSC-M6-T1-D3",
+      "name": "Define a Bernoulli distribution as the discrete probability distribution of a Bernoulli random variable",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n242",
+      "code": "HSC-M6-T1-D4",
+      "name": "Establish and use the formulae to find the mean, and to find the variance of the Bernoulli distribution with parameter",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n243",
+      "code": "HSC-M6-T1-D5",
+      "name": "Identify contexts suitable to be modelled by Bernoulli random variables",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n244",
+      "code": "HSC-M6-T1-D6",
+      "name": "Solve practical problems involving Bernoulli random variables",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n245",
+      "code": "HSC-M6-T2",
+      "name": "Binomial distributions",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n246",
+      "code": "HSC-M6-T2-D1",
+      "name": "Define a binomial random variable, , as the number of ‘successes’ in independent and identically distributed Bernoulli trials, with the same probability of success in each trial, where is a fixed finite number",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n247",
+      "code": "HSC-M6-T2-D2",
+      "name": "Identify contexts suitable to be modelled using binomial distributions",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n248",
+      "code": "HSC-M6-T2-D3",
+      "name": "Define a binomial experiment as a fixed number of Bernoulli trials",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n249",
+      "code": "HSC-M6-T2-D4",
+      "name": "Use the notation to represent a binomial random variable, , where is the number of trials and probability of success is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n250",
+      "code": "HSC-M6-T2-D5",
+      "name": "Recognise the significance of as the number of ways in which an outcome with successes can occur in trials",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n251",
+      "code": "HSC-M6-T2-D6",
+      "name": "Use the formula to find the probability of successes in a binomial experiment involving trials",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n252",
+      "code": "HSC-M6-T2-D7",
+      "name": "Calculate the expected frequencies of the various possible outcomes from a binomial experiment, where the expected frequency of an outcome happening times in trials is",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n253",
+      "code": "HSC-M6-T2-D8",
+      "name": "Use the formulae to find the mean, and to find the variance when",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n254",
+      "code": "HSC-M6-T2-D9",
+      "name": "Solve practical problems involving binomial distributions and binomial probabilities with and without online computational applications, excluding the normal approximation to the binomial distribution",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n255",
+      "code": "HSC-M6-T3",
+      "name": "Sampling distribution of the mean and the central limit theorem",
+      "level_index": 2
+    },
+    {
+      "node_id": "mathematics-extension-1-n256",
+      "code": "HSC-M6-T3-D1",
+      "name": "Define a statistical population as the entire group of people or objects about which information is sought",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n257",
+      "code": "HSC-M6-T3-D2",
+      "name": "Define a sample as a selection of people or objects drawn from a population",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n258",
+      "code": "HSC-M6-T3-D3",
+      "name": "Recognise that a statistic taken from a sample will be a good approximation if the sample is random and the sample size is large enough, typically",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n259",
+      "code": "HSC-M6-T3-D4",
+      "name": "Recognise that, in general, the distribution of a population and a statistic, such as its mean, are unknown",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n260",
+      "code": "HSC-M6-T3-D5",
+      "name": "Recognise that it is likely that the distribution of a random sample will resemble the distribution of the population when the sample size, , is large enough, typically",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n261",
+      "code": "HSC-M6-T3-D6",
+      "name": "Define the sample mean for a sample taken from a population as",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n262",
+      "code": "HSC-M6-T3-D7",
+      "name": "Recognise that the sample means obtained from repeated sampling may be different, even if all the samples are of the same size",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n263",
+      "code": "HSC-M6-T3-D8",
+      "name": "Define, for a given sample size , the sampling distribution of the mean to be the distribution of the sample means of all samples of size",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n264",
+      "code": "HSC-M6-T3-D9",
+      "name": "Recognise that sample mean, , is a random variable that estimates the population mean, , when the size of the sample is large enough and consider its usefulness in making predictions in a variety of contexts including politics, finance, agriculture and biology",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n265",
+      "code": "HSC-M6-T3-D10",
+      "name": "State the central limit theorem as: for a population with mean and variance , provided the sample size is large enough (), the sampling distribution is approximately normal with mean and variance ; that is, is approximately",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n266",
+      "code": "HSC-M6-T3-D11",
+      "name": "Recognise the significance of the central limit theorem for populations that are not necessarily normally distributed; that, irrespective of the population distribution, for a sufficiently large sample size, the sampling distribution of the mean is approximately normal",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n267",
+      "code": "HSC-M6-T3-D12",
+      "name": "Use the formulas and as the mean and the variance of the sampling distribution of the mean for samples of size drawn from a population with mean and variance",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n268",
+      "code": "HSC-M6-T3-D13",
+      "name": "Examine the effect of the sample size on the variance of sample means with digital tools",
+      "level_index": 3
+    },
+    {
+      "node_id": "mathematics-extension-1-n269",
+      "code": "HSC-M6-T3-D14",
+      "name": "Apply the central limit theorem to estimate the probability that the sample mean lies within given bounds",
+      "level_index": 3
+    }
+  ]
+}
