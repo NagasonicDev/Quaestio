@@ -2,25 +2,56 @@
 
 ## Published scope
 
-Twenty-five source-backed course banks were rebuilt from the supplied exam papers. The new banks contain 3,822 top-level questions, 1,363 multipart entries, and 220 packaged assets. The 25 course-specific rebuilds are the `.qb` files changed in this commit.
+The shipped set now contains **26 source-backed course templates**, with **4,023 top-level questions**, **1,470 nested parts**, and **333 packaged assets**. This continuation completes the Biology (2017) rebuild and replaces the Design and Technology bank with the final six-paper import.
 
-The rebuilt banks passed strict `.qbx` audits. The final `.qb` checks found no missing top-level tags, difficulty values, marks, source identifiers, syllabus dot-point classifications, or classification ancestors. Frontend production build and the full frontend test suite both passed.
+| Course | HSC years | Questions | Parts | Annual QBX assets | Marks |
+|---|---|---:|---:|---:|---:|
+| Biology (2017) | 2020–2025 | 201 | 107 | 114 | 600 |
+| Design and Technology | 2020–2025 | 87 | 5 | 9 | 240 |
 
-The vector STEM diagram handling fix is included in the canonical question-import auditor. It accepts supported diagram presets with object settings and alt text without requiring a raster asset path.
+The final shipped files are [Biology (2017)](../frontend/public/templates/hsc/biology-2017/biology-2017.qb) and [Design and Technology](../frontend/public/templates/hsc/design-and-technology/design-and-technology.qb). Asset deduplication by image bytes leaves 113 assets in the Biology bank and nine in Design and Technology.
 
-## Source-fidelity limits
+## Annual question inventories
 
-The Design and Technology continuation restores the reported figure gaps and passes its strict audit. It did not visually inspect every page for additional unreported figures; full source-fidelity review remains incomplete. Other course-specific source restrictions and low-confidence judgments are recorded in their import and remediation reports.
+Each Biology paper totals 100 marks. Each Design and Technology paper totals 40 marks. Strict audits and independent inventory checks confirmed every annual sequence and printed mark total.
+
+| Year | Biology questions | Biology parts | Biology assets | D&T questions | D&T parts | D&T assets |
+|---|---:|---:|---:|---:|---:|---:|
+| 2020 | 32 | 21 | 13 | 13 | 3 | 1 |
+| 2021 | 33 | 13 | 21 | 14 | 2 | 2 |
+| 2022 | 32 | 18 | 20 | 15 | 0 | 2 |
+| 2023 | 35 | 18 | 23 | 15 | 0 | 1 |
+| 2024 | 35 | 19 | 17 | 15 | 0 | 1 |
+| 2025 | 34 | 18 | 20 | 15 | 0 | 2 |
+| **Total** | **201** | **107** | **114** | **87** | **5** | **9** |
+
+## Validation and source review
+
+All six Biology annual QBX bundles and all six Design and Technology QBX bundles passed their strict course-schema audits with no structural problems. Independent checks confirmed source identifiers, valid tags and difficulty values, MCQ keys, marks, direct syllabus dot points and ancestor chains. The shipped banks report zero unclassified questions.
+
+The Design and Technology exam papers and matching marking guides were reviewed page by page: **115 pages** across the six exam/guide pairs. All **87 questions**, five printed parts, 60 MCQ keys and nine visual assets were checked against the sources. No source or classification issue remains in this course.
+
+The Biology import contains all **201 questions** and **600 marks**. Questions, keys, multipart structure, answers, marking criteria, tags, difficulty values, syllabus classifications and figures were audited. The 2023 bundle’s 23 full-page captures were replaced with visually checked source-PDF crops. Q5 retains all four graph panels and their A–D labels. These figures remain raster assets because the available `stem_figure` presets cannot faithfully represent the data-rich plots and composite biological diagrams. The earlier object-settings support in the canonical STEM diagram auditor remains in place.
+
+The frontend production build and full test suite passed after the two banks were rebuilt.
+
+## Biology source limitations
+
+Nine figures remain unavailable because the supplied and official NESA PDFs replace them with copyright-suppression notices. The questions remain in the bank and carry `action_required`; no unseen artwork or data was guessed.
+
+| Year | Questions with suppressed figures | Missing source material |
+|---|---|---|
+| 2020 | Q13, Q18 | Q13 diagram; Q18 pedigree |
+| 2021 | Q17, Q26, Q33(b) | Q17 mitosis sequence; Q26 zebra photograph; Q33(b) salmon-growth graph |
+| 2024 | Q6, Q18, Q19, Q35 | Fruit-fly karyotypes; isolated-population diagram; growth-hormone production diagram; cochlear-implant survey graph |
+
+An authorized unredacted copy or permission to reproduce the figures, with source-credit details, is needed to clear these flags. The official marking guides give answer keys for the affected MCQs but do not supply their missing figures. The Q35 guide describes trends but not all plotted values.
+
+Biology 2022 Q32 is complete as a question, but its classification is low confidence. It tests natural selection, for which the current course schema has no direct syllabus dot point. The question is assigned to the nearest available gene-pool node and tagged `action_required` so the mismatch remains visible.
 
 ## Preserved banks
 
-The six excluded templates—Physics, Engineering Studies, and the four Mathematics templates—remain unchanged. Health and Movement Science and Visual Arts also remain unchanged because their source exams were not supplied. All eight banks match the GitHub `main` versions byte-for-byte.
-
-## Biology remains incomplete
-
-Biology (2017) was not rebuilt into the shipped bank. The supplied 2020–2025 papers contain 201 questions: 120 multiple-choice and 81 written-response. The available bundles cover 110 multiple-choice questions and omit 10 MCQs plus all 81 written-response questions. The written-response structure and figures were not verified sufficiently for a safe import, so the pre-existing Biology bank was left untouched rather than replaced with a partial bank.
-
-The six partial Biology bundles pass strict schema audits, but that does not make them source-complete. Their inventory, audit output, and issue report remain in the task workspace.
+The eight intentionally unchanged banks remain untouched: Physics, Engineering Studies, the four Mathematics templates, Health and Movement Science, and Visual Arts. Health and Movement Science and Visual Arts remain preserved until their source exams are supplied. All eight match the GitHub `main` versions byte-for-byte.
 
 ## Import skills
 
