@@ -180,6 +180,26 @@ function buildMaps(nodes) {
     }
   };
   walk(nodes, "");
+
+  // Some course declarations store nodes as a flat list with parent_node_id
+  // links rather than nested children. Reconstruct full paths from those
+  // links so imported node_names remain valid after remapping.
+  const pathFor = (node, seen = new Set()) => {
+    if (!node || seen.has(node.node_id)) return node?.name ?? "";
+    const nextSeen = new Set(seen).add(node.node_id);
+    const parent = node.parent_node_id ? maps.nodes.get(node.parent_node_id) : null;
+    const parentPath = parent ? pathFor(parent, nextSeen) : "";
+    return parentPath ? `${parentPath} / ${node.name}` : node.name;
+  };
+  for (const node of maps.nodes.values()) {
+    const full = pathFor(node);
+    maps.pathText.set(node.node_id, full);
+    maps.path.set(full, node.node_id);
+  }
+  maps.paths = [...maps.nodes.values()].map((node) => [
+    node.node_id,
+    ...pathFor(node).split(" / ").map((s) => s.trim().toLowerCase()),
+  ]);
   return maps;
 }
 
