@@ -17,6 +17,11 @@ _HEADER = re.compile(
 _DOT_LEADER = re.compile(r"\.{5,}")
 
 _PLACEHOLDER = re.compile(r"(?i)\b(?:see|refer to)\s+(?:the\s+)?exam\s+paper\b")
+# JSON/Python escape mistakes can turn \frac, \alpha, \vec, \begin, etc.
+# into decoded control characters while leaving a syntactically valid bundle.
+# Newline, tab and carriage return are allowed because they are ordinary text
+# formatting; every other C0 character is corruption in question content.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 _PAGE_MARKER = re.compile(r"(?i)={3,}\s*page\s+\d+\s*={3,}")
 
@@ -63,6 +68,14 @@ def text_problems(text: str) -> list[str]:
     return problems
 
 
+def control_character_problems(value: str) -> list[str]:
+    """Return defects caused by decoded Python/JSON control escapes."""
+    if not isinstance(value, str):
+        return []
+    hits = sorted({f"U+{ord(ch):04X}" for ch in _CONTROL.findall(value)})
+    return [f"decoded control character(s): {', '.join(hits)}"] if hits else []
+
+
 def has_answer_area(body) -> bool:
     return any(isinstance(b, dict) and b.get("block_type") == "answer_area"
                for b in body or [])
@@ -104,6 +117,8 @@ def self_test() -> None:
     assert has_answer_area([{"block_type": "answer_area", "content": {"lines": 4}}])
     assert not has_answer_area([{"block_type": "text", "content": {"text": "x"}}])
     assert body_char_count([{"block_type": "text", "content": {"text": "x" * 1201}}]) > MAX_BODY_CHARS
+    assert control_character_problems("What is " + chr(12) + "rac{1}{2}?")
+    assert not control_character_problems(r"What is \frac{1}{2}?")
 
 
 if __name__ == "__main__":

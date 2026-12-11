@@ -40,6 +40,10 @@ row is enforced by `scripts/audit_qbx.py`.
 | Page copy | Transcribe the question, not the page. No printed `Question N` header, `– 3 –` page number, `Please turn over`, `BLANK PAGE`, `Do NOT write in this area`, barcode/centre-number box or copyright footer. |
 | Answer space | Every written-response leaf ends with `answer_area` — two lines per mark, minimum two. No dot leaders (`.....`) and no "answer on the lines below" filler. |
 | Source only | Never put `See exam paper`, "refer to the exam paper" or a description of missing content in a body. Extract the real text; if it is genuinely unavailable, tag `action_required` and report it. |
+| Source ledger | Before writing JSON, ledger every printed question and part with its exact stem, shared context, marks, options, figures/tables and solution location. Reconcile the ledger one-to-one with the final recursive tree. |
+| Shared stems | Put every printed lead-in and definition on the nearest common parent. A leaf such as "Find all roots of $P(z)$" is invalid unless the same ancestor chain visibly defines $P(z)$ and all needed conditions. |
+| Real questions | Every leaf must be an actual printed prompt. Never emit answer-only records, headings, summaries, bookkeeping nodes, or newly invented questions. |
+| Notation safety | Use raw strings or doubled backslashes for LaTeX in Python. Scan decoded JSON for every control character below U+0020 except newline, tab and carriage return; any hit is a hard failure. |
 | Stimuli | Shared or long source text goes in `stimuli` + `question_stimuli`, never copied into each question body. A body over 1200 characters of text fails the gate. Each link must name a question and a stimulus in the same bundle. |
 | Empty bundle | Never deliver a bundle with zero questions. If the paper has no extractable questions, deliver nothing and report why. |
 | Unknown values | Never invent a type, tag, difficulty level, block type or node — each one either rejects the question or renders nothing at all. |

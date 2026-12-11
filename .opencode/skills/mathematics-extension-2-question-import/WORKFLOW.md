@@ -14,9 +14,12 @@ skill, and `scripts/`.
 
 ## 1. Steps
 
-1. **Read the whole document first**, including the marking guide. Record the
-   printed question and part structure, marks, shared stems, tables and every
-   figure before creating any question data.
+1. **Read the whole document first**, including the marking guide. Before
+   creating any question data, make a source ledger containing one row for every
+   printed top-level question and every printed part: source page(s), printed
+   label, exact stem/context, marks, options, figures/tables, and answer/solution
+   location. The ledger is the completeness checklist; do not create a question
+   from a summary, answer key, or filename alone.
 2. **Index the nodes**, then search before classifying:
    `python scripts/index_nodes.py --schema import-schema.json --search "topic"`.
 3. **Render and inspect figures** for PDFs: `prep_paper.py`, `extract_figures.py`, `crop.py`. Inspect every page and crop by hand when an asset is genuinely needed —
@@ -24,7 +27,9 @@ skill, and `scripts/`.
    picks up page furniture. Treat every crop as a candidate until you have read
    the PNG back.
 4. **Write one JSON spec** using the constructors in `scripts/qbx_lib.py` (see
-   §10). Use only values from `import-schema.json`.
+   §10). Use only values from `import-schema.json`. Serialize through Python's
+   JSON tools or the constructors; never allow decoded strings to contain
+   control characters below U+0020 except newline, tab and carriage return.
 5. **Build the bundle**: `python scripts/build_qbx.py spec.json -o output.qbx
    --assets work/assets`. Resolve every build error and every REVIEW item.
 6. **Repair part answers**:
@@ -45,6 +50,23 @@ skill, and `scripts/`.
    `python scripts/check_scheme_bundle.py --exam output-fixed.qbx --mg mg.qbx`.
 10. **Deliver** the finished `.qbx` plus a short list of unresolved source
     issues. The person uploads it; never import it yourself.
+
+### Required source-ledger gate
+
+Before building, reconcile the source ledger against the JSON spec. Every ledger
+row must map to exactly one top-level question or recursively nested part, in
+printed order. A printed shared stem belongs on the nearest common parent and
+must be present in the rendered parent hierarchy; a child prompt such as “Find
+all roots of $P(z)$” is invalid unless the same question tree visibly defines
+$P(z)$ and all other symbols, conditions, figures and tables needed by that
+leaf. Do not use a placeholder, a summary, “see the paper”, or a newly invented
+question to make the counts match. If text is unreadable, preserve the legible
+surrounding text, tag `action_required`, and record the exact source gap.
+
+Render or recursively print every final question tree and inspect it against
+the ledger. This catches orphaned stems, parent context stranded in a sibling,
+flattened `(b)(ii)` labels, duplicate answer-only records, and composite
+containers whose children do not carry their actual printed prompts.
 
 ```sh
 python scripts/index_nodes.py --schema import-schema.json --search "photoelectric"
@@ -174,6 +196,11 @@ did before, with all content in question bodies.
    `10^8`, and never use a bare `x` for multiplication. Inside `text`, `heading`
    and `list` items only *single* `$…$` works: `$$…$$` and `\[…\]` render as
    literal characters. Set units upright with `\,\mathrm{…}`.
+   In Python, never write a single backslash before an escape-prone letter in a
+   normal string (for example `"\frac"` or `"\alpha"`): Python can turn it into
+   a control character. Use raw strings or doubled backslashes, then scan the
+   decoded JSON for every character below U+0020 except newline, tab and
+   carriage return. A non-empty control-character scan is a hard failure.
 4. If the paper's allocation needs manual attention, or a figure could not be
    extracted, tag that question `action_required` — and only then. Never invent
    tags, never rename an existing one, never add it to a clean question.
@@ -254,6 +281,10 @@ in printed order and use one label component per level (`b`, then `ii`).
 - A composite parent body may contain the lead-in for its children. Give every
   leaf its actual prompt; restate data when a later leaf needs it but the
   shared parent context is too distant or ambiguous.
+- A composite parent may have an empty body **only** when the paper prints no
+  shared lead-in at that level. It is never acceptable to leave a parent empty
+  because extraction was incomplete. Every leaf must be a real printed prompt,
+  not an answer, heading, summary, or bookkeeping record.
 - Add a trailing `answer_area` block to each written-response leaf, with
   `content.lines` = two lines per mark (round up, minimum 1). Skip it on
   multiple-choice questions and where the paper already supplies an answer
@@ -482,6 +513,13 @@ Before delivering, parse the finished JSON and confirm:
   from a course, exam type or year.
 - Every printed question accounted for; printed marks checked against the paper
   and mark scheme.
+- The source ledger reconciles one-to-one with the final recursive tree; every
+  shared symbol, condition, table and figure needed by a leaf is visible in its
+  ancestor chain or deliberately restated on that leaf.
+- A decoded-string control-character scan is empty, and backslash commands
+  render as intended after a fresh parse of the built QBX (especially `\\frac`,
+  `\\sqrt`, `\\alpha`, `\\beta`, `\\vec`, `\\begin`, `\\arg`, `\\prime`,
+  `\\forall`, `\\angle`, `\\bar` and `\\approx`).
 - `scripts/audit_qbx.py` clean on the final bundle.
 
 For a set of papers, build each bundle independently, then run one audit over

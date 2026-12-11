@@ -38,7 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qbx_lib import (NodeIndex, collect_blocks, enable_utf8_stdout,  # noqa: E402
                      load_schema, table_shape, _allocations, _criteria_items)
 from quality_rules import (MAX_BODY_CHARS, body_char_count,  # noqa: E402
-                           has_answer_area, text_problems)
+                           control_character_problems, has_answer_area,
+                           text_problems)
 
 def year_of(path: Path):
     m = re.search(r"(19|20)\d{2}", path.name)
@@ -144,6 +145,9 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
             for b in blocks:
                 bt = b.get("block_type")
                 c = b.get("content") or {}
+                for key, value in c.items():
+                    for problem in control_character_problems(value):
+                        probs.append(f"{w}: {problem} in content.{key}")
                 if bt in ("text", "heading"):
                     for problem in text_problems(c.get("text")):
                         probs.append(f"{w}: {problem}")
@@ -272,6 +276,9 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
             if not isinstance(b, dict) or not b.get("block_type"):
                 probs.append(f"stimulus {sid} block {j}: missing block_type")
             elif b["block_type"] in ("text", "heading"):
+                for key, value in (b.get("content") or {}).items():
+                    for problem in control_character_problems(value):
+                        probs.append(f"stimulus {sid} block {j}: {problem} in content.{key}")
                 for problem in text_problems((b.get("content") or {}).get("text")):
                     probs.append(f"stimulus {sid} block {j}: {problem}")
     links = payload.get("question_stimuli") or []
