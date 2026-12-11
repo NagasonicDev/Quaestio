@@ -241,6 +241,52 @@ function countNested(q, depth = 0) {
   return total;
 }
 
+function normalizeQuestionIdentity(q, {
+  parentId = null,
+  parentSource = {},
+  topIndex,
+  partIndex = 0,
+  yearHint,
+  courseName,
+  courseId,
+  usedIds,
+}) {
+  const raw = String(q.question_id ?? "").trim();
+  const invalid = !raw || /-undefined$/.test(raw) || raw.endsWith("-") || raw.includes("--");
+  const label = String((q.part_label ?? partIndex) || "part").trim().replace(/[() ]+/g, "-");
+  let candidate = invalid
+    ? (parentId ? `${parentId}-${label}` : `${courseId}-q${String(topIndex).padStart(4, "0")}`)
+    : raw;
+  const base = candidate;
+  let suffix = 2;
+  while (usedIds.has(candidate)) candidate = `${base}-${suffix++}`;
+  q.question_id = candidate;
+  usedIds.add(candidate);
+  q.parent_question_id = parentId;
+
+  const inherited = parentId ? parentSource : {};
+  const source = { ...inherited, ...(q.source ?? {}) };
+  if (!source.name) source.name = `${yearHint} HSC ${courseName}`;
+  if (!source.year && /^20\d{2}$/.test(yearHint)) source.year = Number(yearHint);
+  if (!source.original_question_no) {
+    const match = candidate.match(/(?:q|hsc)(\d+)$/i);
+    if (match) source.original_question_no = match[1];
+  }
+  q.source = source;
+  for (let index = 0; index < (q.parts ?? []).length; index += 1) {
+    normalizeQuestionIdentity(q.parts[index], {
+      parentId: candidate,
+      parentSource: source,
+      topIndex,
+      partIndex: index + 1,
+      yearHint,
+      courseName,
+      courseId,
+      usedIds,
+    });
+  }
+}
+
 function approve(q) {
   q.review_status = "approved";
   for (const part of q.parts ?? []) approve(part);
@@ -301,10 +347,23 @@ async function buildOne(template) {
       idMap.set(oldId, target);
     }
 
-    for (const q of payload.questions ?? []) {
+    for (let topIndex = 0; topIndex < (payload.questions ?? []).length; topIndex += 1) {
+      const q = payload.questions[topIndex];
       rewriteAssetRefs(q, idMap);
       remapQuestion(q, maps);
       expandClassificationAncestors(q, maps);
+      normalizeQuestionIdentity(q, {
+        topIndex: topIndex + 1,
+        yearHint,
+        courseName: bundle.course.name,
+        courseId: bundle.course.course_id,
+        usedIds: new Set(questions.flatMap((item) => {
+          const ids = [];
+          const walk = (node) => { ids.push(node.question_id); for (const part of node.parts ?? []) walk(part); };
+          walk(item);
+          return ids;
+        })),
+      });
       inheritTags(q);
       approve(q);
       if (!q.node_ids?.length) unclassified += 1;

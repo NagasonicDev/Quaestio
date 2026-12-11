@@ -828,16 +828,25 @@ def stamp_assets(q: dict, assets_dir: Path, rep: Report, where: str) -> None:
 
 def normalise(q: dict, *, nodes: NodeIndex, schema: dict, course_id: str,
               course_name: str, id_prefix: str | None, assets_dir: Path,
-              rep: Report, index: int, seen_ids: set[str]) -> dict:
+              rep: Report, index: int, seen_ids: set[str],
+              parent_id: str | None = None,
+              parent_source: dict | None = None) -> dict:
     q = dict(q)
-    qid = q.get("question_id") or f"{id_prefix or 'q'}{index:02d}"
+    raw_id = str(q.get("question_id") or "").strip()
+    invalid = (not raw_id or raw_id.lower().endswith("-undefined")
+               or raw_id.endswith("-") or "--" in raw_id)
+    label = str(q.get("part_label") or index or "part").strip("() ").replace(" ", "-")
+    qid = (f"{parent_id}-{label}" if parent_id else f"{id_prefix or 'q'}{index:02d}") if invalid else raw_id
+    base_id = qid
+    suffix = 2
+    while qid in seen_ids:
+        qid = f"{base_id}-{suffix}"
+        suffix += 1
     q["question_id"] = qid
-    if qid in seen_ids:
-        rep.err(f"{qid}: duplicate question_id within the bundle")
     seen_ids.add(qid)
     q["course_id"] = course_id
     q["course_name"] = q.get("course_name") or course_name
-    q.setdefault("parent_question_id", None)
+    q["parent_question_id"] = parent_id
     q.setdefault("part_label", None)
     q.setdefault("notes", None)
     q.setdefault("review_status", "imported")
@@ -852,8 +861,20 @@ def normalise(q: dict, *, nodes: NodeIndex, schema: dict, course_id: str,
     q.setdefault("assets", [])
     q.setdefault("mcq_options", [])
     q.setdefault("parts", [])
-    q.setdefault("source", {})
+    source = dict(parent_source or {})
+    source.update(q.get("source") or {})
+    q["source"] = source
     q.pop("body_text_hint", None)
+
+    parts = []
+    for part_index, part in enumerate(q.get("parts") or [], start=1):
+        if isinstance(part, dict):
+            parts.append(normalise(part, nodes=nodes, schema=schema,
+                                   course_id=course_id, course_name=course_name,
+                                   id_prefix=id_prefix, assets_dir=assets_dir,
+                                   rep=rep, index=part_index, seen_ids=seen_ids,
+                                   parent_id=qid, parent_source=source))
+    q["parts"] = parts
 
     sync_nodes(q, nodes, rep, qid)
     ensure_answer_areas(q)
