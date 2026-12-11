@@ -1396,8 +1396,8 @@ h6,
 .ink-loader-mark {
   position: relative;
   display: grid;
-  width: 5.35rem;
-  height: 5.35rem;
+  width: 4.5rem;
+  height: 4.5rem;
   place-items: center;
 }
 

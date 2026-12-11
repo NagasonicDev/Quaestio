@@ -26,6 +26,15 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templatesDir = path.resolve(__dirname, "..", "public", "templates", "hsc");
 const force = process.argv.includes("--force");
+const requestedCourses = new Set();
+for (let i = 0; i < process.argv.length; i += 1) {
+  if (process.argv[i] === "--course" && process.argv[i + 1]) {
+    requestedCourses.add(process.argv[i + 1]);
+    i += 1;
+  } else if (process.argv[i].startsWith("--course=")) {
+    requestedCourses.add(process.argv[i].slice("--course=".length));
+  }
+}
 
 // Must stay in sync with COURSE_EXPORT_SCHEMA_VERSION in src/lib/exchange.ts.
 const EXPORT_SCHEMA_VERSION = 4;
@@ -389,6 +398,7 @@ async function buildOne(template) {
 
 const results = [];
 for (const template of COURSE_TEMPLATES) {
+  if (requestedCourses.size > 0 && !requestedCourses.has(template.id)) continue;
   const r = await buildOne(template);
   results.push(r);
   console.log(

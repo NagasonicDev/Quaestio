@@ -70,3 +70,25 @@ Vector diagrams render in `QuestionReader`, the block editor, HTML paper/solutio
 ## Project structure
 
 `frontend/src/lib/stemFigures.ts` is pure and browser-safe. `frontend/src/components/StemFigure.tsx` provides the preview/editor. `QuestionReader.tsx` and `BlockEditor.tsx` place the object in reading and authoring flows. `examHtml.ts`, `docx.ts`, and `resolvers.ts` keep generated papers consistent with the live reader. `scripts/question_import/qbx_lib.py` and `scripts/question_import/WORKFLOW.md` define the compact import-agent contract. No new route or server feature is required.
+
+## Official maths HSC rebuild
+
+The official 2020–2025 NSW HSC Mathematics Advanced, Mathematics Extension 1,
+Mathematics Extension 2, and Mathematics Standard papers are being reimported
+from the supplied question papers and marking guidelines, not from the existing
+bundles. Each paper is an independent import unit and retains the printed
+question hierarchy: a shared stem stays on its parent, every printed part is a
+nested part, and MCQs remain complete top-level questions with their options and
+answer keys. The generated skills use the existing course node codes and the
+shared `stem_figure()` infrastructure for reconstructible mathematical figures.
+
+Official HSC inputs live under `imports/<course>/hsc/` and are intentionally
+separate from any future `imports/<course>/trial/` work, especially for the two
+extension courses. The public `.qb` template bundles are rebuilt only from the
+official HSC namespace in this task; later trial-paper work can add its own
+namespace without changing these official source files or worker outputs.
+
+The import toolchain is extended with `scripts/prepare_maths_hsc_import.py` to
+derive the four course schemas/skills from the installed template contracts and
+with `scripts/build_maths_hsc_bundles.py` to validate and package official paper
+bundles without flattening their question trees.

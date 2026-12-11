@@ -1083,7 +1083,7 @@ async function insertQuestion(
     await run(
       `INSERT INTO asset (asset_id, question_id, file_path, mime_type, width, height, alt_text, caption, original_filename)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [mapped, questionId, mapped, a.mime_type, a.width, a.height, a.alt_text, a.caption, null]
+      [mapped, questionId, mapped, a.mime_type ?? null, a.width ?? null, a.height ?? null, a.alt_text ?? null, a.caption ?? null, null]
     );
     ctx.assetRows.add(mapped);
   }

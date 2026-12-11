@@ -1,0 +1,31 @@
+{
+  "template_id": "italian-extension",
+  "question_count": 24,
+  "before_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 24,
+    "6": 0
+  },
+  "after_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 6,
+    "5": 18,
+    "6": 0
+  },
+  "changed_count": 6,
+  "changed_question_ids": [
+    "2020-hsc-italian-extension02",
+    "2021-hsc-italian-extension02",
+    "2022-hsc-italian-extension02",
+    "2023-hsc-italian-extension02",
+    "2024-hsc-italian-extension02",
+    "2025-hsc-italian-extension02"
+  ],
+  "rationale": "For Italian Extension, band 5 is used for the multi-part prescribed-text analysis questions because they integrate several linked interpretation, technique and comparative requirements, and for the 300-word Italian argument/article/speech/essay tasks because they require an independently developed, audience-aware line of reasoning with synthesis and controlled language. The 200-word diary, letter or dialogue tasks are band 4: they require stimulus-based text understanding, role/register control and coherent Italian, but have a narrower, more bounded response than the extended argument or multi-part analysis. Difficulty is assigned to parents only; nested parts were not changed.",
+  "unresolved_ids": []
+}

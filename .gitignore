@@ -11,6 +11,7 @@ exams/
 tmp/
 work/
 .superpowers/
+.hsc-papers/
 
 # Shipped HSC exam bundles are app data, not scratch material
 !frontend/public/templates/hsc/physics/

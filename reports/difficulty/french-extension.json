@@ -1,0 +1,40 @@
+{
+  "template_id": "french-extension",
+  "question_count": 24,
+  "before_counts": {
+    "4": 24
+  },
+  "after_counts": {
+    "5": 12,
+    "6": 12
+  },
+  "changed_count": 24,
+  "changed_question_ids": [
+    "2020 HSC French Extension Written Examination#1",
+    "2020 HSC French Extension Written Examination#2",
+    "2020 HSC French Extension Written Examination#3",
+    "2020 HSC French Extension Written Examination#4",
+    "2021 HSC French Extension Written Examination#1",
+    "2021 HSC French Extension Written Examination#2",
+    "2021 HSC French Extension Written Examination#3",
+    "2021 HSC French Extension Written Examination#4",
+    "2022 HSC French Extension Written Examination#1",
+    "2022 HSC French Extension Written Examination#2",
+    "2022 HSC French Extension Written Examination#3",
+    "2022 HSC French Extension Written Examination#4",
+    "2023 HSC French Extension Written Examination#1",
+    "2023 HSC French Extension Written Examination#2",
+    "2023 HSC French Extension Written Examination#3",
+    "2023 HSC French Extension Written Examination#4",
+    "2024 HSC French Extension Written Examination#1",
+    "2024 HSC French Extension Written Examination#2",
+    "2024 HSC French Extension Written Examination#3",
+    "2024 HSC French Extension Written Examination#4",
+    "2025 HSC French Extension Written Examination#1",
+    "2025 HSC French Extension Written Examination#2",
+    "2025 HSC French Extension Written Examination#3",
+    "2025 HSC French Extension Written Examination#4"
+  ],
+  "rationale": "Bands were applied to French Extension demands: direct contextual retrieval and brief explanation remain low; close reading of film/song extracts and character-perspective writing requiring linked interpretation are Band 5; sustained French essays/speeches requiring an independent, coherent, justified argument with breadth and depth are Band 6. Marks and HSC criteria were used as evidence of response depth, not as a quota.",
+  "unresolved_ids": []
+}

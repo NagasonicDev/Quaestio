@@ -1,0 +1,35 @@
+{
+  "template_id": "enterprise-computing",
+  "question_count": 12,
+  "before_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 4,
+    "5": 5,
+    "6": 3
+  },
+  "after_counts": {
+    "1": 0,
+    "2": 1,
+    "3": 2,
+    "4": 7,
+    "5": 2,
+    "6": 0
+  },
+  "changed_count": 10,
+  "changed_question_ids": [
+    "question_1",
+    "question_2",
+    "question_3",
+    "question_4",
+    "question_6",
+    "question_7",
+    "question_9",
+    "question_10",
+    "question_11",
+    "question_12"
+  ],
+  "rationale": "Bands were applied to the parent question as a whole. Band 1 is reserved for direct recall; Band 2 for basic description; Band 3 for routine application or short reasoning; Band 4 for linked routine application, analysis, comparison or design; Band 5 for substantial multi-component analysis, construction or synthesis with a scenario/stimulus; Band 6 requires highly complex or unfamiliar multi-step reasoning or an extended, independently supported line of reasoning. In this template, the DFD construction and decision-support categories warrant Band 5, while the remaining extended responses are routine-to-multi-step rather than Band 6. The source archive has no populated question IDs, so report labels are positional only; no IDs were modified.",
+  "unresolved_ids": []
+}

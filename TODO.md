@@ -1,5 +1,6 @@
 # Quaestio editorial workspace redesign
 
+- [x] **Install every shipped course template when optional asset metadata is absent.** Normalize missing image width, height, alt text, caption, MIME type, and file path values to SQL-safe nulls, and preserve the underlying installer error when a future bundle still fails.
 - [x] **Replace the crowded horizontal app header with a sidebar navigation shell.** Preserve access to Overview, Practice, Quiz, Test Generator, Browse, Import, Course settings, and Settings, with grouped labels and a clearly visible active destination.
 - [x] **Keep course context and global actions available in the new shell.** Course selection, new/import course actions, save status, theme toggle, generation status, notifications, and existing route behavior continue to work.
 - [x] **Make the new layout responsive without clipping content.** Desktop uses a persistent rail; narrow screens use a compact top bar and navigable drawer; onboarding and course pages remain readable at phone widths.
@@ -16,3 +17,7 @@
 - [ ] **Make authoring and reading consistent.** Show vector figures in `QuestionReader`, stimulus content, the `BlockEditor` preview/editor, HTML/PDF output, and DOCX output without white figure backgrounds or raster screenshots.
 - [ ] **Reduce import-agent cost.** Add a compact `stem_figure()` constructor and concise workflow examples so reconstructible figures are expressed as JSON settings rather than extracted image assets; preserve an explicit fallback for figures that cannot be reconstructed safely.
 - [ ] **Validate the diagram contract.** Reject malformed vector settings, escape labels, clamp geometry, preserve legacy asset validation, and test transparent SVG output plus HTML/DOCX embedding.
+- [ ] **Generate four maths course import skills from the installed template contracts.** Keep each skill's valid node codes, question types, difficulty levels, tags, full node paths, and maths-specific classification/figure rules aligned with the course bundle.
+- [ ] **Reimport every supplied official 2020–2025 HSC maths paper from its question PDF and marking guideline.** Use one independent worker per paper; preserve complete MCQ stems/options/answer keys, printed multipart nesting, marks, answers, marking criteria, source year, and HSC institution metadata.
+- [ ] **Keep official HSC imports separate from extension-course trial papers.** Store official bundles under `imports/<course>/hsc/`, do not overwrite a future `imports/<course>/trial/` namespace, and rebuild the shipped maths template bundles from the official inputs only.
+- [ ] **Package and audit the rebuilt maths bundles.** Use the shared `stem_figure()` path for reconstructible figures, retain verified assets for non-reconstructible figures, reject placeholder bodies and flattened part labels, and run the targeted import/template tests plus the frontend build.

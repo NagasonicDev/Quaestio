@@ -1,0 +1,30 @@
+{
+  "template_id": "music-2-2010",
+  "question_count": 20,
+  "before_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 15,
+    "5": 5,
+    "6": 0
+  },
+  "after_counts": {
+    "1": 0,
+    "2": 0,
+    "3": 2,
+    "4": 11,
+    "5": 6,
+    "6": 1
+  },
+  "changed_count": 5,
+  "changed_question_ids": [
+    "m2_2010_201801",
+    "m2_2010_201803",
+    "m2_2010_201902",
+    "m2_2010_201903",
+    "m2_2010_201904"
+  ],
+  "rationale": "For Music 2 aural-analysis parents, Band 3 covers routine dictation and direct description or interpretation; Band 4 covers multi-part score-referenced analysis, comparison of musical features, and integration of several concepts; Band 5 covers substantial multi-concept analysis and independent comparative synthesis across studied works; Band 6 is reserved for the most open-ended, nuanced evaluation requiring a supported judgement across both mandatory and additional topics. Parts retain no difficulty changes.",
+  "unresolved_ids": []
+}
