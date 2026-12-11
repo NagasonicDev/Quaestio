@@ -52,6 +52,12 @@ NODE_PATH_SEPARATOR = " / "
 # A generated skill must carry the quality contract; a silent template edit that
 # drops it is how the page-copy defects reached every course in the first place.
 REQUIRED_WORKFLOW_SECTIONS = ("## 11. Quality gate", "## 12. Final review")
+REQUIRED_WORKFLOW_GUARDRAILS = (
+    "source ledger",
+    "shared stem",
+    "control characters",
+    "recursive tree",
+)
 
 
 def slug(name: str) -> str:
@@ -66,6 +72,8 @@ def workflow_text() -> str:
     """The shared contract, refusing to generate without its quality gate."""
     text = read(COMMON_SKILL_DIR / WORKFLOW_NAME)
     missing = [s for s in REQUIRED_WORKFLOW_SECTIONS if s not in text]
+    missing += [s for s in REQUIRED_WORKFLOW_GUARDRAILS
+                if s.lower() not in text.lower()]
     if missing:
         raise SystemExit(f"{WORKFLOW_NAME} is missing {missing}; restore the "
                          f"quality contract before generating skills")
