@@ -8806,5 +8806,38 @@
       }
     ],
     "note": "These records retain a valid syllabus branch but lacked distinctive stem vocabulary; choices are explicitly flagged low-confidence rather than silently treated as certain."
+  },
+  "post_merge_reconciliation": {
+    "reason": "GitHub main diverged from the sandbox tracking mirror and introduced populated Legal Studies content after the original audit baseline.",
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "before_merge_content": {
+      "top_level_questions": 0,
+      "recursive_records": 0
+    },
+    "inherited_content_before_repair": {
+      "top_level_questions": 609,
+      "recursive_records": 615
+    },
+    "after_repair": {
+      "top_level_questions": 609,
+      "recursive_records": 615
+    },
+    "repair_counts": {
+      "classification_repairs": 594,
+      "classification_repairs_top": 588,
+      "unrelated_classifications_removed": 942,
+      "question_ids_repaired": 6,
+      "parent_links_repaired": 6,
+      "source_metadata_repaired": 6,
+      "classification_repairs_parts": 6,
+      "low_confidence_classifications": 2,
+      "mcq_boundaries_repaired": 16
+    },
+    "post_repair_check": "idempotent; no further changes proposed"
+  },
+  "final_shipped_counts": {
+    "bundles": 34,
+    "top_level_questions": 6707,
+    "recursive_records": 12241
   }
 }
