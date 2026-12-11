@@ -148,16 +148,27 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
                     for problem in text_problems(c.get("text")):
                         probs.append(f"{w}: {problem}")
                 if bt in ("image", "diagram", "graph"):
-                    ap = c.get("asset_path")
-                    if not ap:
-                        probs.append(f"{w}: image block with no asset_path")
-                    elif ap not in own:
-                        probs.append(f"{w}: image {ap} not declared in this "
-                                     f"object's assets")
-                    elif ap not in files:
-                        probs.append(f"{w}: asset {ap}.png missing from the ZIP")
-                    if not c.get("alt_text"):
-                        probs.append(f"{w}: image {ap} has no alt_text")
+                    if bt == "diagram" and c.get("figure_type"):
+                        allowed = {"triangle", "vector", "free_body",
+                                   "coordinate_grid", "circuit", "wave", "custom"}
+                        if c.get("figure_type") not in allowed:
+                            probs.append(f"{w}: unknown STEM figure type "
+                                         f"{c.get('figure_type')!r}")
+                        if not isinstance(c.get("settings", {}), dict):
+                            probs.append(f"{w}: STEM diagram settings must be an object")
+                        if not c.get("alt_text"):
+                            probs.append(f"{w}: vector diagram has no alt_text")
+                    else:
+                        ap = c.get("asset_path")
+                        if not ap:
+                            probs.append(f"{w}: image block with no asset_path")
+                        elif ap not in own:
+                            probs.append(f"{w}: image {ap} not declared in this "
+                                         f"object's assets")
+                        elif ap not in files:
+                            probs.append(f"{w}: asset {ap}.png missing from the ZIP")
+                        if not c.get("alt_text"):
+                            probs.append(f"{w}: image {ap} has no alt_text")
                 if bt == "table":
                     cols, rows = table_shape(c)
                     if not cols:
