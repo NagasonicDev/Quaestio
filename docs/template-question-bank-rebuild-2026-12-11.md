@@ -8,6 +8,10 @@ The rebuilt banks passed strict `.qbx` audits. The final `.qb` checks found no m
 
 The vector STEM diagram handling fix is included in the canonical question-import auditor. It accepts supported diagram presets with object settings and alt text without requiring a raster asset path.
 
+## Source-fidelity limits
+
+The Design and Technology continuation restores the reported figure gaps and passes its strict audit. It did not visually inspect every page for additional unreported figures; full source-fidelity review remains incomplete. Other course-specific source restrictions and low-confidence judgments are recorded in their import and remediation reports.
+
 ## Preserved banks
 
 The six excluded templates—Physics, Engineering Studies, and the four Mathematics templates—remain unchanged. Health and Movement Science and Visual Arts also remain unchanged because their source exams were not supplied. All eight banks match the GitHub `main` versions byte-for-byte.
