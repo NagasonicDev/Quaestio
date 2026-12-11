@@ -58,7 +58,9 @@ export function useInstallTemplate() {
       notify(
         "Could not add template",
         "error",
-        err instanceof Error ? err.message : "Failed to install the course template."
+        err instanceof Error
+          ? err.message
+          : String(err || "Failed to install the course template.")
       ),
   });
 

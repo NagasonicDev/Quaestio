@@ -1,5 +1,6 @@
 # Quaestio editorial workspace redesign
 
+- [x] **Install every shipped course template when optional asset metadata is absent.** Normalize missing image width, height, alt text, caption, MIME type, and file path values to SQL-safe nulls, and preserve the underlying installer error when a future bundle still fails.
 - [x] **Replace the crowded horizontal app header with a sidebar navigation shell.** Preserve access to Overview, Practice, Quiz, Test Generator, Browse, Import, Course settings, and Settings, with grouped labels and a clearly visible active destination.
 - [x] **Keep course context and global actions available in the new shell.** Course selection, new/import course actions, save status, theme toggle, generation status, notifications, and existing route behavior continue to work.
 - [x] **Make the new layout responsive without clipping content.** Desktop uses a persistent rail; narrow screens use a compact top bar and navigable drawer; onboarding and course pages remain readable at phone widths.
