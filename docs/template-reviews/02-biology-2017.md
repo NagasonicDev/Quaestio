@@ -4,7 +4,7 @@
 
 Reviewed only `/home/ubuntu/quaestio/frontend/public/templates/hsc/biology-2017/biology-2017.qb`. The ZIP contained `course.json` and `README.txt`; no other bundle, application code, source paper, marking-guideline artifact, or Biology import artifact was inspected or changed. `README.txt` remained byte-identical (SHA-256 `bf6a0f9c1ef23d361cfca583d41a1866a15dca417feaf49f700aef08a31531af`).
 
-The initial bundle contained **201 top-level questions and 219 recursive question/part records**. The final bundle contains **151 top-level questions and 169 recursive records**, including 18 multipart parts.
+The attached snapshot contained **201 top-level questions and 219 recursive question/part records**. The audit retained **151 top-level questions and 169 recursive records**, including 18 multipart parts, before the newer source-backed GitHub version was reconciled.
 
 ## Checks performed
 
@@ -49,7 +49,7 @@ The following had four options represented only by `Option A`–`Option D` or di
 
 `biology-2017-bio202018` was removed because its fourth option contained `D genealogy-database-to-id-suspect-in-double-homicide/`, a source filename placeholder, rather than the option/diagram needed to answer the question. This was the explicitly reviewed 202018-area defect.
 
-## Final validation results
+## Attached-snapshot validation results
 
 - Final top-level questions: **151** (before: 201).
 - Final recursive records: **169** (before: 219).
@@ -68,3 +68,7 @@ The following had four options represented only by `Option A`–`Option D` or di
 ## Remaining blockers and caveat
 
 No blocker remains for the retained shipped questions. The only unresolved source limitation is historical: no checked-in Biology source papers or diagrams were available to reconstruct the 50 removed records safely. They should be re-imported only when authoritative source papers/marking guides and required diagrams/options are available; this review deliberately did not fabricate them.
+
+## GitHub main reconciliation
+
+The attached workspace was behind the requested GitHub repository. During the final normal merge, GitHub main restored `biology-2017-bio202018`, but inspection showed that its body and fourth option still contained the filename placeholder `genealogy-database-to-id-suspect-in-double-homicide/`. Because that content remained unusable and no authoritative answer choices or diagram were available, the final audit removed the record again rather than exposing it to learners. The snapshot counts and removal list above describe the original attached version; the final merged bundle has one additional safe removal and is summarized in the index.

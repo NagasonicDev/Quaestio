@@ -27,6 +27,14 @@ def test_generated_skill_teaches_vector_diagrams() -> None:
     assert "accurate `alt_text`" in markdown
     assert "packaged asset" in markdown
     assert "action_required" in markdown
+    for phrase in (
+        "source ledger",
+        "shared stem",
+        "control character",
+        "recursive tree",
+        "Find all roots of $P(z)$",
+    ):
+        assert phrase.lower() in markdown.lower(), phrase
     assert "{{STEM_DIAGRAM_GUIDE}}" not in markdown
     assert not any(line.startswith("{{") for line in markdown.splitlines())
 
@@ -39,7 +47,16 @@ def test_shared_guide_is_present_and_non_empty() -> None:
     assert stem_diagram_guide().strip() == guide_path.read_text(encoding="utf-8").strip()
 
 
+def test_workflow_keeps_import_guardrails() -> None:
+    from skill_render import workflow_text
+
+    workflow = workflow_text().lower()
+    for phrase in ("source ledger", "shared stem", "control characters", "recursive tree"):
+        assert phrase in workflow, phrase
+
+
 if __name__ == "__main__":
     test_generated_skill_teaches_vector_diagrams()
     test_shared_guide_is_present_and_non_empty()
+    test_workflow_keeps_import_guardrails()
     print("ok skill renderer tests")

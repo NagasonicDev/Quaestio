@@ -1,0 +1,7 @@
+# Girraween 2020 Mathematics Extension 2 import — issues
+
+- **Excluded out-of-syllabus material:** None. All 16 numbered questions and their printed subparts map to assessed current syllabus nodes; no question or subpart was omitted.
+- **Action required (1): Q13(c).** The supplied handwritten induction solution checks only the case `n = 1`, then uses `3k² ≥ (k+1)²` for `k ≥ 1`; this inequality fails at `k = 1`, and the source does not independently verify `n = 2`. The imported solution repairs the proof by checking `n = 1, 2` and beginning the induction step at `k ≥ 2`. Q13 is tagged `action_required` for this source correction.
+- **Marks and criteria:** All printed question/part nesting and mark totals are retained; no printed mark split was inferred. The source contains worked solutions but no separate point-by-point marking rubric, so criterion wording and partial-credit bands were reconstructed from the prompts, printed marks and checked solutions. They are import-side criteria, not represented as a source-issued marking guide.
+- **Corrections and numeric checks:** Numerical/algebraic results were independently re-derived and checked against the supplied workings. No other source corrections were needed.
+- **Limitations:** None beyond the reconstructed marking-criteria detail noted above. Q11(b)'s legible vector geometry was recreated as `stem_figure` vectors with inspected packaged figure companions; no source crops or screenshots were used.

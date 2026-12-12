@@ -769,7 +769,8 @@ export interface ParsedBundle {
 
 const MAX_COURSE_BUNDLE_FILE_BYTES = 250 * 1024 * 1024;
 const MAX_COURSE_BUNDLE_UNCOMPRESSED_BYTES = 500 * 1024 * 1024;
-const MAX_COURSE_BUNDLE_QUESTIONS = 5000;
+// Keep a firm bound while allowing the full Mathematics Extension 2 template bank.
+const MAX_COURSE_BUNDLE_QUESTIONS = 10000;
 const MAX_PART_DEPTH = 8;
 
 export async function parseCourseBundle(file: File): Promise<ParsedBundle> {
@@ -828,7 +829,7 @@ export async function parseCourseBundle(file: File): Promise<ParsedBundle> {
     }
     questionCount += 1;
     if (questionCount > MAX_COURSE_BUNDLE_QUESTIONS) {
-      throw new Error("This .qb bundle has too many questions (over 5000).");
+      throw new Error(`This .qb bundle has too many questions (over ${MAX_COURSE_BUNDLE_QUESTIONS}).`);
     }
     for (const part of Array.isArray(question?.parts) ? question.parts : []) checkQuestionBounds(part, depth + 1);
   };

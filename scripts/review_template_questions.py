@@ -48,10 +48,23 @@ PLACEHOLDER_RE = re.compile(
 )
 DROP_BLOCK_TYPES = {"answer_area", "page_break"}
 TEXT_BLOCK_TYPES = {"text", "heading", "code"}
+CLASSIFICATION_STOP_WORDS = {
+    "about", "after", "also", "answer", "answers", "assess", "both", "calculate",
+    "complete", "consider", "describe", "determine", "does", "draw", "effect",
+    "explain", "find", "following", "given", "how", "identify", "include", "including",
+    "information", "into", "name", "one", "outline", "part", "provide", "provided",
+    "question", "reference", "relevant", "response", "same", "show", "shown", "sketch",
+    "state", "support", "that", "their", "these", "this", "two", "use", "using", "ways",
+    "what", "when", "where", "which", "why", "with", "write", "your",
+}
 
 
 def words(value: str) -> set[str]:
     return {w.lower() for w in WORD_RE.findall(value.replace("_", " ")) if len(w) > 2}
+
+
+def classification_words(value: str) -> set[str]:
+    return words(value) - CLASSIFICATION_STOP_WORDS
 
 
 def block_text(block: Any) -> str:
@@ -247,7 +260,19 @@ def node_index(course: dict[str, Any]):
             cur = by_id.get(cur.get("parent_node_id"))
         paths[node["code"]] = " / ".join(reversed([x for x in chain if x]))
     dots = [n["code"] for n in nodes if DOTPOINT_RE.search(n["code"])]
-    return by_code, by_id, paths, dots
+    path_to_code = {path: code for code, path in paths.items()}
+    chains: dict[str, list[str]] = {}
+    for code in by_code:
+        chain: list[str] = []
+        current = by_code.get(code)
+        seen: set[str] = set()
+        while current and str(current.get("node_id")) not in seen:
+            seen.add(str(current.get("node_id")))
+            if current.get("code"):
+                chain.append(str(current["code"]))
+            current = by_id.get(current.get("parent_node_id"))
+        chains[code] = chain
+    return by_code, by_id, paths, dots, path_to_code, chains
 
 
 def ancestors(code: str, by_code: dict[str, dict[str, Any]]) -> set[str]:
@@ -262,93 +287,195 @@ def ancestors(code: str, by_code: dict[str, dict[str, Any]]) -> set[str]:
     return result
 
 
-def assign_dotpoints(q: dict[str, Any], by_code, paths, dots, allowed: list[str], counts: Counter[str]) -> None:
-    codes = [c for c in q.get("node_codes") or [] if c in by_code]
-    existing = [c for c in codes if DOTPOINT_RE.search(c)]
-    if existing:
-        q["node_codes"] = list(dict.fromkeys(codes))
-        return
-    text = stem_text(q)
-    context_codes = set(codes)
-    candidates = []
-    for dot in dots:
-        dot_anc = ancestors(dot, by_code)
-        if not context_codes or context_codes & dot_anc:
-            candidates.append(dot)
-    if not candidates:
-        candidates = dots
-    q_words = words(text)
-    scored = []
+def valid_classification_codes(
+    q: dict[str, Any],
+    by_code: dict[str, dict[str, Any]],
+    by_id: dict[str, dict[str, Any]],
+    path_to_code: dict[str, str],
+) -> list[str]:
+    codes: list[str] = []
+    for code in q.get("node_codes") or []:
+        if str(code) in by_code and str(code) not in codes:
+            codes.append(str(code))
+    if not codes:
+        for node_id in q.get("node_ids") or []:
+            node = by_id.get(str(node_id))
+            if node and node.get("code") and node["code"] not in codes:
+                codes.append(str(node["code"]))
+    if not codes:
+        for name in q.get("node_names") or []:
+            code = path_to_code.get(str(name))
+            if code and code not in codes:
+                codes.append(code)
+    return codes
+
+
+def select_dotpoints(
+    q: dict[str, Any],
+    codes: list[str],
+    by_code: dict[str, dict[str, Any]],
+    paths: dict[str, str],
+    dots: list[str],
+    chains: dict[str, list[str]],
+    inherited_dots: list[str] | None = None,
+) -> tuple[list[str], bool, str]:
+    """Choose dot points from the record's own context and visible stem.
+
+    Existing dot points are retained when their path vocabulary supports the
+    stem.  Topic/module context is used to repair a stale dot point from the
+    wrong year or sibling branch.  A no-vocabulary match is deliberately
+    marked low-confidence in the audit report instead of being silent.
+    """
+    own_dots = [code for code in codes if DOTPOINT_RE.search(code)]
+    context = [code for code in codes if code in by_code and not DOTPOINT_RE.search(code)]
+    if not context and inherited_dots:
+        context = list(inherited_dots)
+    candidates: list[str] = []
+    contextual_dots = [
+        dot for dot in dots
+        if not context or any(code in chains.get(dot, []) for code in context)
+    ]
+    for code in own_dots + contextual_dots:
+        if code not in candidates:
+            candidates.append(code)
+
+    context_rank = {code: index for index, code in enumerate(context)}
+    stem_tokens = classification_words(stem_text(q))
+    scored: list[tuple[int, int, int, str]] = []
     for dot in candidates:
-        path_words = words(paths.get(dot, dot))
-        score = len(q_words & path_words) * 4
-        # Topic/module words are useful for language and source-only questions.
-        score += len(words(" ".join(paths.get(c, "") for c in context_codes)) & path_words)
-        scored.append((score, paths.get(dot, dot), dot))
-    scored.sort(key=lambda x: (-x[0], x[1]))
-    chosen = scored[0][2] if scored else None
-    if chosen:
-        q["node_codes"] = list(dict.fromkeys(codes + [chosen]))
-        counts["dotpoints_added"] += 1
-        if scored[0][0] == 0:
-            counts["low_confidence_dotpoints"] += 1
-            if "action_required" in (q.get("tags") or []):
-                pass
-            elif "action_required" in allowed:
-                q.setdefault("tags", []).append("action_required")
+        chain = chains.get(dot, [])
+        text_score = len(stem_tokens & classification_words(paths.get(dot, dot)))
+        matching_context = [context_rank[c] for c in chain if c in context_rank]
+        context_score = (1000 - min(matching_context)) if matching_context else 0
+        existing_score = 1 if dot in own_dots else 0
+        scored.append((text_score, context_score, existing_score, dot))
+
+    positive = [row for row in scored if row[0] > 0]
+    if positive:
+        best_text = max(row[0] for row in positive)
+        selected = [row[3] for row in positive if row[0] >= max(1, best_text - 1)]
+        selected = list(dict.fromkeys(selected))
+        # Studies of Religion has several mutually exclusive topic branches
+        # under the same module. Shared words such as "religious tradition"
+        # can otherwise make a question look relevant to sibling branches.
+        # Keep the strongest branch, but retain all selected dot points within
+        # that branch when the stem genuinely supports more than one.
+        for module_code in ("PRE-M2", "HSC-M2", "HSC-M1"):
+            module = by_code.get(module_code)
+            if not module:
+                continue
+            module_id = module.get("node_id")
+            branch_rows: dict[str, list[tuple[int, int, int, str]]] = {}
+            for row in scored:
+                if row[3] not in selected:
+                    continue
+                branch = next(
+                    (code for code in chains.get(row[3], [])
+                     if by_code.get(code, {}).get("parent_node_id") == module_id),
+                    None,
+                )
+                if branch:
+                    branch_rows.setdefault(branch, []).append(row)
+            if len(branch_rows) > 1:
+                winning_branch = max(
+                    branch_rows,
+                    key=lambda branch: max((row[0], row[1], row[2]) for row in branch_rows[branch]),
+                )
+                selected = [
+                    dot for dot in selected
+                    if any(row[3] == dot for row in branch_rows[winning_branch])
+                ]
+        return selected, False, "stem vocabulary matched syllabus path"
+
+    contextual = [row for row in scored if row[1] > 0]
+    if contextual:
+        best_context = max(row[1] for row in contextual)
+        preferred = [row for row in contextual if row[1] == best_context]
+        preferred.sort(key=lambda row: (-row[2], dots.index(row[3]) if row[3] in dots else len(dots)))
+        return [preferred[0][3]], True, "no distinctive stem vocabulary; selected the most specific existing syllabus branch"
+
+    if inherited_dots:
+        return [inherited_dots[0]], True, "no local syllabus context; inherited the parent dot point"
+    if own_dots:
+        return [own_dots[0]], True, "no resolvable syllabus context; retained the first existing dot point"
+    return [], True, "no dot point candidate"
 
 
-def expand_ancestor_classifications(
+def classify_recursive(
     q: dict[str, Any],
     by_code: dict[str, dict[str, Any]],
     by_id: dict[str, dict[str, Any]],
     paths: dict[str, str],
+    path_to_code: dict[str, str],
+    dots: list[str],
+    chains: dict[str, list[str]],
     counts: Counter[str],
-    inherited_codes: list[str] | None = None,
+    low_confidence: list[dict[str, Any]],
+    inherited_dots: list[str] | None = None,
 ) -> None:
-    """Store the chosen dot point and every parent in all classification fields."""
     before = (
         list(q.get("node_codes") or []),
         list(q.get("node_ids") or []),
         list(q.get("node_names") or []),
     )
-    codes = [str(code) for code in q.get("node_codes") or [] if str(code) in by_code]
-    if not codes:
-        codes = [
-            str(node.get("code"))
-            for node_id in q.get("node_ids") or []
-            if (node := by_id.get(str(node_id))) and node.get("code")
-        ]
-    if not codes:
-        codes = list(inherited_codes or [])
-    elif inherited_codes and not any(DOTPOINT_RE.search(code) for code in codes):
-        codes = list(inherited_codes)
-    if not codes:
-        for part in q.get("parts") or []:
-            expand_ancestor_classifications(part, by_code, by_id, paths, counts, inherited_codes)
-        return
-
+    codes = valid_classification_codes(q, by_code, by_id, path_to_code)
+    if q.get("classification_confidence") == "low":
+        retained_dots = [code for code in codes if DOTPOINT_RE.search(code)]
+        if retained_dots:
+            for part in q.get("parts") or []:
+                if isinstance(part, dict):
+                    classify_recursive(part, by_code, by_id, paths, path_to_code,
+                                       dots, chains, counts, low_confidence, retained_dots)
+            return
+    raw_ids = list(q.get("node_ids") or [])
+    raw_names = list(q.get("node_names") or [])
+    if len(raw_ids) != len(before[0]) or len(raw_names) != len(before[0]):
+        counts["classification_arrays_inconsistent"] += 1
+    own_dots = [code for code in codes if DOTPOINT_RE.search(code)]
+    if not own_dots and not inherited_dots:
+        counts["classification_without_dotpoint"] += 1
+    if own_dots:
+        closure = {ancestor for dot in own_dots for ancestor in chains.get(dot, [])}
+        unrelated = [code for code in codes if code not in closure]
+        if unrelated:
+            counts["unrelated_classifications_detected"] += 1
+        for dot in own_dots:
+            chain = chains.get(dot, [])
+            for ancestor in chain:
+                if ancestor not in codes:
+                    counts["missing_ancestor_classifications"] += 1
+                    break
+    selected, low, reason = select_dotpoints(q, codes, by_code, paths, dots, chains, inherited_dots)
+    if not selected and inherited_dots:
+        selected = list(inherited_dots)
     expanded: list[str] = []
-    for code in codes:
-        current = by_code.get(code)
-        seen: set[str] = set()
-        while current and str(current.get("node_id")) not in seen:
-            seen.add(str(current.get("node_id")))
-            current_code = current.get("code")
-            if current_code and current_code not in expanded:
-                expanded.append(str(current_code))
-            current = by_id.get(str(current.get("parent_node_id")))
-
-    if len(expanded) > len(codes):
-        counts["ancestor_classifications_added"] += len(expanded) - len(codes)
-    q["node_codes"] = expanded
-    q["node_ids"] = [by_code[code]["node_id"] for code in expanded]
-    q["node_names"] = [paths[code] for code in expanded if code in paths]
-    after = (q["node_codes"], q["node_ids"], q["node_names"])
+    for code in selected:
+        for ancestor in chains.get(code, []):
+            if ancestor not in expanded:
+                expanded.append(ancestor)
+    if expanded:
+        q["node_codes"] = expanded
+        q["node_ids"] = [by_code[code]["node_id"] for code in expanded]
+        q["node_names"] = [paths[code] for code in expanded]
+    after = (q.get("node_codes"), q.get("node_ids"), q.get("node_names"))
     if before != after:
         counts["classification_repairs"] += 1
+        counts["classification_repairs_parts" if q.get("parent_question_id") else "classification_repairs_top"] += 1
+        if any(DOTPOINT_RE.search(code) for code in before[0]) and set(before[0]) != set(expanded):
+            counts["unrelated_classifications_removed"] += len(set(before[0]) - set(expanded))
+    if low:
+        counts["low_confidence_classifications"] += 1
+        q["classification_confidence"] = "low"
+        low_confidence.append({
+            "question_id": q.get("question_id"),
+            "part_label": q.get("part_label"),
+            "reason": reason,
+        })
+    elif before != after and q.get("classification_confidence") not in {"high", "medium"}:
+        q["classification_confidence"] = "medium"
     for part in q.get("parts") or []:
-        expand_ancestor_classifications(part, by_code, by_id, paths, counts, expanded)
+        if isinstance(part, dict):
+            classify_recursive(part, by_code, by_id, paths, path_to_code, dots, chains, counts, low_confidence, selected)
 
 
 def inherit_part_tags(q: dict[str, Any], inherited_tags: list[str] | None = None) -> None:
@@ -411,6 +538,98 @@ def remove_incomplete_parts(q: dict[str, Any], counts: Counter[str]) -> bool:
     return has_renderable_content(q)
 
 
+def inferred_source(
+    q: dict[str, Any],
+    current: dict[str, Any] | None,
+    course: dict[str, Any],
+) -> dict[str, Any]:
+    source = dict(current or {})
+    qid = str(q.get("question_id") or "")
+    name = str(source.get("name") or "").strip()
+    year = source.get("year")
+    if not year:
+        match = re.search(r"(?:^|[^0-9])(20\d{2})(?:[^0-9]|$)", name)
+        if not match:
+            match = re.search(r"20\d{2}", qid)
+        if match:
+            year = int(match.group(0))
+    if not name:
+        name = f"{year} HSC {course.get('name', 'HSC examination')}" if year else str(course.get("name") or "HSC examination")
+    original = source.get("original_question_no")
+    if not original:
+        match = re.search(r"(?:q|hsc)(\d+)$", qid, re.I)
+        if match:
+            original = match.group(1)
+    if name:
+        source["name"] = name
+    if year:
+        source["year"] = year
+    if original:
+        source["original_question_no"] = str(original)
+    source.setdefault("institution", "HSC")
+    return source
+
+
+def repair_question_identity(
+    q: dict[str, Any],
+    parent: dict[str, Any] | None,
+    course: dict[str, Any],
+    used_ids: set[str],
+    counts: Counter[str],
+    top_index: int,
+    part_index: int = 0,
+) -> None:
+    old_id = q.get("question_id")
+    raw_id = str(old_id or "").strip()
+    invalid_placeholder = (
+        not raw_id
+        or raw_id.lower().endswith("-undefined")
+        or raw_id.endswith("-")
+        or "--" in raw_id
+    )
+    if parent is None:
+        candidate = raw_id if not invalid_placeholder else f"{course.get('course_id', 'course')}-q{top_index:04d}"
+    else:
+        parent_id = str(parent.get("question_id"))
+        label = str(q.get("part_label") or part_index or "part").strip("() ").replace(" ", "-")
+        candidate = raw_id if not invalid_placeholder else f"{parent_id}-{label}"
+        if candidate in used_ids:
+            candidate = f"{parent_id}-{label}"
+    suffix = 2
+    base = candidate
+    while candidate in used_ids:
+        candidate = f"{base}-{suffix}"
+        suffix += 1
+    if candidate != old_id:
+        counts["question_ids_repaired"] += 1
+    q["question_id"] = candidate
+    used_ids.add(candidate)
+
+    if parent is not None:
+        wanted_parent = parent.get("question_id")
+        if q.get("parent_question_id") != wanted_parent:
+            counts["parent_links_repaired"] += 1
+        q["parent_question_id"] = wanted_parent
+        inherited = inferred_source(parent, parent.get("source"), course)
+        original_source = q.get("source")
+        source = dict(inferred_source(q, original_source, course))
+        for key, value in inherited.items():
+            if not source.get(key):
+                source[key] = value
+        if source != original_source:
+            counts["source_metadata_repaired"] += 1
+        q["source"] = source
+    else:
+        source = inferred_source(q, q.get("source"), course)
+        if source != q.get("source"):
+            counts["source_metadata_repaired"] += 1
+        q["source"] = source
+
+    for index, part in enumerate(q.get("parts") or [], start=1):
+        if isinstance(part, dict):
+            repair_question_identity(part, q, course, used_ids, counts, top_index, index)
+
+
 def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
     counts: Counter[str] = Counter()
     with zipfile.ZipFile(path) as src:
@@ -419,11 +638,23 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
             raise ValueError(f"{path}: missing course.json")
         payload = json.loads(src.read("course.json"))
         course = payload.get("course") or {}
-        by_code, by_id, paths, dots = node_index(course)
+        by_code, by_id, paths, dots, path_to_code, chains = node_index(course)
         allowed = list(course.get("tags") or [])
         kept = []
         removed: list[dict[str, Any]] = []
-        for q in payload.get("questions") or []:
+        low_confidence: list[dict[str, Any]] = []
+        before_questions = [q for q in payload.get("questions") or [] if isinstance(q, dict)]
+
+        def count_recursive(items: list[dict[str, Any]]) -> int:
+            total = 0
+            for item in items:
+                total += 1
+                total += count_recursive([p for p in item.get("parts") or [] if isinstance(p, dict)])
+            return total
+
+        before_recursive = count_recursive(before_questions)
+        used_ids: set[str] = set()
+        for top_index, q in enumerate(payload.get("questions") or [], start=1):
             if not isinstance(q, dict):
                 continue
             qid = q.get("question_id")
@@ -448,10 +679,8 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
                 removed.append({"question_id": qid, "reason": "incomplete_recursive_content"})
                 counts["questions_removed"] += 1
                 continue
-            q["node_codes"] = [c for c in q.get("node_codes") or [] if c in by_code]
-            q["__course_name"] = course.get("name", "")
-            assign_dotpoints(q, by_code, paths, dots, allowed, counts)
-            expand_ancestor_classifications(q, by_code, by_id, paths, counts)
+            repair_question_identity(q, None, course, used_ids, counts, top_index)
+            classify_recursive(q, by_code, by_id, paths, path_to_code, dots, chains, counts, low_confidence)
             assign_tags(q, allowed, paths, counts)
             inherit_part_tags(q)
             kept.append(q)
@@ -460,7 +689,28 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
             trim_exam_header_before_stem(q, counts)
         payload["questions"] = kept
         clean_stimuli(payload, counts)
-        report = {"bundle": str(path.relative_to(ROOT)), "counts": dict(counts), "removed": removed}
+        after_recursive = count_recursive(kept)
+        report = {
+            "bundle": str(path.relative_to(ROOT)),
+            "before": {"top_level_questions": len(before_questions), "recursive_records": before_recursive},
+            "after": {"top_level_questions": len(kept), "recursive_records": after_recursive},
+            "affected_top_level_questions": counts.get("classification_repairs_top", 0),
+            "affected_recursive_parts": counts.get("classification_repairs_parts", 0),
+            "missing_or_invalid_classification_patterns": {
+                key: value for key, value in counts.items()
+                if key in {
+                    "classification_without_dotpoint",
+                    "missing_ancestor_classifications",
+                    "unrelated_classifications_detected",
+                    "classification_arrays_inconsistent",
+                    "unknown_classification_nodes",
+                }
+            },
+            "schema_mismatches": [],
+            "low_confidence_classifications": low_confidence,
+            "counts": dict(counts),
+            "removed": removed,
+        }
         if write and (counts or removed):
             data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)

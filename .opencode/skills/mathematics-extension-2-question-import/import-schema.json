@@ -1,0 +1,43 @@
+{
+  "course_id": "mathematics-extension-2",
+  "course_name": "Mathematics Extension 2",
+  "node_path_separator": " / ",
+  "allow_multi_classification": true,
+  "valid_type_keys": ["multiple_choice", "short_answer", "extended_response"],
+  "valid_difficulty_levels": [
+    {"level": 1, "label": "Band 1"},
+    {"level": 2, "label": "Band 2"},
+    {"level": 3, "label": "Band 3"},
+    {"level": 4, "label": "Band 4"},
+    {"level": 5, "label": "Band 5"},
+    {"level": 6, "label": "Band 6"}
+  ],
+  "valid_tags": [
+    "proof", "complex_numbers", "vectors", "integration", "mechanics", "calculus", "algebraic_manipulation", "graphing", "problem_solving", "modelling", "derivation", "rigorous_argument", "short_answer", "extended_response", "multiple_choice", "action_required"
+  ],
+  "valid_node_ids": [
+    {"node_id": "mathematics-extension-2-n1", "code": "HSC", "name": "Year 12", "level_index": 0},
+    {"node_id": "mathematics-extension-2-n2", "code": "HSC-M1", "name": "The nature of proof", "level_index": 1},
+    {"node_id": "mathematics-extension-2-n3", "code": "HSC-M1-T1", "name": "The language and notation of proof", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n4", "code": "HSC-M1-T2", "name": "Illustrations of proofs", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n5", "code": "HSC-M1-T3", "name": "Proof of inequalities", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n6", "code": "HSC-M1-T4", "name": "Further proof by mathematical induction", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n7", "code": "HSC-M2", "name": "Further work with vectors", "level_index": 1},
+    {"node_id": "mathematics-extension-2-n8", "code": "HSC-M2-T1", "name": "Vector equations of lines and curves", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n9", "code": "HSC-M2-T2", "name": "Vectors and geometry", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n10", "code": "HSC-M3", "name": "Introduction to complex numbers", "level_index": 1},
+    {"node_id": "mathematics-extension-2-n11", "code": "HSC-M3-T1", "name": "Arithmetic of complex numbers", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n12", "code": "HSC-M3-T2", "name": "Geometric representation of complex numbers", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n13", "code": "HSC-M3-T3", "name": "Solving equations with complex numbers", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n14", "code": "HSC-M3-T4", "name": "Powers and roots of complex numbers", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n15", "code": "HSC-M3-T5", "name": "Describing lines, curves and regions", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n16", "code": "HSC-M4", "name": "Further integration", "level_index": 1},
+    {"node_id": "mathematics-extension-2-n17", "code": "HSC-M5", "name": "Applications of calculus to mechanics", "level_index": 1},
+    {"node_id": "mathematics-extension-2-n18", "code": "HSC-M5-T1", "name": "Forces and further motion in a straight line", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n19", "code": "HSC-M5-T2", "name": "Simple harmonic motion", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n20", "code": "HSC-M5-T3", "name": "Modelling motion without resistance", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n21", "code": "HSC-M5-T4", "name": "Rectilinear resisted motion", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n22", "code": "HSC-M5-T5", "name": "Vertical resisted motion", "level_index": 2},
+    {"node_id": "mathematics-extension-2-n23", "code": "HSC-M5-T6", "name": "Projectiles and resisted motion", "level_index": 2}
+  ]
+}

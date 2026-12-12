@@ -5,23 +5,25 @@
 
 Each template was independently audited by a dedicated review agent. The agents inspected the complete recursive question tree, repaired deterministic formatting/metadata defects where the intended content was recoverable, removed records that were demonstrably unusable when no safe source-backed repair existed, and wrote one detailed report per template in this directory.
 
+The attached workspace was behind the requested GitHub repository by a source-restoration/import wave. During final reconciliation, the newer `NagasonicDev/Quaestio` `main` content was merged normally and preserved wherever it added authoritative source-backed questions. The per-template reports document the original attached snapshot review; the final counts and Biology reconciliation below describe the merged tree that was validated and pushed.
+
 ## Final verification
 
 - 34 bundles parsed successfully as ZIP archives with valid `course.json` files.
-- 5,494 top-level questions and 10,775 recursive question/part records remain shipped.
-- `scripts/review_template_questions.py --check` reports no pending changes.
+- 8,141 top-level questions and 18,670 recursive question/part records are shipped in the reconciled tree.
+- `scripts/review_template_questions.py --check` reports no pending changes after the merge reconciliation.
 - `scripts/question_import/quality_rules.py` self-test passes.
 - Frontend lint passes with 0 errors (the existing project emits 55 non-blocking warnings).
 - The complete frontend test suite passes.
 - The production frontend build passes.
 
-## Notable repair
+## Biology 202018 reconciliation
 
-The reported Biology defect was addressed in `biology-2017.qb`: `biology-2017-bio202018` was removed because one of its options was the source filename `genealogy-database-to-id-suspect-in-double-homicide/`, not a usable answer or diagram. The retained Biology records pass the recursive quality audit, and the bundle no longer contains duplicate multipart IDs or empty/generic MCQ options.
+The dedicated Biology reviewer correctly identified `biology-2017-bio202018` as unusable because its stem and fourth option contained the source filename `genealogy-database-to-id-suspect-in-double-homicide/`. The newer GitHub main record restored the question stem but still retained that filename placeholder in the body and option content, so it was not a safe repair. The final audit therefore removes the unrecoverable record rather than exposing it to learners. The detailed Biology report records the original finding and the final merge reconciliation.
 
 ## Source-backed limitations
 
-The reports distinguish content defects from source limitations. Some historical or source-dependent questions could not be reconstructed without official papers, marking guidelines, diagrams, audio, or copyright-restricted extracts. Those cases are documented rather than filled with invented answers. The most significant remaining gaps are empty or source-incomplete bundles for English Standard, Health and Movement Science, and Legal Studies (2009), plus marking-guide or media limitations in several older language, history, hospitality, music, Studies of Religion, Mathematics Extension, and Visual Arts banks.
+The reports distinguish content defects from source limitations. Some historical or source-dependent questions could not be reconstructed without official papers, marking guidelines, diagrams, audio, or copyright-restricted extracts. Those cases were documented rather than filled with invented answers. Newer source-backed imports on GitHub restore some of the previously incomplete banks; remaining limitations are documented in the relevant report and in the final bundle metadata.
 
 ## Per-template reports
 

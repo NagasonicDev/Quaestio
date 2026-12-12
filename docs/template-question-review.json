@@ -1,1 +1,624 @@
-[]
+[
+  {
+    "bundle": "frontend/public/templates/hsc/ancient-history-2017/ancient-history-2017.qb",
+    "before": {
+      "top_level_questions": 252,
+      "recursive_records": 570
+    },
+    "after": {
+      "top_level_questions": 252,
+      "recursive_records": 570
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/biology-2017/biology-2017.qb",
+    "before": {
+      "top_level_questions": 201,
+      "recursive_records": 219
+    },
+    "after": {
+      "top_level_questions": 201,
+      "recursive_records": 219
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chemistry-2017/chemistry-2017.qb",
+    "before": {
+      "top_level_questions": 216,
+      "recursive_records": 282
+    },
+    "after": {
+      "top_level_questions": 216,
+      "recursive_records": 282
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chinese-continuers/chinese-continuers.qb",
+    "before": {
+      "top_level_questions": 78,
+      "recursive_records": 120
+    },
+    "after": {
+      "top_level_questions": 78,
+      "recursive_records": 120
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/chinese-extension/chinese-extension.qb",
+    "before": {
+      "top_level_questions": 24,
+      "recursive_records": 49
+    },
+    "after": {
+      "top_level_questions": 24,
+      "recursive_records": 49
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/design-and-technology/design-and-technology.qb",
+    "before": {
+      "top_level_questions": 87,
+      "recursive_records": 92
+    },
+    "after": {
+      "top_level_questions": 87,
+      "recursive_records": 92
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/earth-environmental-science/earth-environmental-science.qb",
+    "before": {
+      "top_level_questions": 203,
+      "recursive_records": 203
+    },
+    "after": {
+      "top_level_questions": 203,
+      "recursive_records": 203
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/economics-2011/economics-2011.qb",
+    "before": {
+      "top_level_questions": 167,
+      "recursive_records": 181
+    },
+    "after": {
+      "top_level_questions": 167,
+      "recursive_records": 181
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/engineering-studies/engineering-studies.qb",
+    "before": {
+      "top_level_questions": 253,
+      "recursive_records": 391
+    },
+    "after": {
+      "top_level_questions": 253,
+      "recursive_records": 391
+    },
+    "affected_top_level_questions": 1,
+    "affected_recursive_parts": 6,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {
+      "classification_repairs": 7,
+      "classification_repairs_parts": 6,
+      "unrelated_classifications_removed": 18,
+      "classification_repairs_top": 1
+    },
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-advanced/english-advanced.qb",
+    "before": {
+      "top_level_questions": 75,
+      "recursive_records": 75
+    },
+    "after": {
+      "top_level_questions": 75,
+      "recursive_records": 75
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-extension/english-extension.qb",
+    "before": {
+      "top_level_questions": 20,
+      "recursive_records": 22
+    },
+    "after": {
+      "top_level_questions": 20,
+      "recursive_records": 22
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/english-standard/english-standard.qb",
+    "before": {
+      "top_level_questions": 55,
+      "recursive_records": 61
+    },
+    "after": {
+      "top_level_questions": 55,
+      "recursive_records": 61
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/enterprise-computing/enterprise-computing.qb",
+    "before": {
+      "top_level_questions": 12,
+      "recursive_records": 22
+    },
+    "after": {
+      "top_level_questions": 12,
+      "recursive_records": 22
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/food-technology/food-technology.qb",
+    "before": {
+      "top_level_questions": 168,
+      "recursive_records": 260
+    },
+    "after": {
+      "top_level_questions": 168,
+      "recursive_records": 260
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/french-continuers/french-continuers.qb",
+    "before": {
+      "top_level_questions": 84,
+      "recursive_records": 128
+    },
+    "after": {
+      "top_level_questions": 84,
+      "recursive_records": 128
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/french-extension/french-extension.qb",
+    "before": {
+      "top_level_questions": 24,
+      "recursive_records": 48
+    },
+    "after": {
+      "top_level_questions": 24,
+      "recursive_records": 48
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/geography/geography.qb",
+    "before": {
+      "top_level_questions": 162,
+      "recursive_records": 232
+    },
+    "after": {
+      "top_level_questions": 162,
+      "recursive_records": 232
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/health-and-movement-science/health-and-movement-science.qb",
+    "before": {
+      "top_level_questions": 0,
+      "recursive_records": 0
+    },
+    "after": {
+      "top_level_questions": 0,
+      "recursive_records": 0
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/hospitality/hospitality.qb",
+    "before": {
+      "top_level_questions": 228,
+      "recursive_records": 341
+    },
+    "after": {
+      "top_level_questions": 228,
+      "recursive_records": 341
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/industrial-technology/industrial-technology.qb",
+    "before": {
+      "top_level_questions": 574,
+      "recursive_records": 646
+    },
+    "after": {
+      "top_level_questions": 574,
+      "recursive_records": 646
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/italian-continuers/italian-continuers.qb",
+    "before": {
+      "top_level_questions": 82,
+      "recursive_records": 134
+    },
+    "after": {
+      "top_level_questions": 82,
+      "recursive_records": 134
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/italian-extension/italian-extension.qb",
+    "before": {
+      "top_level_questions": 24,
+      "recursive_records": 48
+    },
+    "after": {
+      "top_level_questions": 24,
+      "recursive_records": 48
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/legal-studies-2009/legal-studies-2009.qb",
+    "before": {
+      "top_level_questions": 609,
+      "recursive_records": 615
+    },
+    "after": {
+      "top_level_questions": 609,
+      "recursive_records": 615
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-advanced/mathematics-advanced.qb",
+    "before": {
+      "top_level_questions": 188,
+      "recursive_records": 368
+    },
+    "after": {
+      "top_level_questions": 188,
+      "recursive_records": 368
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-extension-1/mathematics-extension-1.qb",
+    "before": {
+      "top_level_questions": 999,
+      "recursive_records": 3467
+    },
+    "after": {
+      "top_level_questions": 999,
+      "recursive_records": 3467
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-extension-2/mathematics-extension-2.qb",
+    "before": {
+      "top_level_questions": 1556,
+      "recursive_records": 6778
+    },
+    "after": {
+      "top_level_questions": 1556,
+      "recursive_records": 6778
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/mathematics-standard/mathematics-standard.qb",
+    "before": {
+      "top_level_questions": 418,
+      "recursive_records": 715
+    },
+    "after": {
+      "top_level_questions": 418,
+      "recursive_records": 715
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/modern-history-2017/modern-history-2017.qb",
+    "before": {
+      "top_level_questions": 125,
+      "recursive_records": 135
+    },
+    "after": {
+      "top_level_questions": 125,
+      "recursive_records": 135
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/music-1-2010/music-1-2010.qb",
+    "before": {
+      "top_level_questions": 24,
+      "recursive_records": 24
+    },
+    "after": {
+      "top_level_questions": 24,
+      "recursive_records": 24
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/music-2-2010/music-2-2010.qb",
+    "before": {
+      "top_level_questions": 20,
+      "recursive_records": 55
+    },
+    "after": {
+      "top_level_questions": 20,
+      "recursive_records": 55
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/physics-2017/physics-2017.qb",
+    "before": {
+      "top_level_questions": 846,
+      "recursive_records": 1822
+    },
+    "after": {
+      "top_level_questions": 846,
+      "recursive_records": 1822
+    },
+    "affected_top_level_questions": 1,
+    "affected_recursive_parts": 34,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {
+      "classification_repairs": 35,
+      "classification_repairs_parts": 34,
+      "unrelated_classifications_removed": 0,
+      "classification_repairs_top": 1
+    },
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/studies-of-religion-1/studies-of-religion-1.qb",
+    "before": {
+      "top_level_questions": 126,
+      "recursive_records": 226
+    },
+    "after": {
+      "top_level_questions": 126,
+      "recursive_records": 226
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/studies-of-religion-2/studies-of-religion-2.qb",
+    "before": {
+      "top_level_questions": 188,
+      "recursive_records": 288
+    },
+    "after": {
+      "top_level_questions": 188,
+      "recursive_records": 288
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  },
+  {
+    "bundle": "frontend/public/templates/hsc/visual-arts/visual-arts.qb",
+    "before": {
+      "top_level_questions": 54,
+      "recursive_records": 54
+    },
+    "after": {
+      "top_level_questions": 54,
+      "recursive_records": 54
+    },
+    "affected_top_level_questions": 0,
+    "affected_recursive_parts": 0,
+    "missing_or_invalid_classification_patterns": {},
+    "schema_mismatches": [],
+    "low_confidence_classifications": [],
+    "counts": {},
+    "removed": []
+  }
+]
