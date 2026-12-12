@@ -33,7 +33,7 @@
     "test:tour": "node --test tests/tour.test.mjs",
     "test:stimulus": "node --test tests/stimulusLinks.test.mjs",
     "test:notebook": "node --test tests/drawingNotebook.test.mjs",
-    "test:import": "node --test tests/importValidation.test.mjs tests/flushOnHide.test.mjs",
+    "test:import": "node --test tests/importValidation.test.mjs tests/flushOnHide.test.mjs tests/courseBundleLimits.test.mjs",
     "test:import-ids": "node --test tests/importQuestionIds.test.mjs",
     "test:shared-asset": "node --test tests/shared-asset.test.mjs tests/shared-asset-cross-course.test.mjs",
     "test:dedupe": "node --test tests/questionDedupe.test.mjs",

@@ -38,7 +38,8 @@ for (let i = 0; i < process.argv.length; i += 1) {
 
 // Must stay in sync with COURSE_EXPORT_SCHEMA_VERSION in src/lib/exchange.ts.
 const EXPORT_SCHEMA_VERSION = 4;
-const MAX_BUNDLE_QUESTIONS = 5000;
+// Keep template generation bounded while accommodating the complete ME2 bank.
+const MAX_BUNDLE_QUESTIONS = 10000;
 const MAX_PART_DEPTH = 8;
 
 function sha256(bytes) {
@@ -229,10 +230,25 @@ function expandClassificationAncestors(q, maps, inheritedIds = []) {
   for (const part of q.parts ?? []) expandClassificationAncestors(part, maps, ids);
 }
 
-function inheritTags(q, inheritedTags = []) {
-  const tags = Array.isArray(q.tags) && q.tags.length ? q.tags : inheritedTags;
+function collectDescendantTags(q) {
+  const tags = new Set(q.tags ?? []);
+  for (const part of q.parts ?? []) {
+    for (const tag of collectDescendantTags(part)) tags.add(tag);
+  }
+  return tags;
+}
+
+function inheritTags(q, inheritedTags = [], fallbackTags = []) {
+  const ownTags = Array.isArray(q.tags) ? q.tags : [];
+  const tags = ownTags.length
+    ? ownTags
+    : inheritedTags.length
+      ? inheritedTags
+      : [...collectDescendantTags(q)].length
+        ? [...collectDescendantTags(q)]
+        : fallbackTags;
   if (tags.length) q.tags = [...new Set(tags)];
-  for (const part of q.parts ?? []) inheritTags(part, q.tags ?? []);
+  for (const part of q.parts ?? []) inheritTags(part, q.tags ?? [], fallbackTags);
 }
 
 function countNested(q, depth = 0) {
@@ -364,7 +380,7 @@ async function buildOne(template) {
           return ids;
         })),
       });
-      inheritTags(q);
+      inheritTags(q, [], bundle.course.tags.includes("problem_solving") ? ["problem_solving"] : []);
       approve(q);
       if (!q.node_ids?.length) unclassified += 1;
       nestedCount += countNested(q);

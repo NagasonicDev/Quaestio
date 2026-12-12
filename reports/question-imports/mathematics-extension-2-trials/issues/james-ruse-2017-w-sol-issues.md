@@ -1,0 +1,5 @@
+# Import issue report — `james-ruse-2017-w-sol.pdf`
+
+**Status: blocked — source identity mismatch.** The supplied PDF is not the requested James Ruse 2017 paper. Its scanned cover explicitly identifies it as **Fort Street High School, 2010, Assessment Task 4: Trial HSC, Mathematics Extension 2** (120 marks; eight questions). The mismatch is visible on page 1 and confirmed by OCR of the document. The filename alone is not sufficient evidence to relabel its contents.
+
+No `.qbx` was built: importing the supplied, unrelated paper under the requested paper identity would misattribute its institution and year and would not satisfy the one-paper request. Consequently, no questions or parts were imported or classified, no out-of-syllabus exclusions were made for the requested James Ruse paper, and the bundle audit and conventions check could not be run. **Action required:** supply the correct James Ruse 2017 PDF. There are no additional source gaps or inferred mark splits to report because import did not proceed.
