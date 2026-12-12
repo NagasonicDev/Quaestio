@@ -1,6 +1,6 @@
 {
   "audit": "HSC shipped template classification and data-integrity audit",
-  "generated_from": "HEAD versus final repaired bundles",
+  "generated_from": "Historical template review at 90c7e9e; source-backed restorations are recorded below.",
   "bundle_count": 34,
   "summary": {
     "before_top_level_questions": 6113,
@@ -15,7 +15,8 @@
     "Imported classifications retained unrelated sibling/topic codes and often omitted dot-point descendants or complete ancestor chains.",
     "Multipart imports contained missing/placeholder or duplicate IDs and inconsistent parent_question_id links.",
     "Some imported records lacked complete source metadata, including missing years/names.",
-    "Fifteen demonstrably empty or placeholder top-level records were removed; no non-empty wording was removed."
+    "Fifteen demonstrably empty or placeholder top-level records were removed; no non-empty wording was removed.",
+    "Follow-up restoration: all 15 removed IDs were merge-regressed placeholder shells, not irrecoverable source records. Complete versions were restored from the earlier source-backed bundle revision and checked against annual QBX bundles; Hospitality answers/rubrics were completed from the supplied 2025 exam and official marking-guideline PDFs."
   ],
   "schema_comparison": {
     "checked_bundles": 34,
@@ -131,7 +132,11 @@
           "question_id": "biology-2017-bio202301",
           "reason": "incomplete_recursive_content"
         }
-      ]
+      ],
+      "restoration_follow_up": {
+        "restored_records": 9,
+        "current_top_level_questions": 201
+      }
     },
     {
       "bundle": "frontend/public/templates/hsc/chemistry-2017/chemistry-2017.qb",
@@ -1099,7 +1104,11 @@
           "question_id": "hosp2025ko_q22",
           "reason": "incomplete_recursive_content"
         }
-      ]
+      ],
+      "restoration_follow_up": {
+        "restored_records": 2,
+        "current_top_level_questions": 228
+      }
     },
     {
       "bundle": "frontend/public/templates/hsc/industrial-technology/industrial-technology.qb",
@@ -1160,7 +1169,11 @@
           "question_id": "timber202103",
           "reason": "incomplete_recursive_content"
         }
-      ]
+      ],
+      "restoration_follow_up": {
+        "restored_records": 4,
+        "current_top_level_questions": 574
+      }
     },
     {
       "bundle": "frontend/public/templates/hsc/italian-continuers/italian-continuers.qb",
@@ -8839,5 +8852,73 @@
     "bundles": 34,
     "top_level_questions": 6707,
     "recursive_records": 12241
+  },
+  "current_snapshot": {
+    "baseline_github_commit": "65ef82947e3085c925909a13f7c0deb5146960b7",
+    "template_bundle_count": 34,
+    "top_level_questions": 8182,
+    "recursive_question_records": 18721,
+    "nonempty_template_bundles": 33,
+    "intentionally_empty_template_bundles": [
+      "health-and-movement-science"
+    ],
+    "restored_question_records": 15,
+    "restored_source_figure_files": 5
+  },
+  "restoration_follow_up": {
+    "source_revision": "f7716e3 Complete Biology and Design and Technology question banks",
+    "records_restored": 15,
+    "records_by_template": {
+      "biology-2017": {
+        "count": 9,
+        "question_ids": [
+          "biology-2017-bio202009",
+          "biology-2017-bio202010",
+          "biology-2017-bio202101",
+          "biology-2017-bio202103",
+          "biology-2017-bio202106",
+          "biology-2017-bio202201",
+          "biology-2017-bio202209",
+          "biology-2017-bio202217",
+          "biology-2017-bio202301"
+        ]
+      },
+      "hospitality": {
+        "count": 2,
+        "question_ids": [
+          "hosp2025fb_q22",
+          "hosp2025ko_q22"
+        ]
+      },
+      "industrial-technology": {
+        "count": 4,
+        "question_ids": [
+          "elec202008",
+          "elec202009",
+          "elec202010",
+          "timber202103"
+        ]
+      }
+    },
+    "source_verification": {
+      "biology": "Cross-checked against supplied annual Biology QBX bundles; MCQ options, answer keys and figure files verified.",
+      "hospitality": "Cross-checked against supplied 2025 Food and Beverage and Kitchen Operations exam PDFs and official marking-guideline PDFs; answer text and banded criteria completed.",
+      "industrial-technology": "Cross-checked against supplied Electronics 2020 and Timber 2021 QBX source bundles; options, keys and Q9/Q10 figure files verified."
+    },
+    "restored_source_figure_files": 5,
+    "hospitality_syllabus_dotpoints": {
+      "hosp2025fb_q22": [
+        "HSC-M2-T1-D27",
+        "HSC-M2-T3-D26",
+        "HSC-M2-T3-D14",
+        "HSC-M2-T3-D25"
+      ],
+      "hosp2025ko_q22": [
+        "HSC-M3-T3-D17",
+        "HSC-M3-T3-D23",
+        "HSC-M3-T1-D40"
+      ]
+    },
+    "preserved_other_template_banks": "No other template bundles were edited; Health and Movement Science remains empty pending source papers per prior instruction."
   }
 }
