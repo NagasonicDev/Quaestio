@@ -249,3 +249,33 @@ hexagon diagram.
 
 Next step remains the deferred re-tagging pass over the 3,530
 promoted questions (`classification_confidence = "low"`).
+
+## Outcomes: re-tagging pass (2026-12-14)
+
+All 5,641 top-level maths questions reclassified from scratch by
+23 scan agents plus a 14-agent forced-dot follow-up: topic tags
+(1-3 from each course vocabulary, type tag prepended by the apply
+script) and syllabus nodes with 1-3 dot chains per question
+(multiple dot points allowed; 1,319 questions carry more than one).
+Final confidence: high 2,976 / medium 1,710 / low 955.
+97 questions tagged `action_required` (broken/garbled as stored).
+
+969 questions had no fitting dot in their course tree (mainly:
+no circle-geometry dot in Extension 1/2, no SHM, graph
+sketching/transformations, Extension 2 volumes/conics, Advanced/
+Standard regression). The shipped-template invariant
+(`frontend/tests/templateClassifications.test.mjs`) requires a dot
+point on every question, so these received a forced best-fit dot
+under their chosen topic — mostly low confidence, treat as
+placeholders pending a nodes-tree fix upstream.
+
+Verification: apply report 0 invalid / 0 missing; independent
+verify vs pre-retag backup ALL OK (only tags/node_*/
+classification_confidence changed, only course.json in each zip);
+frontend test:templates (11), test:template-classifications (4),
+test:question-ids (6), test:schema (5) pass; npm run build passes.
+
+Skipped: part-level tags/nodes inside retained multipart questions
+were not rewritten (top-level carries browsing classification);
+full frontend suite not run. Tool: `scripts/retag_maths.py`;
+work products under `work/maths-retag/`.
