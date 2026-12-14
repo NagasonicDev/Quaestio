@@ -858,7 +858,7 @@ body {
 }
 
 .sidebar-nav-rule {
-  background: color-mix(in oklab, #f4f0e6 22%, transparent);
+  background: color-mix(in oklab, var(--brand-paper) 22%, transparent);
 }
 
 .sidebar-link {
@@ -899,11 +899,11 @@ body {
 }
 
 .sidebar-footer {
-  border-top-color: color-mix(in oklab, #f4f0e6 18%, transparent);
+  border-top-color: color-mix(in oklab, var(--brand-paper) 18%, transparent);
 }
 
 .sidebar-theme-button {
-  color: color-mix(in oklab, #f4f0e6 70%, transparent);
+  color: color-mix(in oklab, var(--brand-paper) 70%, transparent);
 }
 
 .sidebar-theme-button:hover {
@@ -1265,7 +1265,7 @@ h6,
 
 .app-sidebar {
   background: var(--brand-ink);
-  border-right-color: rgba(247, 248, 252, 0.12);
+  border-right-color: color-mix(in oklab, var(--brand-paper) 12%, transparent);
 }
 
 .brand-mark {
@@ -1287,15 +1287,15 @@ h6,
 }
 
 .sidebar-course {
-  border-color: rgba(247, 248, 252, 0.18);
-  background: rgba(247, 248, 252, 0.06);
+  border-color: color-mix(in oklab, var(--brand-paper) 18%, transparent);
+  background: color-mix(in oklab, var(--brand-paper) 6%, transparent);
 }
 
 .sidebar-course-kicker,
 .sidebar-nav-heading,
 .sidebar-footer-label,
 .sidebar-local-note {
-  color: rgba(247, 248, 252, 0.62);
+  color: color-mix(in oklab, var(--brand-paper) 62%, transparent);
 }
 
 .sidebar-course-dot {
@@ -1304,13 +1304,13 @@ h6,
 }
 
 .sidebar-link {
-  color: rgba(247, 248, 252, 0.72);
+  color: color-mix(in oklab, var(--brand-paper) 72%, transparent);
   border-radius: 0.6rem;
 }
 
 .sidebar-link:hover {
-  border-color: rgba(247, 248, 252, 0.12);
-  background: rgba(247, 248, 252, 0.08);
+  border-color: color-mix(in oklab, var(--brand-paper) 12%, transparent);
+  background: color-mix(in oklab, var(--brand-paper) 8%, transparent);
   color: var(--brand-paper);
 }
 
@@ -1330,11 +1330,11 @@ h6,
 .sidebar-theme-button:hover,
 .mobile-theme-button:hover {
   background: rgba(101, 199, 174, 0.16);
-  color: var(--brand-mint);
+  color: var(--primary);
 }
 
 .mobile-topbar {
-  border-bottom-color: rgba(247, 248, 252, 0.12);
+  border-bottom-color: color-mix(in oklab, var(--brand-paper) 12%, transparent);
   background: var(--brand-ink);
 }
 
@@ -1346,8 +1346,8 @@ h6,
 }
 
 .mobile-menu-button {
-  border-color: rgba(247, 248, 252, 0.24);
-  background: rgba(247, 248, 252, 0.06);
+  border-color: color-mix(in oklab, var(--brand-paper) 24%, transparent);
+  background: color-mix(in oklab, var(--brand-paper) 6%, transparent);
   color: var(--brand-paper);
 }
 
@@ -1367,8 +1367,8 @@ h6,
 }
 
 .sidebar-selector > button:first-of-type {
-  border-color: rgba(247, 248, 252, 0.18);
-  background: rgba(247, 248, 252, 0.08);
+  border-color: color-mix(in oklab, var(--brand-paper) 18%, transparent);
+  background: color-mix(in oklab, var(--brand-paper) 8%, transparent);
   color: var(--brand-paper);
 }
 
