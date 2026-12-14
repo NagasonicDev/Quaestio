@@ -40,6 +40,33 @@ DEFAULT_SCHEMA = SKILL_DIR / "import-schema.json"
 TEXT_BLOCKS = {"text", "heading", "equation", "list", "code", "answer_area",
                "table", "image", "diagram", "graph", "function", "page_break"}
 
+_LEGACY_STEM_FIGURE_TYPES = {"triangle", "vector", "free_body",
+                             "coordinate_grid", "circuit", "wave", "custom"}
+_stem_figure_types_cache = None
+
+
+def stem_figure_types() -> set:
+    """Allowed STEM figure types, from generated stem_figure_types.json.
+
+    Falls back to the legacy 7 types if the file is missing or unreadable.
+    """
+    global _stem_figure_types_cache
+    if _stem_figure_types_cache is not None:
+        return set(_stem_figure_types_cache)
+    types = set(_LEGACY_STEM_FIGURE_TYPES)
+    try:
+        p = Path(__file__).resolve().parent / "stem_figure_types.json"
+        with open(p, encoding="utf-8") as fh:
+            entries = json.load(fh).get("types") or []
+        loaded = {e["type"] for e in entries
+                  if isinstance(e, dict) and isinstance(e.get("type"), str)}
+        if loaded:
+            types |= loaded
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    _stem_figure_types_cache = types
+    return set(types)
+
 
 class SpecError(Exception):
     """A structural problem that must be fixed before the bundle is delivered."""
@@ -540,7 +567,7 @@ def validate_question(q: dict, *, nodes: NodeIndex, schema: dict,
                                     f"header has {len(cols)}")
             elif bt in ("image", "diagram", "graph"):
                 if bt == "diagram" and c.get("figure_type"):
-                    allowed = {"triangle", "vector", "free_body", "coordinate_grid", "circuit", "wave", "custom"}
+                    allowed = stem_figure_types()
                     if c.get("figure_type") not in allowed:
                         rep.err(f"{w}: unknown STEM figure type {c.get('figure_type')!r}")
                     if not isinstance(c.get("settings", {}), dict):

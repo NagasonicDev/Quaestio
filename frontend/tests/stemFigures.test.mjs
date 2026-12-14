@@ -9,7 +9,7 @@ registerHooks({
   },
 });
 
-const { normalizeStemFigure, stemFigureSvg } = await import("../src/lib/stemFigures.ts");
+const { normalizeStemFigure, stemFigureSvg, stemFigureTypeOptions } = await import("../src/lib/stemFigures.ts");
 
 test("normalizes compact settings into bounded transparent SVG", () => {
   const svg = stemFigureSvg({ figure_type: "triangle", settings: { width: 99999, height: 1 }, alt_text: "Triangle" });
@@ -20,10 +20,63 @@ test("normalizes compact settings into bounded transparent SVG", () => {
 
 test("renders representative physics and custom figures", () => {
   const body = stemFigureSvg({ figure_type: "free_body", settings: { forces: [{ angle: -90, length: 80, label: "N" }] }, alt_text: "block" });
-  assert.match(body, /marker-end="url\(#stem-arrow\)"/);
+  assert.match(body, /<polygon/);
+  assert.doesNotMatch(body, /marker-end/);
   const custom = stemFigureSvg({ figure_type: "custom", settings: { elements: [{ type: "text", x: 10, y: 20, text: "<unsafe>" }] } });
   assert.match(custom, /&lt;unsafe&gt;/);
   assert.doesNotMatch(custom, /<unsafe>/);
+});
+
+test("default print mode paints pure black with no theme tokens", () => {
+  const svg = stemFigureSvg({ figure_type: "triangle" });
+  assert.match(svg, /#000000/);
+  assert.doesNotMatch(svg, /#111/);
+  assert.doesNotMatch(svg, /currentColor/);
+  assert.doesNotMatch(svg, /var\(--stem-cat/);
+  assert.doesNotMatch(svg, /<defs/);
+});
+
+test("currentColor mode uses theme ink", () => {
+  const svg = stemFigureSvg({ figure_type: "triangle" }, { mode: "currentColor" });
+  assert.match(svg, /currentColor/);
+  assert.doesNotMatch(svg, /#000000/);
+});
+
+test("custom primitive with from/to renders a line", () => {
+  const svg = stemFigureSvg({ figure_type: "custom", settings: { elements: [{ type: "line", from: { x: 1, y: 2 }, to: { x: 3, y: 4 } }] } });
+  assert.match(svg, /<line x1="1" y1="2" x2="3" y2="4"/);
+});
+
+test("normalization clamps small dimensions and defaults to 480x280", () => {
+  const clamped = normalizeStemFigure({ figure_type: "triangle", settings: { width: 100, height: 60 } });
+  assert.equal(clamped.width, 120);
+  assert.equal(clamped.height, 80);
+  const defaults = normalizeStemFigure({ figure_type: "triangle" });
+  assert.equal(defaults.width, 480);
+  assert.equal(defaults.height, 280);
+});
+
+test("hostile settings cannot leak colours, script, huge numbers or NaN into any type", () => {
+  const hostile = {
+    color: "#ff0000", fill: "#ffffff", stroke: "rgb(0,0,0)",
+    label: "<script>alert(1)</script>" + "x".repeat(5000),
+    a_label: "<img src=x onerror=alert(1)>", dynamicLabel: "<b>boom</b>",
+    elements: [
+      { type: "circle", cx: 1e308, cy: -1e308, r: 5, fill: "#ffffff", color: "red", label: "<svg onload=alert(1)>" },
+      { type: "rect", x: 1e308, y: 0, width: 1e308, height: 10, color: "#00ff00" },
+      { type: "text", x: 10, y: 10, text: "<script>alert(1)</script>", color: "#123456" },
+    ],
+    forces: [{ angle: 1e308, length: 1e308, label: "<script>x</script>" }],
+  };
+  for (const { type } of stemFigureTypeOptions()) {
+    const printed = stemFigureSvg({ figure_type: type, settings: hostile });
+    assert.doesNotMatch(printed, /#ff0000|#00ff00|#123456|rgb\(|hsl\(/i, `${type} print paints`);
+    assert.doesNotMatch(printed, /<script|<img|<svg onload/i, `${type} print markup`);
+    assert.doesNotMatch(printed, /NaN|Infinity|\d+e\+/i, `${type} print numbers`);
+    const themed = stemFigureSvg({ figure_type: type, settings: hostile }, { mode: "currentColor" });
+    assert.doesNotMatch(themed, /#000000|#111111|rgb\(0|black/i, `${type} theme paints`);
+    assert.doesNotMatch(themed, /NaN|Infinity|\d+e\+/i, `${type} theme numbers`);
+  }
 });
 
 test("normalization defaults unknown types to custom and preserves captions", () => {
