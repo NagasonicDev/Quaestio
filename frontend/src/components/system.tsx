@@ -140,7 +140,7 @@ export function InkLoader({
   return (
     <div className={cn("ink-loader", className)} role="status" aria-live="polite">
       <span className={cn("ink-loader-mark", markClassName)} aria-hidden="true">
-        <svg className="ink-loader-logo" viewBox="-6 18 210 270" aria-hidden="true">
+        <svg className="ink-loader-logo" viewBox="-8 -20 214 307" aria-hidden="true">
           <path
             className="ink-loader-trace-base"
             d="M 177 48 A 78 78 0 1 0 177 126 L 177 218"
