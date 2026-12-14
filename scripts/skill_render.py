@@ -57,6 +57,7 @@ REQUIRED_WORKFLOW_GUARDRAILS = (
     "shared stem",
     "control characters",
     "recursive tree",
+    "unrelated parts",
 )
 
 

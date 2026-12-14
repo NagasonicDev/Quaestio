@@ -293,6 +293,19 @@ in printed order and use one label component per level (`b`, then `ii`).
   hierarchy and put each section on its matching leaf. Do not leave combined
   part-labelled work on a parent.
 
+### Unrelated parts become separate top-level questions
+
+In HSC Mathematics, unrelated parts that are self-contained — no shared stem
+data or figure they need, no sequential dependency on the parent or earlier
+parts, no "hence" / "using part (a)" chaining, grab-bag lists of different
+topics/techniques — must be emitted as separate top-level questions, not
+nested parts, because each assesses a different topic and must be
+classified/tagged separately. Promoted parts keep their subparts unless those
+subparts are themselves unrelated; related parts stay nested (a part that
+needs the shared figure stays with it, or the figure is restated on the part).
+Promoted questions carry no part artefacts: no part label and no "(a)" /
+"part (b)" wording in body/criteria. When in doubt, keep parts nested.
+
 ---
 
 ## 6. Content blocks

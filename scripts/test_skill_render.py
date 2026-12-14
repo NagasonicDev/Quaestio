@@ -51,7 +51,7 @@ def test_workflow_keeps_import_guardrails() -> None:
     from skill_render import workflow_text
 
     workflow = workflow_text().lower()
-    for phrase in ("source ledger", "shared stem", "control characters", "recursive tree"):
+    for phrase in ("source ledger", "shared stem", "control characters", "recursive tree", "unrelated parts"):
         assert phrase in workflow, phrase
 
 
