@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { selectQuestionIndexes } from "../src/lib/questionSelection.ts";
 import { recentlyUsedQuestionIds, savedTestSettings } from "../src/lib/testHistory.ts";
-import { collapseSelectedNodeIds } from "../src/lib/nodeFilters.ts";
+import { collapseSelectedNodeIds, effectiveNodeFilterIds } from "../src/lib/nodeFilters.ts";
 
 test("recentlyUsedQuestionIds reads ids from the most recent tests", () => {
   const rows = [
@@ -64,6 +64,21 @@ test("collapseSelectedNodeIds restores the topmost picks that expand to the same
   assert.deepEqual(collapseSelectedNodeIds(nodes, ["a", "a1", "a1x"]), ["a", "a1"]);
   // A leaf pick is kept as-is.
   assert.deepEqual(collapseSelectedNodeIds(nodes, ["a2"]), ["a2"]);
+});
+
+test("effectiveNodeFilterIds returns the literal picks, expanded nowhere", () => {
+  const node = (node_id, children = []) => ({ node_id, children });
+  const nodes = [node("y", [node("m", [node("t", [node("d")]), node("t2")]), node("m2")])];
+
+  // The ancestor chain FilterMenu forces the user to tick stays literal;
+  // the query layer ANDs these subtree matches.
+  assert.deepEqual(effectiveNodeFilterIds(nodes, ["y", "m", "t", "d"]), ["y", "m", "t", "d"]);
+  // A branch-only pick is not expanded to its subtree.
+  assert.deepEqual(effectiveNodeFilterIds(nodes, ["y"]), ["y"]);
+  assert.deepEqual(effectiveNodeFilterIds(nodes, ["m", "t"]), ["m", "t"]);
+  // Pre-order regardless of input order; unknown ids are dropped.
+  assert.deepEqual(effectiveNodeFilterIds(nodes, ["d", "nope", "y"]), ["y", "d"]);
+  assert.deepEqual(effectiveNodeFilterIds(nodes, []), []);
 });
 
 test("a kept question is never dropped and still counts toward the target", () => {

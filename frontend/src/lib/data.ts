@@ -1010,12 +1010,20 @@ function buildFilters(opts: FilterOptions): { where: string[]; params: any[] } {
     params.push(opts.marksMax);
   }
   if (opts.nodeIds && opts.nodeIds.length) {
-    where.push(
-      `q.question_id IN (SELECT question_id FROM question_classification WHERE node_id IN (${opts.nodeIds
-        .map(() => "?")
-        .join(", ")}))`
-    );
-    params.push(...opts.nodeIds);
+    // AND across picks: a question must be classified in each picked subtree.
+    // Subtree matching (not mere membership) covers both ancestor-chain and
+    // leaf-only classification storage.
+    for (const nodeId of [...new Set(opts.nodeIds)]) {
+      where.push(
+        `EXISTS (WITH RECURSIVE subtree(node_id) AS (
+           SELECT node_id FROM course_node WHERE node_id = ?
+           UNION ALL
+           SELECT cn.node_id FROM course_node cn JOIN subtree s ON cn.parent_node_id = s.node_id
+         ) SELECT 1 FROM question_classification qc
+           WHERE qc.question_id = q.question_id AND qc.node_id IN (SELECT node_id FROM subtree))`
+      );
+      params.push(nodeId);
+    }
   }
   if (opts.tag) {
     where.push(

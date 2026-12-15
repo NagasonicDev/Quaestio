@@ -1,40 +1,28 @@
 import type { CourseNode } from "../api/types.ts";
 
 /**
- * Turn literal hierarchy picks into classification IDs for filtering.
- * A selected node with no explicitly selected descendant includes its whole
- * branch. If a descendant is selected, keep the parent's own ID and include
- * only explicitly selected descendant branches.
+ * Return the literal hierarchy picks that exist in the tree, in pre-order.
+ * The query layer ANDs these ids, each matching a question classified
+ * anywhere in that node's subtree, so ancestor picks are harmless:
+ * AND-subtree(child) already implies AND-subtree(ancestor).
  */
 export function effectiveNodeFilterIds(nodes: CourseNode[], selectedIds: Iterable<string>): string[] {
   const selected = new Set(selectedIds);
-  const effective = new Set<string>();
-
-  function addSubtree(node: CourseNode) {
-    effective.add(node.node_id);
-    node.children.forEach(addSubtree);
-  }
-
-  function hasSelectedDescendant(node: CourseNode): boolean {
-    return node.children.some((child) => selected.has(child.node_id) || hasSelectedDescendant(child));
-  }
+  const effective: string[] = [];
 
   function visit(node: CourseNode) {
-    if (selected.has(node.node_id)) {
-      effective.add(node.node_id);
-      if (!hasSelectedDescendant(node)) node.children.forEach(addSubtree);
-    }
+    if (selected.has(node.node_id)) effective.push(node.node_id);
     node.children.forEach(visit);
   }
 
   nodes.forEach(visit);
-  return Array.from(effective);
+  return effective;
 }
 
 /**
- * Inverse of `effectiveNodeFilterIds` for restoring saved filters: expanded ids
- * include every descendant, which would show whole branches ticked. Keep only
- * the topmost picks that still expand to the same set.
+ * Restore saved filters written as expanded id lists: those include every
+ * descendant, which would show whole branches ticked under subtree matching.
+ * Keep only the topmost picks that still cover the same set.
  */
 export function collapseSelectedNodeIds(nodes: CourseNode[], ids: Iterable<string>): string[] {
   const selected = new Set(ids);
