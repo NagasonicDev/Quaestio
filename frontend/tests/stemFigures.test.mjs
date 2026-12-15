@@ -64,6 +64,26 @@ test("mathematics_circle angle shade paints a sector only when shade is set", ()
   assert.doesNotMatch(plain, /fill-opacity="0\.14"/);
 });
 
+test("mathematics_circle segment shade fills the chord-arc region only when segments are set", () => {
+  const base = {
+    points: [
+      { id: "p1", name: "X", dir: "180", dist: "1" },
+      { id: "p2", name: "Z", dir: "0", dist: "1" },
+      { id: "p3", name: "Y", dir: "60", dist: "1" },
+    ],
+    lines: [
+      { id: "l1", kind: "join", a: "p1", b: "p3", label: "none", text: "" },
+      { id: "l2", kind: "join", a: "p3", b: "p2", label: "none", text: "" },
+    ],
+  };
+  const shaded = stemFigureSvg({ figure_type: "mathematics_circle", settings: { ...base, segments: [{ a: "p1", b: "p3", mid: 120, shade: 1 }, { a: "p3", b: "p2", mid: 30, shade: 1 }] } });
+  const plain = stemFigureSvg({ figure_type: "mathematics_circle", settings: base });
+  assert.equal((shaded.match(/fill-opacity="0\.14"/g) || []).length, 2);
+  assert.match(shaded, /<path d="M[\d.]+,[\d.]+(?: L[\d.]+,[\d.]+)+Z"[^>]*fill-opacity="0\.14"[^>]*stroke="none"/);
+  assert.doesNotMatch(plain, /fill-opacity="0\.14"/);
+  assert.doesNotMatch(shaded, /NaN|undefined/);
+});
+
 test("normalization clamps small dimensions and defaults to 480x280", () => {
   const clamped = normalizeStemFigure({ figure_type: "triangle", settings: { width: 100, height: 60 } });
   assert.equal(clamped.width, 120);
@@ -94,6 +114,18 @@ test("hostile settings cannot leak colours, script, huge numbers or NaN into any
     assert.doesNotMatch(themed, /#000000|#111111|rgb\(0|black/i, `${type} theme paints`);
     assert.doesNotMatch(themed, /NaN|Infinity|\d+e\+/i, `${type} theme numbers`);
   }
+});
+
+test("coordinate grid bounded region between curve and axis fills only the bounded part", () => {
+  const base = { xFrom: "0", xTo: "3", xStep: "1", yFrom: "0", yTo: "5", yStep: "1" };
+  const hatched = stemFigureSvg({ figure_type: "mathematics_coordinate_grid", settings: { ...base, equations: [{ text: "y<=x^2, y>=0, x>=0, x<=2", fill: "hatch" }] }, alt_text: "bounded" });
+  assert.match(hatched, /opacity="0\.06"/, "hatched bounded region polygon");
+  assert.doesNotMatch(hatched, /NaN|Infinity/);
+  const lens = stemFigureSvg({ figure_type: "mathematics_coordinate_grid", settings: { ...base, equations: [{ text: "y<=x^2, y>=x", fill: "tint" }] }, alt_text: "lens" });
+  assert.match(lens, /opacity="0\.16"/, "lens between curve and line polygon");
+  assert.doesNotMatch(lens, /NaN|Infinity/);
+  const plain = stemFigureSvg({ figure_type: "mathematics_coordinate_grid", settings: { ...base, equations: [{ text: "y=x^2" }] }, alt_text: "plain curve" });
+  assert.doesNotMatch(plain, /opacity="0\.(06|16)"/, "plain curve has no region fill");
 });
 
 test("normalization defaults unknown types to custom and preserves captions", () => {

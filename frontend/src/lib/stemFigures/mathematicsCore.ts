@@ -585,6 +585,21 @@ function parseCoordinateRow(rawText: string, angle: AngleUnit): ParsedRow {
       return { kind: "graph", graph, domain };
     }
   }
+  if (segments.length > 1) {
+    const segConds: GCond[] = [];
+    let okSeg = true;
+    for (const seg of segments) {
+      const sc = splitComparison(seg.trim());
+      if (!sc || sc.ops.length > 2 || sc.ops.some((op) => !["<", "≤", ">", "≥"].includes(op))) { okSeg = false; break; }
+      for (let i = 0; i < sc.ops.length; i++) {
+        const g = sidesGraph(sc.operands[i], sc.operands[i + 1], angle);
+        if (!g) { okSeg = false; break; }
+        segConds.push({ graph: g, greater: !(sc.ops[i] === "<" || sc.ops[i] === "≤"), strict: sc.ops[i] === "<" || sc.ops[i] === ">" });
+      }
+      if (!okSeg) break;
+    }
+    if (okSeg && segConds.length > 1) return { kind: "ineq", conds: segConds };
+  }
   const cmp = splitComparison(body.trim());
   if (cmp) {
     if (cmp.ops.every((op) => op === "=")) {
@@ -601,7 +616,6 @@ function parseCoordinateRow(rawText: string, angle: AngleUnit): ParsedRow {
       if (!graph) return { kind: "error" };
       conds.push({ graph, greater: !less(cmp.ops[i]), strict: cmp.ops[i] === "<" || cmp.ops[i] === ">" });
     }
-    if (conds.length > 1 && conds.some((c) => c.graph.kind === "curve")) return { kind: "error" };
     return { kind: "ineq", conds };
   }
   // points
@@ -705,6 +719,47 @@ function curveRegionPolys(curve: GCurve, greater: boolean, box: Box, samples = 2
     prevY = y;
   }
   close();
+  return polys;
+}
+function condsRegionPolys(conds: GCond[], box: Box, samples = 400): Pt[][] {
+  const polys: Pt[][] = [];
+  let top: Pt[] = [], bot: Pt[] = [];
+  let prevTop: number | null = null, prevBot: number | null = null;
+  const flush = (): void => {
+    if (top.length > 1 && bot.length > 1) {
+      const poly = [...top, ...bot.slice().reverse()];
+      const area = Math.abs(poly.reduce((s, p, i) => s + p.x * poly[(i + 1) % poly.length].y - poly[(i + 1) % poly.length].x * p.y, 0)) / 2;
+      if (area > 1e-9) polys.push(poly);
+    }
+    top = []; bot = []; prevTop = null; prevBot = null;
+  };
+  const h = box.y1 - box.y0;
+  for (let i = 0; i <= samples; i++) {
+    const x = box.x0 + ((box.x1 - box.x0) * i) / samples;
+    let lo = box.y0, hi = box.y1, valid = true;
+    for (const cond of conds) {
+      if (!valid) break;
+      if (cond.graph.kind === "curve") {
+        const yv = cond.graph.curve.f(x), A = cond.graph.curve.lead(x);
+        if (yv === null || A === null || Math.abs(A) < 1e-12) { valid = false; break; }
+        if ((!cond.greater) === (A > 0)) hi = Math.min(hi, yv); else lo = Math.max(lo, yv);
+      } else {
+        const { a, b, c } = cond.graph.line;
+        if (Math.abs(b) > 1e-12) {
+          const yl = -(a * x + c) / b;
+          if ((cond.greater ? b : -b) > 0) lo = Math.max(lo, yl); else hi = Math.min(hi, yl);
+        } else if (Math.abs(a) > 1e-12) {
+          const xv = -c / a;
+          if ((cond.greater ? a : -a) > 0 ? x < xv - 1e-12 : x > xv + 1e-12) valid = false;
+        } else valid = false;
+      }
+    }
+    if (!valid || hi - lo <= 1e-9) { flush(); continue; }
+    const ct = clamp(hi, box.y0, box.y1), cb = clamp(lo, box.y0, box.y1);
+    if (prevTop !== null && prevBot !== null && (Math.abs(ct - prevTop) > h || Math.abs(cb - prevBot) > h)) flush();
+    top.push({ x, y: ct }); bot.push({ x, y: cb }); prevTop = ct; prevBot = cb;
+  }
+  flush();
   return polys;
 }
 const axisRange = (fromTxt: string, toTxt: string, stepTxt: string, fbFrom: number, fbTo: number, fbStep: number): { start: number; step: number; blocks: number; numbering: Numbering } => {
@@ -897,7 +952,6 @@ const coordinateGridRender: Render = (settings, W, H, pal) => {
           if (ends) runs.push({ pts: ends[0].x <= ends[1].x ? ends : [ends[1], ends[0]], edges: [true, true], strict: cond.strict });
         } else {
           for (const r of curveRuns(cond.graph.curve.f, box)) runs.push({ pts: r.pts, edges: [r.edgeL, r.edgeR], strict: cond.strict });
-          regions = curveRegionPolys(cond.graph.curve, cond.greater, box);
         }
       }
       if (parsed.conds.every((c) => c.graph.kind === "line")) {
@@ -906,6 +960,10 @@ const coordinateGridRender: Render = (settings, W, H, pal) => {
         for (const cond of parsed.conds) if (cond.graph.kind === "line") poly = clipHalfPlane(poly, cond.graph.line, cond.greater);
         const area = Math.abs(poly.reduce((sum, p, i) => sum + p.x * poly[(i + 1) % poly.length].y - poly[(i + 1) % poly.length].x * p.y, 0)) / 2;
         regions = area > (x1 - x0) * (y1 - y0) * 1e-9 ? [poly] : [];
+      } else if (parsed.conds.length > 1) {
+        regions = condsRegionPolys(parsed.conds, box);
+      } else {
+        for (const cond of parsed.conds) if (cond.graph.kind === "curve") regions = curveRegionPolys(cond.graph.curve, cond.greater, box);
       }
       // simplified asymptotes: vertical dotted lines at curve breaks (sampled jump xs)
       const asymLines: [Pt, Pt][] = [];

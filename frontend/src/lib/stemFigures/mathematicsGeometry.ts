@@ -3343,6 +3343,30 @@ const circleRender: Render = (settings, width, height, pal) => {
     else if (st.label === "length" && radiusNum !== null) txt = pretty(roundTo(a.sweep * RAD * radiusNum, roundPlaces)) + unitTextC;
     if (txt) putTextC(txt, add(midPx, mul(outDirPx, (st.ticks ? 13 * fitK : 8 * fitK) + reachEst(txt, FS, outDirPx))));
   }
+  // shaded circular segments: settings.segments [{a,b,mid,shade}] — chord plus arc through mid-angle (degrees)
+  const rawSegs = Array.isArray(sRaw.segments) ? sRaw.segments.slice(0, 8) : [];
+  for (const segRaw of rawSegs) {
+    const seg = segRaw && typeof segRaw === "object" ? segRaw as Record<string, unknown> : null;
+    if (!seg) continue;
+    const A = where.get(String(seg.a ?? "")), B = where.get(String(seg.b ?? ""));
+    const midDeg = Number(seg.mid), shadeN = Math.round(Number(seg.shade ?? 0));
+    if (!A || !B || !Number.isFinite(midDeg) || !(shadeN >= 1 && shadeN <= 4)) continue;
+    if (Math.abs(len(A) - 1) > 0.05 || Math.abs(len(B) - 1) > 0.05) continue;
+    const norm360 = (d: number) => ((d % 360) + 360) % 360;
+    const aDeg = norm360(Math.atan2(A[1], A[0]) / RAD), bDeg = norm360(Math.atan2(B[1], B[0]) / RAD), midN = norm360(midDeg);
+    const totalCw = norm360(aDeg - midN) + norm360(midN - bDeg);
+    const totalCcw = norm360(midN - aDeg) + norm360(bDeg - midN);
+    const dir = totalCw <= totalCcw ? -1 : 1, total = dir < 0 ? totalCw : totalCcw;
+    if (!(total > 0 && total < 360)) continue;
+    const steps = Math.max(2, Math.ceil(total / 3));
+    const pts: string[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const d = (aDeg + dir * (total * i) / steps) * RAD;
+      const p = pxC([Math.cos(d), Math.sin(d)]);
+      pts.push(`${i === 0 ? "M" : "L"}${F(p[0])},${F(p[1])}`);
+    }
+    out.push(`<path d="${pts.join(" ")}Z" ${paintChunk("fill", shadeFill(pal, shadeN))} fill-opacity="${pal.mode === "print" ? "0.14" : "0.3"}" stroke="none" />`);
+  }
   // lines
   const HEAD = 12 * fitK, HEAD_W = 5.5 * fitK;
   for (const g of geoLines) {
