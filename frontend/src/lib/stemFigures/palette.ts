@@ -7,6 +7,8 @@ export interface StemFigurePalette {
   muted: string;
   accent: string;
   categorical: string[];
+  // settings.shaded: solid shape fills render as spaced diagonal lines instead.
+  shaded: boolean;
 }
 
 export const STEM_PRINT_INK = "#000000";
@@ -22,6 +24,7 @@ export function stemFigurePalette(mode: StemPaletteMode = "print", overrides?: P
           muted: "currentColor",
           accent: "var(--primary)",
           categorical: [1, 2, 3, 4, 5, 6].map((n) => `var(--stem-cat-${n})`),
+          shaded: false,
         }
       : {
           mode,
@@ -29,6 +32,7 @@ export function stemFigurePalette(mode: StemPaletteMode = "print", overrides?: P
           muted: STEM_PRINT_INK,
           accent: STEM_PRINT_INK,
           categorical: [STEM_PRINT_INK, STEM_PRINT_INK, STEM_PRINT_INK, STEM_PRINT_INK, STEM_PRINT_INK, STEM_PRINT_INK],
+          shaded: false,
         };
   return { ...base, ...overrides };
 }

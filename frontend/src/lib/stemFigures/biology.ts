@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, esc, finite, num, oneOf, seriesPaint } from "./shared.ts";
+import { attr, clamp, esc, finite, hatchSegsCircle, hatchSegsPoly, hatchSegsRect, isShadableFill, num, oneOf, seriesPaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -62,15 +62,24 @@ const ribbonPoly = (a: Pt, b: Pt, half: number): Pt[] => {
 const opChunk = (o?: number): string => (o == null ? "" : ` opacity="${f2(clamp(finite(o, 1), 0, 1))}"`);
 const strokeAttrs = (paint: string, width = 2, dash?: string, opacity?: number): string =>
   `${paintChunk("stroke", paint)} stroke-width="${f2(width)}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${attr(dash)}"` : ""}${opChunk(opacity)}`;
-type PaintOpts = { width?: number; dash?: string; opacity?: number; fillOpacity?: number };
+type PaintOpts = { width?: number; dash?: string; opacity?: number; fillOpacity?: number; pal?: StemFigurePalette };
 const seg = (x1: number, y1: number, x2: number, y2: number, paint: string, o: PaintOpts = {}): string =>
   `<line x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" ${strokeAttrs(paint, o.width ?? 2, o.dash, o.opacity)} />`;
-const rectEl = (x: number, y: number, w: number, h: number, fill: string | null, stroke: string | null, o: PaintOpts & { rx?: number } = {}): string =>
-  `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(Math.max(0, w))}" height="${f2(Math.max(0, h))}"${o.rx ? ` rx="${f2(o.rx)}"` : ""} ${fill ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
-const circEl = (cx: number, cy: number, r: number, fill: string | null, stroke: string | null, o: PaintOpts = {}): string =>
-  `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(0, r))}" ${fill ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
-const polyEl = (pts: Pt[], fill: string | null, stroke: string | null, o: PaintOpts = {}): string =>
-  `<polygon points="${pts.map((p) => `${f2(p.x)},${f2(p.y)}`).join(" ")}" ${fill ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
+const rectEl = (x: number, y: number, w: number, h: number, fill: string | null, stroke: string | null, o: PaintOpts & { rx?: number } = {}): string => {
+  const shaded = o.pal ? isShadableFill(o.pal, fill) : false;
+  const base = `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(Math.max(0, w))}" height="${f2(Math.max(0, h))}"${o.rx ? ` rx="${f2(o.rx)}"` : ""} ${fill && !shaded ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
+  return shaded && o.pal ? base + hatchSegsRect(x, y, w, h).map(([x1, y1, x2, y2]) => seg(x1, y1, x2, y2, o.pal!.ink, { width: 1.1, opacity: 0.85 })).join("") : base;
+};
+const circEl = (cx: number, cy: number, r: number, fill: string | null, stroke: string | null, o: PaintOpts = {}): string => {
+  const shaded = o.pal ? isShadableFill(o.pal, fill) : false;
+  const base = `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(0, r))}" ${fill && !shaded ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
+  return shaded && o.pal ? base + hatchSegsCircle(cx, cy, r).map(([x1, y1, x2, y2]) => seg(x1, y1, x2, y2, o.pal!.ink, { width: 1.1, opacity: 0.85 })).join("") : base;
+};
+const polyEl = (pts: Pt[], fill: string | null, stroke: string | null, o: PaintOpts = {}): string => {
+  const shaded = o.pal ? isShadableFill(o.pal, fill) : false;
+  const base = `<polygon points="${pts.map((p) => `${f2(p.x)},${f2(p.y)}`).join(" ")}" ${fill && !shaded ? paintChunk("fill", fill) : `fill="none"`}${o.fillOpacity != null ? ` fill-opacity="${f2(clamp(finite(o.fillOpacity, 1), 0, 1))}"` : ""}${stroke ? ` ${strokeAttrs(stroke, o.width ?? 1.8, o.dash, o.opacity)}` : ` stroke="none"`} />`;
+  return shaded && o.pal ? base + hatchSegsPoly(pts).map(([x1, y1, x2, y2]) => seg(x1, y1, x2, y2, o.pal!.ink, { width: 1.1, opacity: 0.85 })).join("") : base;
+};
 const polylineEl = (pts: Pt[], paint: string, o: PaintOpts = {}): string =>
   pts.length < 2 ? "" : `<polyline points="${pts.map((p) => `${f2(p.x)},${f2(p.y)}`).join(" ")}" fill="none" ${strokeAttrs(paint, o.width ?? 2.5, o.dash, o.opacity)} />`;
 const pathEl = (d: string, fill: string | null, stroke: string | null, o: PaintOpts = {}): string =>
@@ -3879,19 +3888,19 @@ const osmosisRender: Render = (sIn, WIn, HIn, pal) => {
     if (d2.kind === "blood") {
       let o = polyEl(O_BOX, solFill, ink, { width: 1.5, fillOpacity: solOp });
       const cellFill = colorOn ? seriesPaint(pal, 4) : knockoutFill(pal);
-      o += polyEl(d2.cell, d2.torn.length ? (colorOn ? seriesPaint(pal, 4) : knockoutFill(pal)) : cellFill, d2.torn.length ? null : (colorOn ? seriesPaint(pal, 4) : ink), { width: 2.5, fillOpacity: colorOn ? 0.45 : undefined });
-      if (d2.pale) o += circEl(d2.pale.cx, d2.pale.cy, d2.pale.r, colorOn ? seriesPaint(pal, 4) : knockoutFill(pal), null, { fillOpacity: colorOn ? 0.25 : undefined });
+      o += polyEl(d2.cell, d2.torn.length ? (colorOn ? seriesPaint(pal, 4) : knockoutFill(pal)) : cellFill, d2.torn.length ? null : (colorOn ? seriesPaint(pal, 4) : ink), { width: 2.5, fillOpacity: colorOn ? 0.45 : undefined, pal });
+      if (d2.pale) o += circEl(d2.pale.cx, d2.pale.cy, d2.pale.r, colorOn ? seriesPaint(pal, 4) : knockoutFill(pal), null, { fillOpacity: colorOn ? 0.25 : undefined, pal });
       for (const t of [...d2.torn, ...d2.bits]) o += pathEl(t, null, colorOn ? seriesPaint(pal, 4) : ink, { width: 2.5 });
       return o;
     }
     if (d2.kind === "plant") {
       let o = polyEl(O_BOX, solFill, ink, { width: 1.5, fillOpacity: solOp });
       if (d2.gap) o += polyEl(d2.gap[0], solFill, null, { fillOpacity: solOp });
-      o += polyEl(d2.membrane, colorOn ? seriesPaint(pal, 3) : knockoutFill(pal), ink, { width: 1.5, fillOpacity: colorOn ? 0.3 : undefined });
-      o += polyEl(d2.wall[0], colorOn ? seriesPaint(pal, 3) : knockoutFill(pal), colorOn ? seriesPaint(pal, 3) : ink, { width: 2, fillOpacity: colorOn ? 0.4 : undefined });
-      o += polyEl(d2.vacuole, colorOn ? seriesPaint(pal, 0) : knockoutFill(pal), colorOn ? seriesPaint(pal, 0) : ink, { width: 1.5, fillOpacity: colorOn ? 0.25 : undefined });
-      o += circEl(d2.nucleus.cx, d2.nucleus.cy, d2.nucleus.r, colorOn ? seriesPaint(pal, 0) : ink, colorOn ? seriesPaint(pal, 0) : ink, { width: 1.5, fillOpacity: colorOn ? 0.55 : undefined });
-      o += circEl(d2.nucleus.cx + d2.nucleus.r * 0.2, d2.nucleus.cy - d2.nucleus.r * 0.15, d2.nucleus.r * 0.38, colorOn ? seriesPaint(pal, 0) : "#ffffff", null, { fillOpacity: colorOn ? 0.8 : undefined });
+      o += polyEl(d2.membrane, colorOn ? seriesPaint(pal, 3) : knockoutFill(pal), ink, { width: 1.5, fillOpacity: colorOn ? 0.3 : undefined, pal });
+      o += polyEl(d2.wall[0], colorOn ? seriesPaint(pal, 3) : knockoutFill(pal), colorOn ? seriesPaint(pal, 3) : ink, { width: 2, fillOpacity: colorOn ? 0.4 : undefined, pal });
+      o += polyEl(d2.vacuole, colorOn ? seriesPaint(pal, 0) : knockoutFill(pal), colorOn ? seriesPaint(pal, 0) : ink, { width: 1.5, fillOpacity: colorOn ? 0.25 : undefined, pal });
+      o += circEl(d2.nucleus.cx, d2.nucleus.cy, d2.nucleus.r, colorOn ? seriesPaint(pal, 0) : ink, colorOn ? seriesPaint(pal, 0) : ink, { width: 1.5, fillOpacity: colorOn ? 0.55 : undefined, pal });
+      o += circEl(d2.nucleus.cx + d2.nucleus.r * 0.2, d2.nucleus.cy - d2.nucleus.r * 0.15, d2.nucleus.r * 0.38, colorOn ? seriesPaint(pal, 0) : knockoutFill(pal), null, { fillOpacity: colorOn ? 0.8 : undefined, pal });
       for (const ch of d2.chloroplasts) o += ellipseEl(ch.cx, ch.cy, 7, 3.6, ch.angle, colorOn ? seriesPaint(pal, 1) : ink, colorOn ? seriesPaint(pal, 1) : ink);
       return o;
     }
@@ -3917,7 +3926,7 @@ const osmosisRender: Render = (sIn, WIn, HIn, pal) => {
     o += pathEl(`M17,30Q24,30 24,38V250H296V38Q296,30 303,30`, null, ink, { width: 3 });
     o += seg(d2.rod[0].x, d2.rod[0].y, d2.rod[1].x, d2.rod[1].y, ink, { width: 5 });
     o += seg(d2.stringSeg[0].x, d2.stringSeg[0].y, d2.stringSeg[1].x, d2.stringSeg[1].y, ink, { width: 1.5 });
-    o += polyEl(d2.bag, colorOn ? seriesPaint(pal, 2) : knockoutFill(pal), colorOn ? seriesPaint(pal, 2) : ink, { width: 2.5, fillOpacity: colorOn ? 0.3 : undefined });
+    o += polyEl(d2.bag, colorOn ? seriesPaint(pal, 2) : knockoutFill(pal), colorOn ? seriesPaint(pal, 2) : ink, { width: 2.5, fillOpacity: colorOn ? 0.3 : undefined, pal });
     o += pathEl(d2.knot, colorOn ? seriesPaint(pal, 2) : ink, colorOn ? seriesPaint(pal, 2) : ink, { width: 1.5, fillOpacity: colorOn ? 0.6 : undefined });
     for (const [a, b2] of d2.surfaces) o += seg(a.x, a.y, b2.x, b2.y, colorOn ? seriesPaint(pal, 5) : ink, { width: 1.5 });
     return o;
@@ -4422,7 +4431,7 @@ const gelRender: Render = (sIn, WIn, HIn, pal) => {
   const printMode = pal.mode === "print";
   const gelFill = printMode ? "#ffffff" : look === "blue" ? seriesPaint(pal, 5) : look === "glow" ? ink : knockoutFill(pal);
   const gelFillOp = !printMode && look === "blue" ? 0.16 : undefined;
-  const bandFill = printMode || look === "print" ? ink : look === "blue" ? seriesPaint(pal, 0) : "#ffffff";
+  const bandFill = printMode || look === "print" || look !== "blue" ? ink : seriesPaint(pal, 0);
   const wellFill = knockoutFill(pal);
   let inner = "";
   const labelY2 = gelY - numberRow - 6 - (turned ? 4 : 6);
@@ -4442,7 +4451,7 @@ const gelRender: Render = (sIn, WIn, HIn, pal) => {
     for (const band of dl.bands) {
       const h = band.bottom - band.top;
       const strength = Math.min(1, Math.max(0.3, Math.sqrt(Math.max(band.amount, 1e-9))));
-      inner += rectEl(wx - WELL_W / 2 + 1, gelY + band.top, WELL_W - 2, h, bandFill, null, { rx: Math.min(2.5, h / 2), fillOpacity: strength });
+      inner += rectEl(wx - WELL_W / 2 + 1, gelY + band.top, WELL_W - 2, h, bandFill, null, { rx: Math.min(2.5, h / 2), fillOpacity: strength, pal });
     }
   }
   for (const col of sizeCols) {
@@ -4465,8 +4474,8 @@ const gelRender: Render = (sIn, WIn, HIn, pal) => {
       if (electrodesMode === "blank") inner += circEl(ex, e.y, BADGE_R, knockoutFill(pal), e.color, { width: 1.5 });
       else {
         inner += circEl(ex, e.y, BADGE_R, e.color, null);
-        inner += rectEl(ex - 5, e.y - 1.1, 10, 2.2, "#ffffff", null);
-        if (e.sign === "+") inner += rectEl(ex - 1.1, e.y - 5, 2.2, 10, "#ffffff", null);
+        inner += rectEl(ex - 5, e.y - 1.1, 10, 2.2, printMode ? "#ffffff" : "var(--background)", null);
+        if (e.sign === "+") inner += rectEl(ex - 1.1, e.y - 5, 2.2, 10, printMode ? "#ffffff" : "var(--background)", null);
       }
       if (electrodesMode === "labeled") inner += txt(ex - BADGE_R - 6, e.y + 4.5, e.name, SIZE_LABEL_SIZE, pal, { anchor: "end", bold: true });
     }

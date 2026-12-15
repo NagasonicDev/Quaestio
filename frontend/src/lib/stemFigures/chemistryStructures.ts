@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, esc, finite, list, num, oneOf, seriesPaint } from "./shared.ts";
+import { attr, clamp, esc, finite, hatchSegsCircle, hatchSegsPoly, hatchSegsRect, isShadableFill, list, num, oneOf, seriesPaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -85,11 +85,15 @@ class Ctx {
     if (pts.length < 2) return "";
     const s = pts.map((p) => `${fmt(this.X(p.x))},${fmt(this.Y(p.y))}`).join(" ");
     const paint = o.paint ?? this.pal.ink;
-    const fill = o.close ? (o.fill ?? "none") : "none";
+    const shaded = o.close ? isShadableFill(this.pal, o.fill ?? "none") : false;
+    const fill = shaded ? "none" : o.close ? (o.fill ?? "none") : "none";
     const dash = o.dash ? ` stroke-dasharray="${attr(o.dash)}"` : "";
     const op = o.opacity != null ? ` opacity="${fmt(clamp(o.opacity, 0, 1))}"` : "";
     const tag = o.close ? "polygon" : "polyline";
-    return `<${tag} points="${s}" ${paintChunk("fill", fill)} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.w ?? 1.6))}" stroke-linecap="round" stroke-linejoin="round"${dash}${op} />`;
+    const base = `<${tag} points="${s}" ${paintChunk("fill", fill)} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.w ?? 1.6))}" stroke-linecap="round" stroke-linejoin="round"${dash}${op} />`;
+    if (!shaded) return base;
+    const sp = Math.max(2, 7 / this.sc);
+    return base + hatchSegsPoly(pts, sp).map(([x1, y1, x2, y2]) => this.line(x1, y1, x2, y2, { paint: this.pal.ink, w: 1.1, opacity: 0.85 })).join("");
   }
   path(d: string, o: { paint?: string; w?: number; dash?: string; fill?: string; opacity?: number } = {}): string {
     const paint = o.paint ?? this.pal.ink;
@@ -104,7 +108,11 @@ class Ctx {
     const dash = o.dash ? ` stroke-dasharray="${attr(o.dash)}"` : "";
     const op = o.opacity != null ? ` opacity="${fmt(clamp(o.opacity, 0, 1))}"` : "";
     const fo = o.fillOpacity != null ? ` fill-opacity="${fmt(clamp(o.fillOpacity, 0, 1))}"` : "";
-    return `<circle cx="${fmt(this.X(x))}" cy="${fmt(this.Y(y))}" r="${fmt(this.RMS(Math.max(0.1, finite(r, 1))))}" ${paintChunk("fill", fill)}${fo} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.w ?? 1.2))}"${dash}${op} />`;
+    const shaded = isShadableFill(this.pal, fill);
+    const base = `<circle cx="${fmt(this.X(x))}" cy="${fmt(this.Y(y))}" r="${fmt(this.RMS(Math.max(0.1, finite(r, 1))))}" ${paintChunk("fill", shaded ? "none" : fill)}${fo} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.w ?? 1.2))}"${dash}${op} />`;
+    if (!shaded) return base;
+    const sp = Math.max(2, 7 / this.sc);
+    return base + hatchSegsCircle(x, y, r, sp).map(([x1, y1, x2, y2]) => this.line(x1, y1, x2, y2, { paint: this.pal.ink, w: 1.1, opacity: 0.85 })).join("");
   }
   ellipse(x: number, y: number, rx: number, ry: number, o: { fill?: string; paint?: string; w?: number; opacity?: number; fillOpacity?: number } = {}): string {
     const fill = o.fill ?? this.pal.ink;
@@ -120,7 +128,11 @@ class Ctx {
     const op = o.opacity != null ? ` opacity="${fmt(clamp(o.opacity, 0, 1))}"` : "";
     const fo = o.fillOpacity != null ? ` fill-opacity="${fmt(clamp(o.fillOpacity, 0, 1))}"` : "";
     const rx = o.rx ? ` rx="${fmt(this.RMS(o.rx))}"` : "";
-    return `<rect x="${fmt(this.X(x))}" y="${fmt(this.Y(y))}" width="${fmt(this.RMS(Math.max(0, finite(w, 0))))}" height="${fmt(this.RMS(Math.max(0, finite(h, 0))))}"${rx} ${paintChunk("fill", fill)}${fo} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.sw ?? 1.4))}"${dash}${op} />`;
+    const shaded = isShadableFill(this.pal, fill);
+    const base = `<rect x="${fmt(this.X(x))}" y="${fmt(this.Y(y))}" width="${fmt(this.RMS(Math.max(0, finite(w, 0))))}" height="${fmt(this.RMS(Math.max(0, finite(h, 0))))}"${rx} ${paintChunk("fill", shaded ? "none" : fill)}${fo} ${paintChunk("stroke", paint)} stroke-width="${fmt(this.RMS(o.sw ?? 1.4))}"${dash}${op} />`;
+    if (!shaded) return base;
+    const sp = Math.max(2, 7 / this.sc);
+    return base + hatchSegsRect(x, y, w, h, sp).map(([x1, y1, x2, y2]) => this.line(x1, y1, x2, y2, { paint: this.pal.ink, w: 1.1, opacity: 0.85 })).join("");
   }
   arrow(x1: number, y1: number, x2: number, y2: number, o: { paint?: string; w?: number; dash?: string; opacity?: number; head?: number } = {}): string {
     const X1 = this.X(x1), Y1 = this.Y(y1), X2 = this.X(x2), Y2 = this.Y(y2);
@@ -371,7 +383,7 @@ const chromRender: Render = (s, W, H, pal) => {
   let out = "";
   for (const p of panels) {
     const px = p.paperX, py = p.paperY + DY;
-    out += c.rect(px, py, paperW, paperH, { fill: "#ffffff", sw: 1.6 });
+    out += c.rect(px, py, paperW, paperH, { fill: pal.mode === "print" ? "#ffffff" : "none", sw: 1.6 });
     if (p.stage === "after") out += c.rect(px, py + frontY, paperW, paperH - frontY, { fill: pal.ink, fillOpacity: 0.07, paint: "none", sw: 0 });
     out += c.line(px + 6, py + originY, px + paperW - 6, py + originY, { paint: pal.muted, w: 1.3, opacity: 0.8 });
     for (const lane of lanes) out += c.txt(px + lane.x, py + originY + 18, lane.name, { size: 13, paint: pal.muted });
@@ -399,7 +411,7 @@ const chromRender: Render = (s, W, H, pal) => {
       out += c.rect(b.left, by + p.waterY!, b.right - b.left, b.bottom - p.waterY!, { fill: pal.ink, fillOpacity: 0.14, paint: "none", sw: 0 });
       out += c.line(b.left, by + p.waterY!, b.right, by + p.waterY!, { paint: pal.accent, w: 1.4 });
       out += c.polyline([{ x: b.left - 6, y: by + b.rim }, { x: b.left, y: by + b.rim }, { x: b.left, y: by + b.bottom - 10 }, { x: b.left + 10, y: by + b.bottom }, { x: b.right - 10, y: by + b.bottom }, { x: b.right, y: by + b.bottom - 10 }, { x: b.right, y: by + b.rim }, { x: b.right + 6, y: by + b.rim }], { w: 2 });
-      out += c.rect(p.left, by + p.rodY - 5, p.right - p.left, 10, { fill: "#ffffff", fillOpacity: 0.6, sw: 1.5, rx: 5 });
+      out += c.rect(p.left, by + p.rodY - 5, p.right - p.left, 10, { fill: pal.mode === "print" ? "#ffffff" : "none", fillOpacity: 0.6, sw: 1.5, rx: 5 });
       out += c.rect(px + paperW / 2 - 7, by + p.rodY - 7, 14, 17, { fill: pal.muted, fillOpacity: 0.5, sw: 1.4, rx: 2 });
     }
     if (stages.length > 1) out += c.txt((p.left + p.right) / 2, drawingH - top + DY + 16, p.stage === "before" ? "Before" : "After", { size: 16, weight: 700 });
@@ -814,7 +826,7 @@ const bohrRender: Render = (s, W, H, pal) => {
     const X = cx + dot.x, Y = cy + dot.y;
     if (dot.change === "lost") {
       const step = (2 * Math.PI * dot.r) / Math.max(4, Math.round((2 * Math.PI * dot.r) / 3.4));
-      return c.circ(X, Y, dot.r, { fill: "#ffffff", w: 1.2, dash: `${fmt(step * 0.6)} ${fmt(step * 0.4)}` });
+      return c.circ(X, Y, dot.r, { fill: pal.mode === "print" ? "#ffffff" : "none", w: 1.2, dash: `${fmt(step * 0.6)} ${fmt(step * 0.4)}` });
     }
     const paint = colorFor(dot.comp, dot.change);
     const sym = symFor(dot.comp);
@@ -846,7 +858,7 @@ const bohrRender: Render = (s, W, H, pal) => {
       const rad = (bestA * Math.PI) / 180;
       const lx = cx + ring.radius * Math.cos(rad), ly = cy + ring.radius * Math.sin(rad);
       const wdt = estW(label, 12) + 6;
-      out += c.rect(lx - wdt / 2, ly - 8, wdt, 16, { fill: "#ffffff", paint: "none", sw: 0 });
+      out += c.rect(lx - wdt / 2, ly - 8, wdt, 16, { fill: pal.mode === "print" ? "#ffffff" : "none", paint: "none", sw: 0 });
       out += c.txt(lx, ly + 4, label, { size: 12 });
     }
   }
@@ -1862,7 +1874,7 @@ const vseprRender: Render = (s, W, H, pal) => {
       out += c.circ(p.x, p.y, a.r, { fill: ballPaint(a.el), w: 1.4 });
       if (symbolsOn) out += c.txt(p.x, p.y + a.r * 0.35, a.el, { size: Math.min(16, a.r * 0.85), paint: pal.mode === "print" ? "#ffffff" : pal.ink, weight: 700 });
     } else {
-      out += c.circ(p.x, p.y, a.r, { fill: "#ffffff", w: 1.6 });
+      out += c.circ(p.x, p.y, a.r, { fill: pal.mode === "print" ? "#ffffff" : pal.shaded ? pal.accent : "none", w: 1.6 });
       if (symbolsOn) out += c.txt(p.x, p.y + 6, a.el, { size: 18, weight: 700 });
     }
   }
@@ -2647,7 +2659,7 @@ const lineSpectrumRender: Render = (s, W, H, pal) => {
         const segTo = Math.min(to, nm + 10);
         out += c.rect(xOf(nm), sy, Math.max(1, xOf(segTo) - xOf(nm)), STRIP_H, { fill: seriesPaint(pal, lsBucket((nm + segTo) / 2)), paint: "none", sw: 0 });
       }
-    } else out += c.rect(x0, sy, PLOT_W, STRIP_H, { fill: "#ffffff", paint: "none", sw: 0 });
+    } else out += c.rect(x0, sy, PLOT_W, STRIP_H, { fill: pal.mode === "print" ? "#ffffff" : "none", paint: "none", sw: 0 });
     for (const ln of strip.lines) {
       const paint = style === "emission" ? seriesPaint(pal, lsBucket(ln.nm)) : pal.ink;
       const wdt = lineWBase * (relative ? 0.7 + 0.6 * ln.strength : 1);
@@ -3246,7 +3258,7 @@ const cellRender: Render = (s, W, H, pal) => {
     }
     for (const side of ["left", "right"] as const) {
       const x2 = side === "left" ? meterBox.x : meterBox.x + meterBox.w;
-      out += c.circ(x2, Y(WIRE_Y), 5, { fill: "#ffffff", w: 2 });
+      out += c.circ(x2, Y(WIRE_Y), 5, { fill: knockoutFill, w: 2 });
       const isCath = side === cell.cathode;
       out += c.txt(side === "left" ? meterBox.x + 12 : meterBox.x + meterBox.w - 12, Y(meterBox.y + meterBox.h - 8), isCath ? "+" : "−", { size: 17, weight: 700, paint: isCath ? seriesPaint(pal, 2) : pal.ink });
     }

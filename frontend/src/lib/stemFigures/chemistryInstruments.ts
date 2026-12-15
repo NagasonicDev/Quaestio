@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, esc, finite, num, oneOf, resolvePaint, seriesPaint } from "./shared.ts";
+import { attr, clamp, esc, finite, hatchSegsCircle, hatchSegsPoly, hatchSegsRect, isShadableFill, num, oneOf, seriesPaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -40,8 +40,14 @@ const paintAttrs = (fill: string | null, stroke: string | null): string => {
 const opAttrs = (fo?: number, so?: number): string =>
   (fo != null ? ` fill-opacity="${fmt(clamp(finite(fo, 1), 0, 1))}"` : "") + (so != null ? ` opacity="${fmt(clamp(finite(so, 1), 0, 1))}"` : "");
 
-function emitPrim(p: Prim, map: (x: number, y: number) => Pt, us: number): string {
+function emitPrim(p: Prim, map: (x: number, y: number) => Pt, us: number, pal: StemFigurePalette): string {
   const u = Math.max(finite(us, 1), 1e-6);
+  const hatchLines = (segs: Array<[number, number, number, number]>): string =>
+    segs.map(([x1, y1, x2, y2]) => {
+      const [X1, Y1] = map(x1, y1); const [X2, Y2] = map(x2, y2);
+      return `<line x1="${fmt(X1)}" y1="${fmt(Y1)}" x2="${fmt(X2)}" y2="${fmt(Y2)}"${paintAttrs(null, pal.ink)} stroke-width="1.1" opacity="0.85" />`;
+    }).join("");
+  const sp = Math.max(2, 7 / u);
   if (p.t === "txt") {
     const [x, y] = map(p.x, p.y);
     const size = clamp(finite(p.size, 12) * u, 3, 160);
@@ -51,18 +57,24 @@ function emitPrim(p: Prim, map: (x: number, y: number) => Pt, us: number): strin
   if (p.t === "rect") {
     const [x, y] = map(p.x, p.y);
     const rx = Math.min(p.rx * u, (p.w * u) / 2, (p.h * u) / 2);
-    return `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(Math.max(0, p.w * u))}" height="${fmt(Math.max(0, p.h * u))}" rx="${fmt(Math.max(0, rx))}"${paintAttrs(p.fill, p.stroke)}${p.stroke ? ` stroke-width="${fmt(Math.max(0.2, p.sw * u))}"` : ""}${opAttrs(p.fo)} />`;
+    const shaded = p.fill != null && isShadableFill(pal, p.fill);
+    const base = `<rect x="${fmt(x)}" y="${fmt(y)}" width="${fmt(Math.max(0, p.w * u))}" height="${fmt(Math.max(0, p.h * u))}" rx="${fmt(Math.max(0, rx))}"${paintAttrs(shaded ? "none" : p.fill, p.stroke)}${p.stroke ? ` stroke-width="${fmt(Math.max(0.2, p.sw * u))}"` : ""}${opAttrs(p.fo)} />`;
+    return shaded ? base + hatchLines(hatchSegsRect(p.x, p.y, p.w, p.h, sp)) : base;
   }
   if (p.t === "circ") {
     const [x, y] = map(p.c[0], p.c[1]);
-    return `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(Math.max(0, p.r * u))}"${paintAttrs(p.fill, p.stroke)}${p.stroke ? ` stroke-width="${fmt(Math.max(0.2, p.sw * u))}"` : ""}${opAttrs(p.fo)} />`;
+    const shaded = p.fill != null && isShadableFill(pal, p.fill);
+    const base = `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(Math.max(0, p.r * u))}"${paintAttrs(shaded ? "none" : p.fill, p.stroke)}${p.stroke ? ` stroke-width="${fmt(Math.max(0.2, p.sw * u))}"` : ""}${opAttrs(p.fo)} />`;
+    return shaded ? base + hatchLines(hatchSegsCircle(p.c[0], p.c[1], p.r, sp)) : base;
   }
   if (p.pts.length < 2) return "";
   const ptsStr = p.pts.map(([x, y]) => { const [X, Y] = map(x, y); return `${fmt(X)},${fmt(Y)}`; }).join(" ");
   const dash = p.dash ? ` stroke-dasharray="${fmt(Math.max(0.05, p.dash[0] * u))} ${fmt(Math.max(0.05, p.dash[1] * u))}" stroke-linecap="round"` : "";
   const sw = p.stroke ? ` stroke-width="${fmt(Math.max(0.2, p.w * u))}" stroke-linecap="round" stroke-linejoin="round"` : "";
-  const body = `${paintAttrs(p.fill, p.stroke)}${sw}${dash}${opAttrs(p.fo, p.so)}`;
-  return p.fill != null ? `<polygon points="${ptsStr}"${body} />` : `<polyline points="${ptsStr}"${body} />`;
+  const shaded = p.fill != null && p.pts.length >= 3 && isShadableFill(pal, p.fill);
+  const body = `${paintAttrs(shaded ? "none" : p.fill, p.stroke)}${sw}${dash}${opAttrs(p.fo, p.so)}`;
+  const el = p.fill != null ? `<polygon points="${ptsStr}"${body} />` : `<polyline points="${ptsStr}"${body} />`;
+  return shaded ? el + hatchLines(hatchSegsPoly(p.pts.map(([x, y]) => ({ x, y })), sp)) : el;
 }
 
 const shiftPrim = (p: Prim, dx: number, dy: number): Prim => {
@@ -288,7 +300,7 @@ function finishFigure(s: S, W: number, H: number, pal: StemFigurePalette, groups
   const fs = Math.min(w / figW, h / figH);
   const ox = (w - figW * fs) / 2, oy = (h - figH * fs) / 2;
   const map = (x: number, y: number): Pt => [ox + fs * x, oy + fs * y];
-  return all.map((g) => g.prims.map((p) => emitPrim(p, map, fs * g.us)).join("")).join("");
+  return all.map((g) => g.prims.map((p) => emitPrim(p, map, fs * g.us, pal)).join("")).join("");
 }
 
 // Magnified copy of a scene, clipped to the target circle by explicit geometry.
@@ -360,8 +372,8 @@ function closeUpGroup(local: Prim[], source: { x: number; y: number; width: numb
 
 // ---- shared paints ----
 // Instrument surfaces that carry detail use a translucent ink wash so ink ticks/text stay
-// legible in both modes; detail-free solid parts use the white knockout (resolvePaint fill).
-const knock = (pal: StemFigurePalette) => resolvePaint("#ffffff", pal, "ink", "fill");
+// legible in both modes; detail-free solid parts use the white knockout as a FILL only.
+const knock = (pal: StemFigurePalette) => (pal.mode === "print" ? "#ffffff" : "none");
 // Knockout as FILL only (physics.ts pattern): white in print, none in theme — never a stroke paint.
 const knockoutFill = (pal: StemFigurePalette) => (pal.mode === "print" ? "#ffffff" : "none");
 function offsetPolyline(pts: Pt[], d: number): Pt[] {

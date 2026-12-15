@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, label, list, num, oneOf, seriesPaint, text } from "./shared.ts";
+import { attr, clamp, hatchSegsPoly, label, list, num, oneOf, seriesPaint, text } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -770,7 +770,11 @@ function shapeWrap(o: ShapeWrapOpts): { svg: string; P: Record<string, Pt>; scal
     spokes, unit: o.unit, roundPlaces: o.roundPlaces, square: o.square, moved: readMovedMap(o.movedRaw),
     pal: o.pal, W: o.W, H: o.H, labelScale: o.labelScale,
   });
-  return { svg: res.svg, P, scale, mapPt };
+  const hatch = o.pal.shaded
+    ? hatchSegsPoly(o.ids.map((id) => { const p = P[id] ?? [0, 0]; return { x: p[0], y: p[1] }; }))
+        .map(([x1, y1, x2, y2]) => segP([x1, y1], [x2, y2], o.pal.ink, 1.1, "solid", 0.85)).join("")
+    : "";
+  return { svg: hatch + res.svg, P, scale, mapPt };
 }
 
 // ================= Triangle =================
@@ -3256,7 +3260,7 @@ const circleRender: Render = (settings, width, height, pal) => {
   for (const [key, val] of Object.entries(rawAnglesC).slice(0, 512)) {
     const idsIn = key.match(/[pl]\d+/g) ?? [];
     if (!idsIn.every((id) => pointIds.has(id) || lineIdsSet.has(id))) continue;
-    angleStylesC[key] = { ...validAngleStyle(val), shade: 0 };
+    angleStylesC[key] = validAngleStyle(val);
   }
   type ArcStyleC = { label: string; text: string; ticks: number; draw: string };
   const arcStylesC: Record<string, ArcStyleC> = Object.create(null) as Record<string, ArcStyleC>;
@@ -3429,6 +3433,11 @@ const circleRender: Render = (settings, width, height, pal) => {
       const large = a.measure > 180;
       const mk = angleMarkPx(v, e1, e2, a.measure, style.mark, 0, large, fitK, pal);
       // angleMarkPx sweep: for circle CCW math gaps, px sweep is 0 as in angles gen
+      if (style.shade) {
+        const roomPx = 0.4 * Math.min(a.from.room, a.to.room) * Rpx;
+        const radius = Math.max(16 * fitK, Math.min(40 * fitK, roomPx));
+        out.push(`<path d="${sectorPx(v, e1, e2, radius, 0, large)}" ${paintChunk("fill", shadeFill(pal, style.shade))} fill-opacity="${pal.mode === "print" ? "0.14" : "0.3"}" stroke="none" />`);
+      }
       if (mk.svg && style.mark !== "none") out.push(mk.svg);
       let txt: string | null = null;
       if (style.label === "text") { const tx = pretty(style.text); txt = tx.trim() ? tx : null; }

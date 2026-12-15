@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, esc, finite, label, list, oneOf, seriesPaint } from "./shared.ts";
+import { attr, clamp, esc, finite, hatchSegsPoly, isShadableFill, label, list, oneOf, seriesPaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -61,7 +61,12 @@ function polylineStr(pts: V[], pal: StemFigurePalette, o: { paint?: string; widt
   if (pts.length < 2) return "";
   const paint = o.paint ?? pal.ink;
   const ptsStr = pts.map((p) => `${fmt(p[0])},${fmt(p[1])}`).join(" ");
-  if (o.fill) return `<polygon points="${ptsStr}" ${fillChunk(o.fill, o.fillOpacity)} ${strokeChunk(paint, o.width ?? 2, o.dash, o.opacity)} />`;
+  if (o.fill) {
+    const shaded = isShadableFill(pal, o.fill);
+    const body = `<polygon points="${ptsStr}" ${fillChunk(shaded ? "none" : o.fill, shaded ? undefined : o.fillOpacity)} ${strokeChunk(paint, o.width ?? 2, o.dash, o.opacity)} />`;
+    if (!shaded) return body;
+    return body + hatchSegsPoly(pts.map((p) => ({ x: p[0], y: p[1] }))).map(([x1, y1, x2, y2]) => lineStr([x1, y1], [x2, y2], pal, { width: 1.1, opacity: 0.85 })).join("");
+  }
   const tag = o.closed ? "polygon" : "polyline";
   return `<${tag} points="${ptsStr}" fill="none" ${strokeChunk(paint, o.width ?? 2, o.dash, o.opacity)} />`;
 }

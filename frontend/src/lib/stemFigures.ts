@@ -70,7 +70,7 @@ export function normalizeStemFigure(content: Partial<StemFigureContent> & Record
 
 export function stemFigureSvg(content: Partial<StemFigureContent> & Record<string, unknown>, opts: StemFigureSvgOptions = {}): string {
   const fig = normalizeStemFigure(content);
-  const palette = stemFigurePalette(opts.mode ?? "print", opts.palette);
+  const palette = stemFigurePalette(opts.mode ?? "print", { ...opts.palette, shaded: opts.palette?.shaded ?? fig.settings.shaded === true });
   const def = registryDef(fig.figure_type) ?? registryDef("custom");
   const body = def ? def.render(fig.settings, fig.width, fig.height, palette) : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${attr(fig.altText)}" viewBox="0 0 ${fig.width} ${fig.height}" width="${fig.width}" height="${fig.height}" preserveAspectRatio="xMidYMid meet"><title>${esc(fig.altText)}</title>${body}</svg>`;

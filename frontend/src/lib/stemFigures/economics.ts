@@ -328,7 +328,7 @@ class Panel {
     if (poly.length < 3) return;
     const px = poly.map((p) => this.pix(p));
     const ptsStr = px.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    const hatch = o.hatch ?? this.pal.mode === "print";
+    const hatch = this.pal.shaded || (o.hatch ?? this.pal.mode === "print");
     const fillOp = hatch ? "0.12" : "0.18";
     this.regions.push(`<polygon points="${ptsStr}" ${paintChunk("fill", paint)} fill-opacity="${fillOp}" stroke="none" />`);
     if (hatch) {

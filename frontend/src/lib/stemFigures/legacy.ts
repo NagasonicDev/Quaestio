@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { arrowEl, attr, clamp, commonStroke, finite, label, lineEl, list, point, resolvePaint, strokePaint } from "./shared.ts";
+import { arrowEl, attr, clamp, commonStroke, finite, hatchSegsCircle, hatchSegsPoly, hatchSegsRect, isShadableFill, label, lineEl, list, point, resolvePaint, strokePaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type Settings = Record<string, unknown>;
@@ -8,6 +8,7 @@ type Render = (settings: Settings, width: number, height: number, palette: StemF
 
 const fillChunk = (value: unknown, palette: StemFigurePalette): string => {
   if (value == null || String(value) === "") return `fill="none"`;
+  if (/^(white|#fff|#ffffff)$/i.test(String(value).trim())) return palette.mode === "print" ? `fill="#ffffff"` : `fill="none"`;
   const paint = resolvePaint(value, palette, "ink", "fill");
   return paint.startsWith("var(") ? `style="fill:${attr(paint)}"` : `fill="${attr(paint)}"`;
 };
@@ -29,18 +30,23 @@ function primitiveSvg(raw: unknown, palette: StemFigurePalette): string {
     const body = p.type === "arrow" ? arrowEl(start.x, start.y, end.x, end.y, palette, opts) : lineEl(start.x, start.y, end.x, end.y, palette, opts);
     return body + label(p.label, (start.x + end.x) / 2, (start.y + end.y) / 2 - 8, palette);
   }
+  const hatch = (segs: Array<[number, number, number, number]>): string =>
+    segs.map(([x1, y1, x2, y2]) => lineEl(x1, y1, x2, y2, palette, { width: 1.1, opacity: 0.85 })).join("");
   if (p.type === "circle") {
     const cx = clamp(finite(p.cx, 0), -2000, 3000), cy = clamp(finite(p.cy, 0), -2000, 3000), r = clamp(finite(p.r, 0), 1, 1000);
-    return `<circle cx="${cx}" cy="${cy}" r="${r}" ${fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${label(p.label, cx, cy - r - 8, palette)}`;
+    const shaded = isShadableFill(palette, p.fill);
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" ${shaded ? `fill="none"` : fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${shaded ? hatch(hatchSegsCircle(cx, cy, r)) : ""}${label(p.label, cx, cy - r - 8, palette)}`;
   }
   if (p.type === "rect") {
     const x = clamp(finite(p.x, 0), -2000, 3000), y = clamp(finite(p.y, 0), -2000, 3000), width = clamp(finite(p.width, 0), 0, 5000), height = clamp(finite(p.height, 0), 0, 5000);
-    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" ${fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${label(p.label, x + width / 2, y - 8, palette)}`;
+    const shaded = isShadableFill(palette, p.fill);
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" ${shaded ? `fill="none"` : fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${shaded ? hatch(hatchSegsRect(x, y, width, height)) : ""}${label(p.label, x + width / 2, y - 8, palette)}`;
   }
   if (p.type === "polygon") {
     const points = list(p.points).map((q) => point(q, { x: 0, y: 0 }));
     if (!points.length) return "";
-    return `<polygon points="${points.map((q) => `${q.x},${q.y}`).join(" ")}" ${fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${label(p.label, points[0].x, points[0].y - 8, palette)}`;
+    const shaded = isShadableFill(palette, p.fill);
+    return `<polygon points="${points.map((q) => `${q.x},${q.y}`).join(" ")}" ${shaded ? `fill="none"` : fillChunk(p.fill, palette)} ${commonStroke(p.color, palette)}/>${shaded ? hatch(hatchSegsPoly(points)) : ""}${label(p.label, points[0].x, points[0].y - 8, palette)}`;
   }
   return "";
 }
@@ -67,7 +73,9 @@ const freeBody: Render = (s, w, h, palette) => {
     const color = f.color ?? s.color;
     return `${arrowEl(center.x, center.y, x, y, palette, { color })}${label(f.label ?? "F", (center.x + x) / 2, (center.y + y) / 2 - 8, palette)}`;
   }).join("");
-  return `<circle cx="${center.x}" cy="${center.y}" r="${radius}" ${fillChunk(s.fill, palette)} ${commonStroke(s.color, palette)}/>${arrows}`;
+  const shaded = isShadableFill(palette, s.fill);
+  const hatch = shaded ? hatchSegsCircle(center.x, center.y, radius).map(([x1, y1, x2, y2]) => lineEl(x1, y1, x2, y2, palette, { width: 1.1, opacity: 0.85 })).join("") : "";
+  return `<circle cx="${center.x}" cy="${center.y}" r="${radius}" ${shaded ? `fill="none"` : fillChunk(s.fill, palette)} ${commonStroke(s.color, palette)}/>${hatch}${arrows}`;
 };
 
 const coordinateGrid: Render = (s, w, h, palette) => {

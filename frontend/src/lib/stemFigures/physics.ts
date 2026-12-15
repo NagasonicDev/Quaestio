@@ -1,6 +1,6 @@
 // Ported from teacherdotdev/stem-figures (Apache-2.0); see UPSTREAM_NOTICE.md
 import type { StemFigurePalette } from "./palette.ts";
-import { attr, clamp, esc, num, oneOf, seriesPaint } from "./shared.ts";
+import { attr, clamp, esc, hatchSegsCircle, hatchSegsPoly, hatchSegsRect, isShadableFill, num, oneOf, seriesPaint } from "./shared.ts";
 import type { StemFigureRendererDef } from "./registry.ts";
 
 type S = Record<string, unknown>;
@@ -183,24 +183,32 @@ class Ctx {
   polyline(pts: Pt[], paint: string, o: { width?: number; dash?: string; opacity?: number; fill?: string } = {}) {
     if (pts.length < 2) return this;
     const points = pts.map((p) => `${f2(this.x(p.x))},${f2(this.y(p.y))}`).join(" ");
-    this.out.push(`<polyline points="${points}" ${o.fill ? paintChunk("fill", o.fill) : `fill="none"`} ${this.stroke(paint, o.width ?? 2, o.dash, o.opacity)} />`);
+    const shaded = o.fill ? isShadableFill(this.pal, o.fill) && pts.length >= 3 : false;
+    this.out.push(`<polyline points="${points}" ${o.fill && !shaded ? paintChunk("fill", o.fill) : `fill="none"`} ${this.stroke(paint, o.width ?? 2, o.dash, o.opacity)} />`);
+    if (shaded) for (const [x1, y1, x2, y2] of hatchSegsPoly(pts)) this.line(x1, y1, x2, y2, this.pal.ink, { width: 1.1, opacity: 0.85 });
     return this;
   }
   polygon(pts: Pt[], fill: string, strokePaint?: string, width = 2) {
     if (pts.length < 3) return this;
     const points = pts.map((p) => `${f2(this.x(p.x))},${f2(this.y(p.y))}`).join(" ");
     const st = strokePaint ? ` ${paintChunk("stroke", strokePaint)} stroke-width="${f2(width)}" stroke-linejoin="round"` : ` stroke="none"`;
-    this.out.push(`<polygon points="${points}" ${paintChunk("fill", fill)}${st} />`);
+    const shaded = isShadableFill(this.pal, fill);
+    this.out.push(`<polygon points="${points}" ${paintChunk("fill", shaded ? "none" : fill)}${st} />`);
+    if (shaded) for (const [x1, y1, x2, y2] of hatchSegsPoly(pts)) this.line(x1, y1, x2, y2, this.pal.ink, { width: 1.1, opacity: 0.85 });
     return this;
   }
   circle(cx: number, cy: number, r: number, fill: string, strokePaint?: string, width = 2) {
     const st = strokePaint ? ` ${paintChunk("stroke", strokePaint)} stroke-width="${f2(width)}"` : ` stroke="none"`;
-    this.out.push(`<circle cx="${f2(this.x(cx))}" cy="${f2(this.y(cy))}" r="${f2(clamp(r, 0, 2000))}" ${paintChunk("fill", fill)}${st} />`);
+    const shaded = isShadableFill(this.pal, fill);
+    this.out.push(`<circle cx="${f2(this.x(cx))}" cy="${f2(this.y(cy))}" r="${f2(clamp(r, 0, 2000))}" ${paintChunk("fill", shaded ? "none" : fill)}${st} />`);
+    if (shaded) for (const [x1, y1, x2, y2] of hatchSegsCircle(cx, cy, r)) this.line(x1, y1, x2, y2, this.pal.ink, { width: 1.1, opacity: 0.85 });
     return this;
   }
   rect(x: number, y: number, w: number, h: number, fill: string, strokePaint?: string, width = 2) {
     const st = strokePaint ? ` ${paintChunk("stroke", strokePaint)} stroke-width="${f2(width)}"` : ` stroke="none"`;
-    this.out.push(`<rect x="${f2(this.x(x))}" y="${f2(this.y(y))}" width="${f2(clamp(w, 0, this.W))}" height="${f2(clamp(h, 0, this.H))}" ${paintChunk("fill", fill)}${st} />`);
+    const shaded = isShadableFill(this.pal, fill);
+    this.out.push(`<rect x="${f2(this.x(x))}" y="${f2(this.y(y))}" width="${f2(clamp(w, 0, this.W))}" height="${f2(clamp(h, 0, this.H))}" ${paintChunk("fill", shaded ? "none" : fill)}${st} />`);
+    if (shaded) for (const [x1, y1, x2, y2] of hatchSegsRect(x, y, w, h)) this.line(x1, y1, x2, y2, this.pal.ink, { width: 1.1, opacity: 0.85 });
     return this;
   }
   // Dimension line: shaft with a small head at each end pointing outward.
@@ -473,7 +481,7 @@ const objLabelH = (kind: ObjKind, size: number) => {
 // Object resting with bottom-middle at `base`, `right` along its base, `up` out of the surface (unit vectors, page coords).
 function drawObject(ctx: Ctx, kind: ObjKind, base: Pt, right: Pt, up: Pt, size: number, o: { fill?: string; stroke?: string; label?: Lbl; labelSize?: number } = {}) {
   const ink = o.stroke ?? ctx.pal.ink;
-  const fill = o.fill ?? "none";
+  const fill = ctx.pal.shaded && (o.fill == null || o.fill === "none" || o.fill === "#ffffff") ? "white" : o.fill ?? "none";
   const w = objW(kind, size), h = objH(kind, size);
   const at = (r: number, u: number) => pt(base.x + right.x * r + up.x * u, base.y + right.y * r + up.y * u);
   if (kind === "ball") {
@@ -1217,7 +1225,7 @@ const inclineRender: Render = (s, W, H, pal) => {
   const XL = (x1: number, y1: number, x2: number, y2: number, paint: string, o: { width?: number; dash?: string } = {}) =>
     ctx.line(X(x1), y1, X(x2), y2, paint, o);
   // Ramp triangle
-  ctx.polygon([pt(X(foot.x), foot.y), pt(X(corner.x), corner.y), pt(X(top.x), top.y)], pal.mode === "print" ? "#ffffff" : "none", ink, 2.2);
+  ctx.polygon([pt(X(foot.x), foot.y), pt(X(corner.x), corner.y), pt(X(top.x), top.y)], "none", ink, 2.2);
   if (oneOf(s.surface, ["smooth", "rough"], "smooth") === "rough") {
     for (let dist = 90 * f; dist < slopeLen - 6 * f; dist += 13 * f) {
       const p = along(foot, dist);
@@ -1436,7 +1444,7 @@ const pulleyRender: Render = (s, W, H, pal) => {
   const drawHangBlock = (o: PulleyObjRow, cx: number, topY: number, withLabel = true) => {
     const { w, h } = blockDims(o.size);
     const base = pt(cx, topY + h);
-    ctx.polygon([pt(X(cx - w / 2), topY), pt(X(cx + w / 2), topY), pt(X(cx + w / 2), topY + h), pt(X(cx - w / 2), topY + h)], knockoutFill(pal), ink, 2.2);
+    ctx.polygon([pt(X(cx - w / 2), topY), pt(X(cx + w / 2), topY), pt(X(cx + w / 2), topY + h), pt(X(cx - w / 2), topY + h)], pal.shaded ? "white" : knockoutFill(pal), ink, 2.2);
     if (withLabel && shows(o.label)) ctx.textLbl(o.label, X(cx), topY + h / 2 + font * 0.35, { size: font - 1 });
     return { base, w, h, cx, topY };
   };
@@ -3187,16 +3195,16 @@ const circuitRender: Render = (s, W, H, pal) => {
     if (p.kind === "resistor") {
       if (symbols === "iec") {
         const a = L(-20, -8), b = L(20, 8);
-        ctx.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y), "#ffffff", paint, 2.2);
+        ctx.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y), knockoutFill(pal), paint, 2.2);
         // For rotated parts the axis-aligned rect above is wrong; redraw as polygon:
-        ctx.polygon([L(-20, -8), L(20, -8), L(20, 8), L(-20, 8)], "#ffffff", paint, 2.2);
+        ctx.polygon([L(-20, -8), L(20, -8), L(20, 8), L(-20, 8)], knockoutFill(pal), paint, 2.2);
       } else {
         const xs = [-22, -18.3, -11, -3.7, 3.7, 11, 18.3, 22];
         const pts = xs.map((x, i) => L(x, i === 0 || i === xs.length - 1 ? 0 : i % 2 ? -8 : 8));
         ctx.polyline(pts, paint, { width: 2.2 });
       }
     } else if (p.kind === "bulb") {
-      ctx.circle(centre.x, centre.y, 15 * kSym, "#ffffff", paint, 2.2);
+      ctx.circle(centre.x, centre.y, 15 * kSym, knockoutFill(pal), paint, 2.2);
       if (symbols === "us") {
         const pts: Pt[] = [L(-15, 0), L(-6, 0)];
         for (let i = 1; i < 16; i++) {
@@ -3226,10 +3234,10 @@ const circuitRender: Render = (s, W, H, pal) => {
       ctx.line(a.x, a.y, b.x, b.y, paint, { width: 2.2 });
       for (const tx of [-17, 17]) {
         const c = L(tx, 0);
-        ctx.circle(c.x, c.y, 3.2 * kSym + 1, "#ffffff", paint, 2);
+        ctx.circle(c.x, c.y, 3.2 * kSym + 1, knockoutFill(pal), paint, 2);
       }
     } else if (p.kind === "ammeter") {
-      ctx.circle(centre.x, centre.y, 15 * kSym, "#ffffff", paint, 2.2);
+      ctx.circle(centre.x, centre.y, 15 * kSym, knockoutFill(pal), paint, 2.2);
       ctx.textStr("A", centre.x, centre.y + font * 0.35, { size: font + 1 });
     }
     return { u, perp };
@@ -3245,7 +3253,7 @@ const circuitRender: Render = (s, W, H, pal) => {
     if (shows(p.value)) ctx.textLbl(p.value, valC.x, valC.y + font * 0.35, { size: font });
     if (p.voltmeter && shows(p.voltmeter)) {
       const mc = pt(centre.x - perp.x * (hh + 42 * kSym + 14), centre.y - perp.y * (hh + 42 * kSym + 14));
-      ctx.circle(mc.x, mc.y, 16 * kSym + 3, "#ffffff", ink, 2);
+      ctx.circle(mc.x, mc.y, 16 * kSym + 3, knockoutFill(pal), ink, 2);
       ctx.textStr("V", mc.x, mc.y + font * 0.35, { size: font });
       const e1 = pt(centre.x - u.x * halfOf(p), centre.y - u.y * halfOf(p));
       const e2 = pt(centre.x + u.x * halfOf(p), centre.y + u.y * halfOf(p));
@@ -3331,7 +3339,7 @@ const circuitRender: Render = (s, W, H, pal) => {
       if (shows(lp.value)) ctx.textLbl(lp.value, mx(bx + hh + 13), midY + font * 0.35, { size: font, anchor: mirror ? "end" : "start" });
       if (lp.voltmeter && shows(lp.voltmeter)) {
         const mc = pt(mx(bx + hh + 40), midY - 30);
-        ctx.circle(mc.x, mc.y, 16 * kSym + 3, "#ffffff", ink, 2);
+        ctx.circle(mc.x, mc.y, 16 * kSym + 3, knockoutFill(pal), ink, 2);
         ctx.textStr("V", mc.x, mc.y + font * 0.35, { size: font });
         ctx.line(mx(bx), midY - hl, mc.x, mc.y, ink, { width: 1.4 });
         ctx.line(mx(bx), midY + hl, mc.x, mc.y, ink, { width: 1.4 });

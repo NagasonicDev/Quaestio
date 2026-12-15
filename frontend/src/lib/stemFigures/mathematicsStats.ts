@@ -351,7 +351,7 @@ function paintForFill(fill: string, pal: StemFigurePalette): string {
     case "purple": return seriesPaint(pal, 4);
     case "gray": return pal.muted;
     case "ink": return pal.ink;
-    case "white": case "hatch": case "dots": case "cross": case "backhatch": return "#ffffff";
+    case "white": case "hatch": case "dots": case "cross": case "backhatch": return pal.mode === "print" ? "#ffffff" : "none";
     default: return seriesPaint(pal, 0);
   }
 }
@@ -409,15 +409,17 @@ function hatch(g: Gfx, pal: StemFigurePalette, bounds: [number, number, number, 
   return out;
 }
 function filledRect(g: Gfx, pal: StemFigurePalette, x: number, y: number, w: number, h: number, fill: string, idx: number, look: string, tint = false): string {
-  const base = g.rect(x, y, w, h, { fill: paintForFill(fill, pal), fillOpacity: fillOpacityFor(fill, look, pal, tint), stroke: pal.ink, width: 1.5 });
-  const hs = hatchStyleFor(fill, idx, look, pal);
+  const shaded = pal.shaded && fill !== "ink";
+  const base = g.rect(x, y, w, h, { fill: shaded ? "none" : paintForFill(fill, pal), fillOpacity: shaded ? undefined : fillOpacityFor(fill, look, pal, tint), stroke: pal.ink, width: 1.5 });
+  const hs = shaded ? "diag" : hatchStyleFor(fill, idx, look, pal);
   if (!hs) return base;
   const hs2 = hs;
   return base + hatch(g, pal, [x, y, x + w, y + h], (px, py) => px >= x && px <= x + w && py >= y && py <= y + h, hs2);
 }
 function filledPath(g: Gfx, pal: StemFigurePalette, d: string, bounds: [number, number, number, number], inside: (x: number, y: number) => boolean, fill: string, idx: number, look: string, tint = false): string {
-  const base = g.path(d, { fill: paintForFill(fill, pal), fillOpacity: fillOpacityFor(fill, look, pal, tint), stroke: pal.ink, width: 1.4 });
-  const hs = hatchStyleFor(fill, idx, look, pal);
+  const shaded = pal.shaded && fill !== "ink";
+  const base = g.path(d, { fill: shaded ? "none" : paintForFill(fill, pal), fillOpacity: shaded ? undefined : fillOpacityFor(fill, look, pal, tint), stroke: pal.ink, width: 1.4 });
+  const hs = shaded ? "diag" : hatchStyleFor(fill, idx, look, pal);
   return hs ? base + hatch(g, pal, bounds, inside, hs) : base;
 }
 
@@ -3513,9 +3515,9 @@ const pieRender: Render = (s, W, H, pal) => {
   });
   if (emptySector) {
     const d = sectorPathF(emptySector.from, emptySector.to);
-    out += g.path(d, { fill: "#ffffff", stroke: pal.ink, width: 1.5 });
+    out += g.path(d, { fill: pal.mode === "print" ? "#ffffff" : "none", stroke: pal.ink, width: 1.5 }) + (pal.shaded ? hatch(g, pal, [cxF - Rf, cyF - Rf, cxF + Rf, cyF + Rf], inSector(emptySector.from, emptySector.to), "diag") : "");
   } else if (blankCircle) {
-    out += g.circ(cxF, cyF, Rf, { fill: "#ffffff", stroke: pal.ink, width: 1.5 });
+    out += g.circ(cxF, cyF, Rf, { fill: pal.mode === "print" ? "#ffffff" : "none", stroke: pal.ink, width: 1.5 }) + (pal.shaded ? hatch(g, pal, [cxF - Rf, cyF - Rf, cxF + Rf, cyF + Rf], inSector(0, 360), "diag") : "");
     out += g.ln(cxF, cyF, cxF, cyF - Rf, { width: 1.5 });
   }
   if (!blankCircle && !sectors.some((t) => t.to - t.from > 359.999) && look !== "color") {

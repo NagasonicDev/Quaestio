@@ -47,6 +47,23 @@ test("custom primitive with from/to renders a line", () => {
   assert.match(svg, /<line x1="1" y1="2" x2="3" y2="4"/);
 });
 
+test("mathematics_circle angle shade paints a sector only when shade is set", () => {
+  const base = {
+    points: [
+      { id: "p1", name: "", dir: "25", dist: "1" },
+      { id: "p2", name: "", dir: "335", dist: "1" },
+    ],
+    lines: [
+      { id: "l1", kind: "join", a: "o", b: "p1", label: "none", text: "" },
+      { id: "l2", kind: "join", a: "o", b: "p2", label: "none", text: "" },
+    ],
+  };
+  const shaded = stemFigureSvg({ figure_type: "mathematics_circle", settings: { ...base, angles: { "o@l2+~l1+": { label: "none", text: "", mark: "none", shade: 1 } } } });
+  const plain = stemFigureSvg({ figure_type: "mathematics_circle", settings: { ...base, angles: { "o@l2+~l1+": { label: "none", text: "", mark: "none", shade: 0 } } } });
+  assert.match(shaded, /<path d="M[\d.]+,[\d.]+ L[\d.]+,[\d.]+ A[\d.]+,[\d.]+ 0 0 0 [\d.]+,[\d.]+ Z"[^>]*fill-opacity="0\.14"/);
+  assert.doesNotMatch(plain, /fill-opacity="0\.14"/);
+});
+
 test("normalization clamps small dimensions and defaults to 480x280", () => {
   const clamped = normalizeStemFigure({ figure_type: "triangle", settings: { width: 100, height: 60 } });
   assert.equal(clamped.width, 120);
