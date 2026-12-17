@@ -22,6 +22,7 @@ import {
   COURSE_TEMPLATES,
   buildTemplateBundle,
 } from "../src/lib/courseTemplates.ts";
+import { isValidQuestionId, newQuestionId } from "../src/lib/id.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templatesDir = path.resolve(__dirname, "..", "public", "templates", "hsc");
@@ -257,6 +258,42 @@ function countNested(q, depth = 0) {
   return total;
 }
 
+function blockText(blocks) {
+  return (blocks ?? []).map((b) => String(b?.content?.text ?? b?.content?.latex ?? "")).join(" ");
+}
+
+function questionFingerprint(q) {
+  const parts = (q.parts ?? []).map((p) => questionFingerprint(p)).join(";");
+  return `${q.part_label ?? ""}|${q.type_key ?? ""}|${q.marks ?? ""}|${blockText(q.body)}|${parts}`;
+}
+
+// Ids already assigned in the shipped bundle, keyed by source identity +
+// body fingerprint, so a rebuild keeps them instead of reshuffling.
+// Ambiguous keys (same source and body twice) are dropped: no match is
+// safe, a wrong match would attach an id to the wrong question.
+async function loadExistingIdSeeds(outPath) {
+  const seeds = new Map();
+  if (!fs.existsSync(outPath)) return seeds;
+  try {
+    const zip = await JSZip.loadAsync(fs.readFileSync(outPath));
+    const payload = JSON.parse(await zip.file("course.json").async("string"));
+    const counts = new Map();
+    const walk = (q, parentKey) => {
+      const s = q.source ?? {};
+      const key = parentKey
+        ? `${parentKey}/${q.part_label ?? ""}`
+        : `${s.name ?? ""}|${s.original_question_no ?? ""}`;
+      const composite = `${key}#${questionFingerprint(q)}`;
+      counts.set(composite, (counts.get(composite) ?? 0) + 1);
+      if (isValidQuestionId(q.question_id)) seeds.set(composite, String(q.question_id));
+      for (const part of q.parts ?? []) walk(part, key);
+    };
+    for (const q of payload.questions ?? []) walk(q, null);
+    for (const [composite, n] of counts) if (n > 1) seeds.delete(composite);
+  } catch { /* unreadable existing bundle: seed nothing, assign fresh ids */ }
+  return seeds;
+}
+
 function normalizeQuestionIdentity(q, {
   parentId = null,
   parentSource = {},
@@ -266,29 +303,39 @@ function normalizeQuestionIdentity(q, {
   courseName,
   courseId,
   usedIds,
+  questionIdMap,
+  idSeeds = null,
+  identityKey = null,
 }) {
   const raw = String(q.question_id ?? "").trim();
-  const invalid = !raw || /-undefined$/.test(raw) || raw.endsWith("-") || raw.includes("--");
-  const label = String((q.part_label ?? partIndex) || "part").trim().replace(/[() ]+/g, "-");
-  let candidate = invalid
-    ? (parentId ? `${parentId}-${label}` : `${courseId}-q${String(topIndex).padStart(4, "0")}`)
-    : raw;
-  const base = candidate;
-  let suffix = 2;
-  while (usedIds.has(candidate)) candidate = `${base}-${suffix++}`;
-  q.question_id = candidate;
-  usedIds.add(candidate);
-  q.parent_question_id = parentId;
 
   const inherited = parentId ? parentSource : {};
   const source = { ...inherited, ...(q.source ?? {}) };
   if (!source.name) source.name = `${yearHint} HSC ${courseName}`;
   if (!source.year && /^20\d{2}$/.test(yearHint)) source.year = Number(yearHint);
   if (!source.original_question_no) {
-    const match = candidate.match(/(?:q|hsc)(\d+)$/i);
+    const match = raw.match(/(?:q|hsc)(\d+)$/i);
     if (match) source.original_question_no = match[1];
   }
   q.source = source;
+
+  const key = identityKey ?? `${source.name}|${source.original_question_no ?? ""}`;
+  const seeded = idSeeds?.get(`${key}#${questionFingerprint(q)}`);
+  // Authored ids are local labels only: keep one only when it is already a
+  // canonical 6-character id and unused, otherwise assign a fresh one.
+  // An id seeded from the previous shipped bundle wins over both, so ids
+  // stay constant across rebuilds.
+  let candidate = seeded && isValidQuestionId(seeded) && !usedIds.has(seeded)
+    ? seeded
+    : isValidQuestionId(raw) && !usedIds.has(raw) ? raw : newQuestionId();
+  while (usedIds.has(candidate)) candidate = newQuestionId();
+  if (raw && candidate !== raw && questionIdMap && !questionIdMap.has(raw)) {
+    questionIdMap.set(raw, candidate);
+  }
+  q.question_id = candidate;
+  usedIds.add(candidate);
+  q.parent_question_id = parentId;
+
   for (let index = 0; index < (q.parts ?? []).length; index += 1) {
     normalizeQuestionIdentity(q.parts[index], {
       parentId: candidate,
@@ -299,6 +346,9 @@ function normalizeQuestionIdentity(q, {
       courseName,
       courseId,
       usedIds,
+      questionIdMap,
+      idSeeds,
+      identityKey: `${key}/${q.parts[index].part_label ?? ""}`,
     });
   }
 }
@@ -319,6 +369,8 @@ async function buildOne(template) {
   if (!qbxFiles.length && fs.existsSync(outPath) && !force) {
     return { id: template.id, skipped: true };
   }
+
+  const idSeeds = await loadExistingIdSeeds(outPath);
 
   const maps = buildMaps(bundle.course.nodes);
   const questions = [];
@@ -363,6 +415,7 @@ async function buildOne(template) {
       idMap.set(oldId, target);
     }
 
+    const questionIdMap = new Map();
     for (let topIndex = 0; topIndex < (payload.questions ?? []).length; topIndex += 1) {
       const q = payload.questions[topIndex];
       rewriteAssetRefs(q, idMap);
@@ -379,6 +432,8 @@ async function buildOne(template) {
           walk(item);
           return ids;
         })),
+        questionIdMap,
+        idSeeds,
       });
       inheritTags(q, [], bundle.course.tags.includes("problem_solving") ? ["problem_solving"] : []);
       approve(q);
@@ -401,7 +456,12 @@ async function buildOne(template) {
       stimuli.push(stimulus);
     }
     for (const link of payload.question_stimuli ?? []) {
-      questionStimuli.push(link);
+      const authoredId = String(link.question_id ?? "").trim();
+      questionStimuli.push(
+        questionIdMap.has(authoredId)
+          ? { ...link, question_id: questionIdMap.get(authoredId) }
+          : link,
+      );
     }
   }
 

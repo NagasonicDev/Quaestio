@@ -46,6 +46,7 @@ row is enforced by `scripts/audit_qbx.py`.
 | Notation safety | Use raw strings or doubled backslashes for LaTeX in Python. Scan decoded JSON for every control character below U+0020 except newline, tab and carriage return; any hit is a hard failure. |
 | Stimuli | Shared or long source text goes in `stimuli` + `question_stimuli`, never copied into each question body. A body over 1200 characters of text fails the gate. Each link must name a question and a stimulus in the same bundle. |
 | Empty bundle | Never deliver a bundle with zero questions. If the paper has no extractable questions, deliver nothing and report why. |
+| Question ids | **Never author `question_id`** — omit it on every question and part. The builder assigns a random 6-character id (letters and digits); anything you write is discarded and replaced. |
 | Unknown values | Never invent a type, tag, difficulty level, block type or node — each one either rejects the question or renders nothing at all. |
 
 ## STEM diagrams

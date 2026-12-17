@@ -2,17 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { claimQuestionId } from "../src/lib/id.ts";
 
-test("claimQuestionId keeps a free imported id", () => {
+test("claimQuestionId keeps a free valid id", () => {
   const used = new Set();
-  assert.equal(claimQuestionId("source-question-17", used), "source-question-17");
-  assert.deepEqual([...used], ["source-question-17"]);
+  assert.equal(claimQuestionId("AB12CD", used), "AB12CD");
+  assert.deepEqual([...used], ["AB12CD"]);
 });
 
-test("claimQuestionId replaces a missing or already used id", () => {
-  const used = new Set(["source-question-17"]);
-  const duplicate = claimQuestionId("source-question-17", used);
+test("claimQuestionId replaces personalized, lowercase, missing or used ids", () => {
+  const used = new Set(["AB12CD"]);
+  const personalized = claimQuestionId("source-question-17", used);
+  const lowercase = claimQuestionId("ab12cd", used);
+  const duplicate = claimQuestionId("AB12CD", used);
   const missing = claimQuestionId(null, used);
-  assert.notEqual(duplicate, "source-question-17");
-  assert.notEqual(missing, "source-question-17");
-  assert.equal(new Set([duplicate, missing, ...used]).size, 3);
+  for (const id of [personalized, lowercase, duplicate, missing]) {
+    assert.match(id, /^[A-Z0-9]{6}$/);
+    assert.match(id, /[A-Z]/);
+    assert.match(id, /[0-9]/);
+  }
+  assert.equal(new Set([personalized, lowercase, duplicate, missing, ...used]).size, 5);
 });

@@ -193,6 +193,7 @@ function repairQuestionIds(): void {
     ["question_review_state", "question_id"],
     ["question_drawing_page", "question_id"],
     ["practice_attempt", "question_id"],
+    ["question_stimulus", "question_id"],
     ["import_question", "final_question_id"],
   ] as const
   db.run("PRAGMA foreign_keys = OFF;");

@@ -1,0 +1,238 @@
+[
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\ancient-history-2017\\ancient-history-2017.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 566
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\biology-2017\\biology-2017.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 220
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\chemistry-2017\\chemistry-2017.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 282
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\chinese-continuers\\chinese-continuers.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 120
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\chinese-extension\\chinese-extension.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 49
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\design-and-technology\\design-and-technology.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 92
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\earth-environmental-science\\earth-environmental-science.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 287
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\economics-2011\\economics-2011.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 181
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\engineering-studies\\engineering-studies.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 404
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\english-advanced\\english-advanced.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 73
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\english-extension\\english-extension.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 22
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\english-standard\\english-standard.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 61
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\enterprise-computing\\enterprise-computing.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 22
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\food-technology\\food-technology.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 260
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\french-continuers\\french-continuers.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 128
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\french-extension\\french-extension.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 48
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\geography\\geography.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 228
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\health-and-movement-science\\health-and-movement-science.qb",
+    "changed": false,
+    "counts": {}
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\hospitality\\hospitality.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 321
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\industrial-technology\\industrial-technology.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 644
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\italian-continuers\\italian-continuers.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 132
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\italian-extension\\italian-extension.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 48
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\legal-studies-2009\\legal-studies-2009.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 615
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\mathematics-advanced\\mathematics-advanced.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 363
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\mathematics-extension-1\\mathematics-extension-1.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 3161
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\mathematics-extension-2\\mathematics-extension-2.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 6212
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\mathematics-standard\\mathematics-standard.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 626
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\modern-history-2017\\modern-history-2017.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 133
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\music-1-2010\\music-1-2010.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 24
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\music-2-2010\\music-2-2010.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 55
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\physics-2017\\physics-2017.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 1765
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\studies-of-religion-1\\studies-of-religion-1.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 226
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\studies-of-religion-2\\studies-of-religion-2.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 288
+    }
+  },
+  {
+    "bundle": "frontend\\public\\templates\\hsc\\visual-arts\\visual-arts.qb",
+    "changed": false,
+    "counts": {
+      "ids_kept": 53
+    }
+  }
+]

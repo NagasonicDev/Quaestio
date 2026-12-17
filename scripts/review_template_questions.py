@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = ROOT / "frontend/public/templates/hsc"
 sys.path.insert(0, str(ROOT / "scripts/question_import"))
 from text_clean import clean_text  # noqa: E402
+from qbx_lib import claim_question_id  # noqa: E402
 
 DOTPOINT_RE = re.compile(r"(?:^|-)D\d+$", re.I)
 WORD_RE = re.compile(r"[\wÀ-ÖØ-öø-ÿ]+", re.UNICODE)
@@ -542,9 +543,12 @@ def inferred_source(
     q: dict[str, Any],
     current: dict[str, Any] | None,
     course: dict[str, Any],
+    source_id: str | None = None,
 ) -> dict[str, Any]:
     source = dict(current or {})
-    qid = str(q.get("question_id") or "")
+    # Infer from the authored id when given: the assigned id is random, so
+    # year/question-number patterns in it would be false positives.
+    qid = source_id if source_id is not None else str(q.get("question_id") or "")
     name = str(source.get("name") or "").strip()
     year = source.get("year")
     if not year:
@@ -578,32 +582,18 @@ def repair_question_identity(
     counts: Counter[str],
     top_index: int,
     part_index: int = 0,
+    id_map: dict[str, str] | None = None,
 ) -> None:
     old_id = q.get("question_id")
     raw_id = str(old_id or "").strip()
-    invalid_placeholder = (
-        not raw_id
-        or raw_id.lower().endswith("-undefined")
-        or raw_id.endswith("-")
-        or "--" in raw_id
-    )
-    if parent is None:
-        candidate = raw_id if not invalid_placeholder else f"{course.get('course_id', 'course')}-q{top_index:04d}"
-    else:
-        parent_id = str(parent.get("question_id"))
-        label = str(q.get("part_label") or part_index or "part").strip("() ").replace(" ", "-")
-        candidate = raw_id if not invalid_placeholder else f"{parent_id}-{label}"
-        if candidate in used_ids:
-            candidate = f"{parent_id}-{label}"
-    suffix = 2
-    base = candidate
-    while candidate in used_ids:
-        candidate = f"{base}-{suffix}"
-        suffix += 1
+    # Keep an authored id only when it is already canonical and unused;
+    # anything else (missing, personalized, duplicate) gets a fresh one.
+    candidate = claim_question_id(raw_id, used_ids)
     if candidate != old_id:
         counts["question_ids_repaired"] += 1
+    if raw_id and candidate != raw_id and id_map is not None:
+        id_map.setdefault(raw_id, candidate)
     q["question_id"] = candidate
-    used_ids.add(candidate)
 
     if parent is not None:
         wanted_parent = parent.get("question_id")
@@ -612,7 +602,7 @@ def repair_question_identity(
         q["parent_question_id"] = wanted_parent
         inherited = inferred_source(parent, parent.get("source"), course)
         original_source = q.get("source")
-        source = dict(inferred_source(q, original_source, course))
+        source = dict(inferred_source(q, original_source, course, source_id=raw_id))
         for key, value in inherited.items():
             if not source.get(key):
                 source[key] = value
@@ -620,14 +610,15 @@ def repair_question_identity(
             counts["source_metadata_repaired"] += 1
         q["source"] = source
     else:
-        source = inferred_source(q, q.get("source"), course)
+        source = inferred_source(q, q.get("source"), course, source_id=raw_id)
         if source != q.get("source"):
             counts["source_metadata_repaired"] += 1
         q["source"] = source
 
     for index, part in enumerate(q.get("parts") or [], start=1):
         if isinstance(part, dict):
-            repair_question_identity(part, q, course, used_ids, counts, top_index, index)
+            repair_question_identity(part, q, course, used_ids, counts, top_index, index,
+                                     id_map=id_map)
 
 
 def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
@@ -654,6 +645,7 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
 
         before_recursive = count_recursive(before_questions)
         used_ids: set[str] = set()
+        id_map: dict[str, str] = {}
         for top_index, q in enumerate(payload.get("questions") or [], start=1):
             if not isinstance(q, dict):
                 continue
@@ -679,7 +671,8 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
                 removed.append({"question_id": qid, "reason": "incomplete_recursive_content"})
                 counts["questions_removed"] += 1
                 continue
-            repair_question_identity(q, None, course, used_ids, counts, top_index)
+            repair_question_identity(q, None, course, used_ids, counts, top_index,
+                                     id_map=id_map)
             classify_recursive(q, by_code, by_id, paths, path_to_code, dots, chains, counts, low_confidence)
             assign_tags(q, allowed, paths, counts)
             inherit_part_tags(q)
@@ -688,6 +681,12 @@ def repair_bundle(path: Path, write: bool) -> dict[str, Any]:
         for q in kept:
             trim_exam_header_before_stem(q, counts)
         payload["questions"] = kept
+        for link in payload.get("question_stimuli") or []:
+            if isinstance(link, dict):
+                authored = str(link.get("question_id") or "").strip()
+                if authored in id_map:
+                    link["question_id"] = id_map[authored]
+                    counts["stimulus_links_remapped"] += 1
         clean_stimuli(payload, counts)
         after_recursive = count_recursive(kept)
         report = {

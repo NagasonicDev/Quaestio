@@ -36,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qbx_lib import (NodeIndex, collect_blocks, enable_utf8_stdout,  # noqa: E402
-                     load_schema, table_shape, _allocations, _criteria_items)
+                     load_schema, stem_figure_types, table_shape, _allocations, _criteria_items)
 from quality_rules import (MAX_BODY_CHARS, body_char_count,  # noqa: E402
                            control_character_problems, has_answer_area,
                            text_problems)
@@ -153,8 +153,7 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
                         probs.append(f"{w}: {problem}")
                 if bt in ("image", "diagram", "graph"):
                     if bt == "diagram" and c.get("figure_type"):
-                        allowed = {"triangle", "vector", "free_body",
-                                   "coordinate_grid", "circuit", "wave", "custom"}
+                        allowed = stem_figure_types()
                         if c.get("figure_type") not in allowed:
                             probs.append(f"{w}: unknown STEM figure type "
                                          f"{c.get('figure_type')!r}")

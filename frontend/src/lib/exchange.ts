@@ -1103,7 +1103,15 @@ export async function applyCourseBundle(
   const src = bundle.course;
   const courseId = mode === "new" ? (requestedCourseId ?? newId("course")) : src.course_id;
   onProgress?.(5);
-  const existingQuestionRows = await all<{ question_id: string }>("SELECT question_id FROM question");
+  // In replace mode the course's own questions are deleted below, so their
+  // ids must not be reserved: reserving them would reshuffle every id on
+  // each replace/reinstall instead of keeping the bundle's ids constant.
+  const existingQuestionRows = await all<{ question_id: string }>(
+    mode === "replace"
+      ? "SELECT question_id FROM question WHERE course_id <> ?"
+      : "SELECT question_id FROM question",
+    mode === "replace" ? [courseId] : [],
+  );
   const ctx: ImportCtx = {
     courseId,
     nodeMap: new Map(),

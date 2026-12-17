@@ -39,7 +39,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", required=True, help="output .qbx path")
     ap.add_argument("--assets", help="dir holding <asset_id>.png (default: "
                                       "<out dir>/assets)")
-    ap.add_argument("--id-prefix", help="default question_id prefix, e.g. paper2024")
+    ap.add_argument("--id-prefix", help="ignored: question ids are assigned randomly by the builder")
     ap.add_argument("--course-id", help="override the schema course_id")
     ap.add_argument("--schema", help="path to import-schema.json")
     a = ap.parse_args()

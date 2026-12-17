@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import sys
 import unicodedata
 import zipfile
@@ -39,6 +40,67 @@ DEFAULT_SCHEMA = SKILL_DIR / "import-schema.json"
 
 TEXT_BLOCKS = {"text", "heading", "equation", "list", "code", "answer_area",
                "table", "image", "diagram", "graph", "function", "page_break"}
+
+# Question ids are never authored: the builder assigns a random 6-character
+# id (A-Z0-9, at least one letter and one digit). Mirrors
+# frontend/src/lib/id.ts (newQuestionId / claimQuestionId / isValidQuestionId).
+_QUESTION_ID_RE = re.compile(r"^[A-Z0-9]{6}$")
+_QID_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_QID_DIGITS = "0123456789"
+_QID_CHARS = _QID_LETTERS + _QID_DIGITS
+_qid_rng = secrets.SystemRandom()
+
+
+def is_valid_question_id(value) -> bool:
+    return (isinstance(value, str) and bool(_QUESTION_ID_RE.match(value))
+            and any(c.isalpha() for c in value)
+            and any(c.isdigit() for c in value))
+
+
+def new_question_id(used=None) -> str:
+    while True:
+        chars = ([_qid_rng.choice(_QID_LETTERS), _qid_rng.choice(_QID_DIGITS)]
+                 + [_qid_rng.choice(_QID_CHARS) for _ in range(4)])
+        _qid_rng.shuffle(chars)
+        qid = "".join(chars)
+        if used is None or qid not in used:
+            return qid
+
+
+def claim_question_id(preferred, used: set) -> str:
+    """Keep `preferred` only when already canonical and unused, else assign."""
+    candidate = str(preferred or "").strip()
+    qid = (candidate if is_valid_question_id(candidate) and candidate not in used
+           else new_question_id(used))
+    used.add(qid)
+    return qid
+
+_LEGACY_STEM_FIGURE_TYPES = {"triangle", "vector", "free_body",
+                             "coordinate_grid", "circuit", "wave", "custom"}
+_stem_figure_types_cache = None
+
+
+def stem_figure_types() -> set:
+    """Allowed STEM figure types, from generated stem_figure_types.json.
+
+    Falls back to the legacy 7 types if the file is missing or unreadable.
+    """
+    global _stem_figure_types_cache
+    if _stem_figure_types_cache is not None:
+        return set(_stem_figure_types_cache)
+    types = set(_LEGACY_STEM_FIGURE_TYPES)
+    try:
+        p = Path(__file__).resolve().parent / "stem_figure_types.json"
+        with open(p, encoding="utf-8") as fh:
+            entries = json.load(fh).get("types") or []
+        loaded = {e["type"] for e in entries
+                  if isinstance(e, dict) and isinstance(e.get("type"), str)}
+        if loaded:
+            types |= loaded
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    _stem_figure_types_cache = types
+    return set(types)
 
 
 class SpecError(Exception):
@@ -540,7 +602,7 @@ def validate_question(q: dict, *, nodes: NodeIndex, schema: dict,
                                     f"header has {len(cols)}")
             elif bt in ("image", "diagram", "graph"):
                 if bt == "diagram" and c.get("figure_type"):
-                    allowed = {"triangle", "vector", "free_body", "coordinate_grid", "circuit", "wave", "custom"}
+                    allowed = stem_figure_types()
                     if c.get("figure_type") not in allowed:
                         rep.err(f"{w}: unknown STEM figure type {c.get('figure_type')!r}")
                     if not isinstance(c.get("settings", {}), dict):
@@ -828,16 +890,22 @@ def stamp_assets(q: dict, assets_dir: Path, rep: Report, where: str) -> None:
 
 def normalise(q: dict, *, nodes: NodeIndex, schema: dict, course_id: str,
               course_name: str, id_prefix: str | None, assets_dir: Path,
-              rep: Report, index: int, seen_ids: set[str]) -> dict:
+              rep: Report, index: int, seen_ids: set[str],
+              parent_id: str | None = None,
+              parent_source: dict | None = None,
+              id_map: dict | None = None) -> dict:
     q = dict(q)
-    qid = q.get("question_id") or f"{id_prefix or 'q'}{index:02d}"
+    raw_id = str(q.get("question_id") or "").strip()
+    # Authored ids are local labels only (e.g. for stimulus links): anything
+    # that is not already a canonical, unused id is replaced. `id_prefix` is
+    # accepted for caller compatibility and ignored.
+    qid = claim_question_id(raw_id, seen_ids)
+    if raw_id and qid != raw_id and id_map is not None:
+        id_map.setdefault(raw_id, qid)
     q["question_id"] = qid
-    if qid in seen_ids:
-        rep.err(f"{qid}: duplicate question_id within the bundle")
-    seen_ids.add(qid)
     q["course_id"] = course_id
     q["course_name"] = q.get("course_name") or course_name
-    q.setdefault("parent_question_id", None)
+    q["parent_question_id"] = parent_id
     q.setdefault("part_label", None)
     q.setdefault("notes", None)
     q.setdefault("review_status", "imported")
@@ -852,8 +920,21 @@ def normalise(q: dict, *, nodes: NodeIndex, schema: dict, course_id: str,
     q.setdefault("assets", [])
     q.setdefault("mcq_options", [])
     q.setdefault("parts", [])
-    q.setdefault("source", {})
+    source = dict(parent_source or {})
+    source.update(q.get("source") or {})
+    q["source"] = source
     q.pop("body_text_hint", None)
+
+    parts = []
+    for part_index, part in enumerate(q.get("parts") or [], start=1):
+        if isinstance(part, dict):
+            parts.append(normalise(part, nodes=nodes, schema=schema,
+                                   course_id=course_id, course_name=course_name,
+                                   id_prefix=id_prefix, assets_dir=assets_dir,
+                                   rep=rep, index=part_index, seen_ids=seen_ids,
+                                   parent_id=qid, parent_source=source,
+                                   id_map=id_map))
+    q["parts"] = parts
 
     sync_nodes(q, nodes, rep, qid)
     ensure_answer_areas(q)
@@ -864,8 +945,12 @@ def normalise(q: dict, *, nodes: NodeIndex, schema: dict, course_id: str,
 
 
 def _stimuli_payload(spec: dict, question_ids: set[str],
-                     rep: Report) -> tuple[list, list]:
-    """Validate authored stimuli and links, returning the payload arrays."""
+                     rep: Report, id_map: dict | None = None) -> tuple[list, list]:
+    """Validate authored stimuli and links, returning the payload arrays.
+
+    Link question_ids name the ids authored in the spec; `id_map` rewrites
+    them to the builder-assigned ids.
+    """
     stimuli = spec.get("stimuli") or []
     links = spec.get("question_stimuli") or []
     if not isinstance(stimuli, list):
@@ -905,20 +990,23 @@ def _stimuli_payload(spec: dict, question_ids: set[str],
                     rep.err(f"stimulus {sid} block {j}: {problem}")
 
     pairs: set[tuple[str, str]] = set()
+    mapped_links = []
     for i, link in enumerate(links, start=1):
         if not isinstance(link, dict):
             rep.err(f"question_stimuli[{i}]: must be an object")
             continue
         qid = str(link.get("question_id") or "").strip()
+        mapped = (id_map or {}).get(qid, qid)
         sid = str(link.get("stimulus_id") or "").strip()
-        if qid not in question_ids:
+        if mapped not in question_ids:
             rep.err(f"question_stimuli[{i}]: unknown question_id {qid!r}")
         if sid not in seen:
             rep.err(f"question_stimuli[{i}]: unknown stimulus_id {sid!r}")
-        if (qid, sid) in pairs:
-            rep.err(f"question_stimuli[{i}]: duplicate link {qid!r} -> {sid!r}")
-        pairs.add((qid, sid))
-    return stimuli, links
+        if (mapped, sid) in pairs:
+            rep.err(f"question_stimuli[{i}]: duplicate link {mapped!r} -> {sid!r}")
+        pairs.add((mapped, sid))
+        mapped_links.append({**link, "question_id": mapped} if mapped != qid else link)
+    return stimuli, mapped_links
 
 
 def build(spec: dict, out_path, *, schema=None, assets_dir=None,
@@ -933,17 +1021,18 @@ def build(spec: dict, out_path, *, schema=None, assets_dir=None,
 
     rep = Report()
     seen: set[str] = set()
+    id_map: dict[str, str] = {}
     questions = []
     for i, raw in enumerate(spec.get("questions") or [], start=1):
         questions.append(normalise(raw, nodes=nodes, schema=schema,
                                    course_id=course_id, course_name=course_name,
                                    id_prefix=id_prefix or spec.get("id_prefix"),
                                    assets_dir=assets_dir, rep=rep, index=i,
-                                   seen_ids=seen))
+                                   seen_ids=seen, id_map=id_map))
 
     question_ids = {obj.get("question_id") for q in questions
                     for obj in collect_blocks(q) if obj.get("question_id")}
-    stimuli, links = _stimuli_payload(spec, question_ids, rep)
+    stimuli, links = _stimuli_payload(spec, question_ids, rep, id_map)
 
     if rep.errors:
         return out_path, rep

@@ -107,7 +107,7 @@ discarded without any warning. Read this before writing anything.
 
 | Field | What to do instead |
 |---|---|
-| `question_id` | Preserved on import when available and unused in this database; missing or colliding ids are regenerated. |
+| `question_id` | **Never author it** — omit it on every question and part. The builder assigns a random 6-character id (`A-Z0-9`, at least one letter and one digit); anything authored is discarded and replaced. At import, only a canonical-format id that is unused in this database is kept. |
 | `review_status` | Hardcoded to `approved`. Do not ask for `pending_review` — any other value makes the question invisible everywhere. |
 | `notes` | **Dropped.** To flag a gap for follow-up, tag the question `action_required` and say what is needed in a field a reviewer actually reads. |
 | `created_at`, `updated_at`, `export_schema_version`, `includes`, `exported_at` | Set by the app. |
@@ -154,14 +154,17 @@ question with a stimulus.
   }
 ],
 "question_stimuli": [
-  { "question_id": "ea202101", "stimulus_id": "stim-2021-t1" }
+  { "question_id": "K7X2P9", "stimulus_id": "stim-2021-t1" }
 ]
 ```
 
 Each stimulus takes a `stimulus_id`, an optional `title` and `blocks` in the
 normal block format. Each link names a `question_id` and a `stimulus_id`.
-`stimulus_id` and `question_id` are the ids **you authored in the bundle**; the
-importer maps them to the ids it actually creates. A stimulus is skipped with a
+`stimulus_id` is authored by you. A link's `question_id` names the question by
+the placeholder id written in your spec (never author a real id — see above);
+the builder assigns the real random id and rewrites the link to match, and the
+importer maps the builder's ids to the ids it actually creates. If you inject
+links into a built bundle afterwards, name the assigned ids read back from it. A stimulus is skipped with a
 warning when its `stimulus_id` is missing or duplicated, or its `blocks` are
 missing, empty or malformed. A link naming a question or stimulus that was not
 imported is skipped and counted in one warning; a link repeating an

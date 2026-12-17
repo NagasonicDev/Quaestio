@@ -32,7 +32,8 @@ export function newQuestionId(): string {
 }
 
 export function claimQuestionId(preferred: unknown, used: Set<string>): string {
-  let id = typeof preferred === "string" && preferred.trim() ? preferred : newQuestionId();
+  const candidate = typeof preferred === "string" ? preferred.trim() : "";
+  let id = isValidQuestionId(candidate) && !used.has(candidate) ? candidate : newQuestionId();
   while (used.has(id)) id = newQuestionId();
   used.add(id);
   return id;
