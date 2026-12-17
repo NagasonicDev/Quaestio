@@ -25,6 +25,16 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 _PAGE_MARKER = re.compile(r"(?i)={3,}\s*page\s+\d+\s*={3,}")
 
+# LaTeX corrupted by decoded Python escapes, or by a repair pass that
+# inserted the correct command before the orphaned fragment instead of
+# replacing it: `\fracrac`, `\tanec` (for `\vec`), ` heta`, LF + `rac`, ...
+_LATEX_CORRUPTION = re.compile(
+    r"\\(?:fracrac|anglengle|alphalpha|anglelpha|alphangle|argngle|alpharg|argrg|"
+    r"barar|tanec|tanheta|pprox|gerac|pmrac|intrac|argpprox|binomnk|thet)(?![A-Za-z])"
+    r"|\\f(?![A-Za-z])"
+    r"|(?:\n| )(?:rac|heta|imes|riangle|lpha|ngle|pprox)(?![A-Za-z])"
+)
+
 # Whole lines that are page furniture, never question text.
 _FURNITURE = [
     re.compile(r"(?i)^do not write in (?:this|the) (?:area|space|booklet)\b.*$"),
@@ -61,11 +71,30 @@ def text_problems(text: str) -> list[str]:
         problems.append("page marker")
     if _PLACEHOLDER.search(text):
         problems.append("placeholder body that refers to the exam paper")
+    problems.extend(latex_corruption_problems(text))
     for line in text.splitlines():
         stripped = line.strip()
         if stripped and any(p.match(stripped) for p in _FURNITURE):
             problems.append(f"page furniture: {stripped[:80]!r}")
     return problems
+
+
+def latex_corruption_problems(value) -> list[str]:
+    """Return defects from LaTeX mangled by decoded escapes or bad repairs."""
+    if isinstance(value, (list, tuple)):
+        out: list[str] = []
+        for item in value:
+            out.extend(latex_corruption_problems(item))
+        return out
+    if isinstance(value, dict):
+        out = []
+        for item in value.values():
+            out.extend(latex_corruption_problems(item))
+        return out
+    if not isinstance(value, str):
+        return []
+    hits = sorted({m.group(0) for m in _LATEX_CORRUPTION.finditer(value)})
+    return [f"corrupted LaTeX: {', '.join(repr(h) for h in hits[:5])}"] if hits else []
 
 
 def control_character_problems(value: str) -> list[str]:
@@ -119,6 +148,14 @@ def self_test() -> None:
     assert body_char_count([{"block_type": "text", "content": {"text": "x" * 1201}}]) > MAX_BODY_CHARS
     assert control_character_problems("What is " + chr(12) + "rac{1}{2}?")
     assert not control_character_problems(r"What is \frac{1}{2}?")
+    assert latex_corruption_problems(r"$\fracrac{1}{2}$")
+    assert latex_corruption_problems(r"$\tanec a$")
+    assert latex_corruption_problems(r"$\f=\frac{1}{2}$")
+    assert latex_corruption_problems("$x$ heta is wrong here")
+    assert latex_corruption_problems("$\nrac{1}{2}$")
+    assert not latex_corruption_problems(r"$\frac{1}{2} \theta \times \vec{a}$")
+    assert not latex_corruption_problems(r"The angle of the triangle is acute.")
+    assert text_problems(r"$\fracrac{1}{2}$")
 
 
 if __name__ == "__main__":

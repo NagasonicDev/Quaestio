@@ -39,7 +39,7 @@ from qbx_lib import (NodeIndex, collect_blocks, enable_utf8_stdout,  # noqa: E40
                      load_schema, stem_figure_types, table_shape, _allocations, _criteria_items)
 from quality_rules import (MAX_BODY_CHARS, body_char_count,  # noqa: E402
                            control_character_problems, has_answer_area,
-                           text_problems)
+                           latex_corruption_problems, text_problems)
 
 def year_of(path: Path):
     m = re.search(r"(19|20)\d{2}", path.name)
@@ -147,6 +147,8 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
                 c = b.get("content") or {}
                 for key, value in c.items():
                     for problem in control_character_problems(value):
+                        probs.append(f"{w}: {problem} in content.{key}")
+                    for problem in latex_corruption_problems(value):
                         probs.append(f"{w}: {problem} in content.{key}")
                 if bt in ("text", "heading"):
                     for problem in text_problems(c.get("text")):
@@ -277,6 +279,8 @@ def audit_bundle(path: Path, nodes: NodeIndex, schema: dict,
             elif b["block_type"] in ("text", "heading"):
                 for key, value in (b.get("content") or {}).items():
                     for problem in control_character_problems(value):
+                        probs.append(f"stimulus {sid} block {j}: {problem} in content.{key}")
+                    for problem in latex_corruption_problems(value):
                         probs.append(f"stimulus {sid} block {j}: {problem} in content.{key}")
                 for problem in text_problems((b.get("content") or {}).get("text")):
                     probs.append(f"stimulus {sid} block {j}: {problem}")

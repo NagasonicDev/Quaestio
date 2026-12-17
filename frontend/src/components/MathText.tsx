@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { InlineMath } from "react-katex";
-import { splitRichTokens } from "../lib/mathText.ts";
+import { repairMath, splitRichTokens } from "../lib/mathText.ts";
 import { useGlossaryTerms } from "./GlossaryProvider.tsx";
 
 /** Expand common legacy scientific notation before rendering LaTeX. */
@@ -15,7 +15,10 @@ function normalizeMathText(text: string) {
 export function normalizeEquationLatex(latex: string) {
   const trimmed = latex.trim();
   const wrapped = trimmed.match(/^\$\$(.*)\$\$$/s) ?? trimmed.match(/^\$(.*)\$$/s);
-  return (wrapped?.[1] ?? trimmed)
+  // Repair import-time escape corruption; drop stray unescaped `$` left by
+  // prose that was stored as an equation (inner spans keep being math).
+  const unwrapped = repairMath(wrapped?.[1] ?? trimmed).replace(/(?<!\\)\$/g, "");
+  return unwrapped
     .replace(
       /(\d+(?:\.\d+)?)\s*[x×]\s*10\s*\^\s*(-?\d+)(?:\s*(kg\s*m\s*s(?:\^?-?\d+)?|kg|ms\^-?\d+|m|s|N|J|Hz|V|A|T|K|C|Wb|lux|°C))?\b/g,
       (_, coefficient, exponent, unit) => `${coefficient}\\times10^{${exponent}}${unit ? `\\,\\mathrm{${unit.replace(/\s+/g, "\\,")}}` : ""}`

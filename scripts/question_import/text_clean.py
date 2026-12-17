@@ -67,6 +67,47 @@ _FURNITURE = [re.compile(p, re.IGNORECASE) for p in (
 # response, so never let a keyword match swallow a long line of question text.
 _MAX_FURNITURE_LEN = 200
 
+# Commands whose `\` + first letter was decoded as a Python escape in a
+# non-raw importer string: `\frac` -> FF/LF + "rac", `\alpha` -> BEL +
+# "lpha", `\theta` -> TAB + "heta". Restoring them BEFORE splitlines()
+# stops clean_text from baking the corruption in (FF/VT/CR/LF are line
+# boundaries there, and TAB collapses to a space). Mirrors the suffix
+# tables in scripts/repair_template_latex.py; keep the two in step.
+_CONTROL_SUFFIX = {
+    "rac": "frac", "lpha": "alpha", "ngle": "angle", "pprox": "approx", "rg": "arg",
+    "eta": "beta", "ar": "bar", "egin": "begin", "inom": "binom", "athbf": "mathbf",
+    "oldsymbol": "boldsymbol", "orall": "forall", "ec": "vec", "ho": "rho", "u": "nu",
+    "abla": "nabla", "eq": "neq", "ot": "not", "otin": "notin", "ert": "vert",
+    "ightarrow": "rightarrow", "ight": "right", "arphi": "varphi",
+    "arepsilon": "varepsilon", "aromething": "varnothing", "e": "ne", "eg": "neg",
+}
+_TAB_SUFFIX = {
+    "heta": "theta", "an": "tan", "imes": "times", "riangle": "triangle",
+    "ext": "text", "o": "to", "frac": "tfrac",
+}
+# LF is an ordinary line break in source text, so only unambiguous
+# fragments (length >= 2) are restored after it.
+_LF_SUFFIX = {k: v for k, v in _CONTROL_SUFFIX.items() if len(k) >= 2}
+
+
+def _restore_fragments(text: str) -> str:
+    def sub_control(m: re.Match) -> str:
+        cmd = _CONTROL_SUFFIX.get(m.group(1))
+        return "\\" + cmd if cmd else m.group(0)
+
+    def sub_lf(m: re.Match) -> str:
+        cmd = _LF_SUFFIX.get(m.group(1))
+        return "\\" + cmd if cmd else m.group(0)
+
+    def sub_tab(m: re.Match) -> str:
+        cmd = _TAB_SUFFIX.get(m.group(1))
+        return "\\" + cmd if cmd else m.group(0)
+
+    text = re.sub(r"[\x07\x08\x0b\x0c\r]([A-Za-z]+)", sub_control, text)
+    text = re.sub(r"\t([A-Za-z]+)", sub_tab, text)
+    text = re.sub(r"(?<=[^\n])\n([A-Za-z]+)", sub_lf, text)
+    return text
+
 
 def _is_furniture(line: str) -> bool:
     if len(line) > _MAX_FURNITURE_LEN:
@@ -82,6 +123,9 @@ def clean_text(text: str) -> str:
     """
     if not isinstance(text, str):
         return text
+    # Undo decoded-escape damage (\frac -> FF + "rac") before splitlines()
+    # can turn the control character into a permanent line break.
+    text = _restore_fragments(text)
     # Replace leaders before splitting so "Name: ....." becomes "Name: ".
     text = _DOT_RUN.sub(" ", text)
     lines = []
