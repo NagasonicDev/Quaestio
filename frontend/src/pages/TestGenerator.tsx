@@ -51,9 +51,13 @@ function SectionMarksInput({ value, label, onChange }: { value: number; label: s
     onChange(clamped);
   }
 
+  const invalid = draft !== "" && (Number(draft) < MIN_MARKS || Number(draft) > MAX_MARKS);
+
   return (
+    <div>
     <Input
       aria-label={label}
+      aria-invalid={invalid || undefined}
       className="h-8 w-20 text-right font-mono"
       inputMode="numeric"
       value={draft}
@@ -63,6 +67,12 @@ function SectionMarksInput({ value, label, onChange }: { value: number; label: s
         if (e.key === "Enter") e.currentTarget.blur();
       }}
     />
+    {invalid && (
+      <p role="alert" className="mt-1 w-max max-w-32 text-[10px] leading-tight text-destructive">
+        Use a whole number from {MIN_MARKS} to {MAX_MARKS}; it will round on blur.
+      </p>
+    )}
+    </div>
   );
 }
 
@@ -109,6 +119,10 @@ export function TestGenerator() {
   const [format, setFormat] = useState<"docx" | "pdf">("docx");
   const [ordering, setOrdering] = useState("random");
   const [title, setTitle] = useState("");
+  // Smart default: suggest a course-specific paper title until the user edits it.
+  const [titleTouched, setTitleTouched] = useState(false);
+  const defaultTitle = config?.name ? `${config.name} — Practice Test` : "";
+  const effectiveTitle = titleTouched ? title : defaultTitle;
   const [excludeRecentTests, setExcludeRecentTests] = useState(0);
   const [keepQuestionIds, setKeepQuestionIds] = useState("");
 
@@ -388,7 +402,7 @@ export function TestGenerator() {
     setResult(null);
     try {
       const meta = await api.generateTest(courseId, {
-        title: title.trim() || undefined,
+        title: effectiveTitle.trim() || undefined,
         format,
         ordering,
         shuffle: ordering !== "sequential",
@@ -441,7 +455,11 @@ export function TestGenerator() {
       refetchPastTests();
     } catch (e) {
       const message = e instanceof Error ? e.message : "Failed to generate test";
-      notify("Could not generate test", "error", message);
+      notify(
+        "Could not generate test",
+        "error",
+        `${message} Lower a section's marks target or widen its filters, then try again.`
+      );
       updateTestGeneration({ status: "failed", error: message });
     } finally {
       endHeavyTask();
@@ -453,6 +471,7 @@ export function TestGenerator() {
     const saved = test.settings;
     if (!saved?.sections.length) return;
     setTitle(saved.title ?? "");
+    setTitleTouched(true);
     setFormat(saved.format ?? "docx");
     setOrdering(saved.ordering ?? "random");
     setExcludeRecentTests(saved.excludeRecentTests ?? 0);
@@ -505,8 +524,11 @@ export function TestGenerator() {
             <div className="grid gap-4 p-5 sm:grid-cols-2">
               <Field label="Optional test title">
                 <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  value={effectiveTitle}
+                  onChange={(e) => {
+                    setTitleTouched(true);
+                    setTitle(e.target.value);
+                  }}
                   placeholder={`${config?.name ?? "Course"} — Practice Test`}
                 />
               </Field>
@@ -520,7 +542,7 @@ export function TestGenerator() {
               title="2 · Build sections"
               note="Set the marks target and filters independently for each section."
               action={
-                <Button size="sm" onClick={addSection}>
+                <Button size="sm" variant="outline" onClick={addSection}>
                   <Plus />
                   Add section
                 </Button>
@@ -556,6 +578,7 @@ export function TestGenerator() {
                         disabled={index === 0}
                         onClick={() => moveSection(sec.id, -1)}
                         title="Move up"
+                        aria-label={`Move section ${index + 1} up`}
                       >
                         <ArrowUp className="size-4" />
                       </Button>
@@ -565,6 +588,7 @@ export function TestGenerator() {
                         disabled={index === sections.length - 1}
                         onClick={() => moveSection(sec.id, 1)}
                         title="Move down"
+                        aria-label={`Move section ${index + 1} down`}
                       >
                         <ArrowDown className="size-4" />
                       </Button>
@@ -574,6 +598,7 @@ export function TestGenerator() {
                         disabled={sections.length === 1}
                         onClick={() => removeSection(sec.id)}
                         title="Remove section"
+                        aria-label={`Remove section ${index + 1}`}
                       >
                         <Trash2 className="size-4 text-destructive" />
                       </Button>
@@ -645,14 +670,23 @@ export function TestGenerator() {
                 </Select>
               </Field>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4" data-tour="testgen-generate">
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/95 px-5 py-4 backdrop-blur" data-tour="testgen-generate">
               <Meta>
                 {sections.length} section{sections.length === 1 ? "" : "s"} ·{" "}
                 {summary.marksRequested} marks requested · {loadingAvailability || !availability ? "Updating availability…" : `${summary.availableQuestions} available questions · ${summary.availableMarks} available marks`}
               </Meta>
-              <Button disabled={generating || taskRunning || !allSectionsValid} onClick={handleGenerate}>
+              <Button
+                loading={generating || taskRunning}
+                disabled={generating || taskRunning || !allSectionsValid}
+                disabledReason={
+                  !allSectionsValid
+                    ? "Set every section's marks target between 5 and 200 to generate."
+                    : "A paper is already being generated — wait for it to finish."
+                }
+                onClick={handleGenerate}
+              >
                 <Printer />
-                {generating || taskRunning ? "Generating…" : "Generate paper"}
+                Generate paper
               </Button>
             </div>
           </Panel>
@@ -664,13 +698,27 @@ export function TestGenerator() {
                 note={`${result.question_count} questions · ${result.achieved_marks} marks`}
                 action={
                   <div className="flex gap-1.5">
-                    <Button size="sm" variant="outline" disabled={!!downloading} onClick={() => handleSolutions(result)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={downloading === `${result.test_id}:solutions`}
+                      disabled={!!downloading}
+                      disabledReason="Wait for the current download to finish."
+                      onClick={() => handleSolutions(result)}
+                    >
                       <BookOpen />
-                      {downloading === `${result.test_id}:solutions` ? "Preparing…" : "Solutions"}
+                      Solutions
                     </Button>
-                    <Button size="sm" variant="outline" disabled={!!downloading} onClick={() => handleDownload(result)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={downloading === `${result.test_id}:test`}
+                      disabled={!!downloading}
+                      disabledReason="Wait for the current download to finish."
+                      onClick={() => handleDownload(result)}
+                    >
                       <Download />
-                      {downloading === `${result.test_id}:test` ? "Downloading…" : "Download paper"}
+                      Download paper
                     </Button>
                   </div>
                 }
@@ -727,7 +775,7 @@ export function TestGenerator() {
               <div className="px-5 py-8"><LoadingState label="Loading past tests…" /></div>
             ) : !pastTests || pastTests.length === 0 ? (
               <p className="px-5 py-4 text-sm text-muted-foreground">
-                No tests generated yet for this course.
+                No tests generated yet. Build the sections above and choose Generate paper to create your first.
               </p>
             ) : (
               <div className="divide-y divide-border">
@@ -741,13 +789,14 @@ export function TestGenerator() {
                       </Meta>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button size="icon" variant="ghost" title="Preview" onClick={() => setResult(t)}>
+                      <Button size="icon" variant="ghost" title="Preview" aria-label={`Preview ${t.title}`} onClick={() => setResult(t)}>
                         <Eye />
                       </Button>
                       <Button
                         size="icon"
                         variant="ghost"
                         title="Paper"
+                        aria-label={`Download ${t.title}`}
                         disabled={!!downloading}
                         onClick={() => handleDownload(t)}
                       >
@@ -757,6 +806,7 @@ export function TestGenerator() {
                         size="icon"
                         variant="ghost"
                         title="Solutions"
+                        aria-label={`Download solutions for ${t.title}`}
                         disabled={!!downloading}
                         onClick={() => handleSolutions(t)}
                       >
@@ -766,6 +816,7 @@ export function TestGenerator() {
                         size="icon"
                         variant="ghost"
                         title="Rerender"
+                        aria-label={`Rerender ${t.title}`}
                         disabled={!!downloading}
                         onClick={() => handleRerender(t)}
                       >
@@ -779,6 +830,7 @@ export function TestGenerator() {
                         size="icon"
                         variant="ghost"
                         title={t.settings ? "Copy settings" : "This test's settings weren't saved"}
+                        aria-label={t.settings ? `Copy settings from ${t.title}` : `${t.title} has no saved settings`}
                         disabled={!t.settings}
                         onClick={() => handleCopySettings(t)}
                       >
@@ -788,6 +840,7 @@ export function TestGenerator() {
                         size="icon"
                         variant="ghost"
                         title="Delete"
+                        aria-label={`Delete ${t.title}`}
                         onClick={() => handleDeleteTest(t.test_id)}
                       >
                         <Trash2 className="text-destructive" />

@@ -14,6 +14,7 @@ import { Panel } from "./system.tsx";
 export function SessionExhausted({
   pool,
   session,
+  busy,
   onRepeat,
   onResetSession,
   onBroaden,
@@ -21,6 +22,7 @@ export function SessionExhausted({
 }: {
   pool: PracticePoolCounts;
   session: PracticeSessionSummary | null;
+  busy?: boolean;
   onRepeat: () => void;
   onResetSession: () => void;
   onBroaden: () => void;
@@ -66,21 +68,22 @@ export function SessionExhausted({
           </>
         )}
       </p>
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Button onClick={onRepeat}>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <Button onClick={onRepeat} disabled={busy} loading={busy}>
           <Repeat />
           Repeat these questions
         </Button>
-        {session && (
-          <Button variant="outline" onClick={onResetSession}>
-            <RotateCcw />
-            Reset this session
-          </Button>
-        )}
+        <span className="mx-1 h-7 w-px bg-border" aria-hidden="true" />
         <Button variant="outline" onClick={onBroaden}>
           <Filter />
           Broaden filters
         </Button>
+        {session && (
+          <Button variant="outline" onClick={onResetSession} disabled={busy}>
+            <RotateCcw />
+            Reset this session
+          </Button>
+        )}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
         Resetting the session clears which questions have been shown. Everything you

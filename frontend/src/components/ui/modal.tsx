@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -71,6 +72,27 @@ export function Modal({
   const generatedId = useId();
   const titleId = `${generatedId}-title`;
   const descriptionId = description ? `${generatedId}-description` : undefined;
+  // Origin-aware entrance: the panel grows from the control that opened it.
+  const [origin, setOrigin] = useState<string | undefined>(undefined);
+  // Entrance wind-back + overshoot is a CSS animation (`.modal-enter`) so a
+  // background tab throttling a timer can never leave the dialog invisible.
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setOrigin(undefined);
+      return;
+    }
+    const trigger = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    if (!trigger || !panel || trigger === panel || !document.contains(trigger)) return;
+    const pr = panel.getBoundingClientRect();
+    const tr = trigger.getBoundingClientRect();
+    if (!pr.width || !pr.height || (!tr.width && !tr.height)) return;
+    const clampPct = (v: number) => Math.min(100, Math.max(0, v));
+    const x = clampPct(((tr.left + tr.width / 2 - pr.left) / pr.width) * 100);
+    const y = clampPct(((tr.top + tr.height / 2 - pr.top) / pr.height) * 100);
+    setOrigin(`${x}% ${y}%`);
+  }, [open]);
 
   // Callbacks are read through a ref so focus handling only re-runs on open/close.
   const latest = useRef({ onClose, initialFocusRef, onCloseDisabled });
@@ -131,11 +153,11 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div
-        className="absolute inset-0 bg-foreground/25 animate-in fade-in-0"
+        className="absolute inset-0 bg-foreground/25 backdrop-blur-[2px] animate-in fade-in-0"
         aria-hidden
         onClick={onCloseDisabled ? undefined : onClose}
       />
-      <div className="relative flex min-h-full items-center justify-center p-4">
+      <div className="relative flex min-h-full items-center justify-center p-4 [perspective:900px]">
         <div
           ref={panelRef}
           role={role}
@@ -144,10 +166,12 @@ export function Modal({
           aria-labelledby={header ? titleId : undefined}
           aria-describedby={descriptionId}
           tabIndex={-1}
-          className={cn(
-            "panel flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden animate-in fade-in-0 duration-150",
-            className
-          )}
+          style={{
+            transformOrigin: origin,
+            // Inline shadow: the unlayered .panel box-shadow beats Tailwind's layered shadow utilities.
+            boxShadow: "0 24px 64px -12px rgb(0 0 0 / 0.35), 0 4px 16px rgb(0 0 0 / 0.12)",
+          }}
+          className={cn("panel modal-enter flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden", className)}
         >
           {header && (
             <header className="modal-header flex shrink-0 items-center justify-between gap-3 border-b border-border">
@@ -196,6 +220,82 @@ interface PendingConfirm {
   resolve: (value: boolean) => void;
 }
 
+const HOLD_MS = 650;
+
+/**
+ * Hold-to-confirm for destructive actions: press and hold to fill the
+ * button; releasing early cancels. Pointer, touch, and keyboard (hold
+ * Enter/Space) all work, and the activating click is suppressed unless the
+ * hold completed, so a quick tap can never fire it.
+ */
+function HoldToConfirmButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  const [holding, setHolding] = useState(false);
+  const timer = useRef<number | null>(null);
+  const done = useRef(false);
+
+  const clearTimer = () => {
+    if (timer.current != null) window.clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const start = () => {
+    if (done.current || timer.current != null) return;
+    setHolding(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      done.current = true;
+      setHolding(false);
+      onConfirm();
+    }, HOLD_MS);
+  };
+  const cancel = () => {
+    clearTimer();
+    setHolding(false);
+  };
+  useEffect(() => clearTimer, []);
+
+  const shown = label.length <= 30 ? `Hold to ${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
+
+  return (
+    <Button
+      variant="destructive"
+      className="touch-none select-none overflow-hidden"
+      aria-label={`Hold to confirm: ${label}`}
+      title="Press and hold to confirm"
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        start();
+      }}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+          e.preventDefault();
+          start();
+        }
+      }}
+      onKeyUp={(e) => {
+        if (e.key === "Enter" || e.key === " ") cancel();
+      }}
+      onBlur={cancel}
+      onContextMenu={(e) => e.preventDefault()}
+      onClick={(e) => {
+        if (!done.current) e.preventDefault();
+      }}
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 bg-white/30"
+        style={{
+          width: holding ? "100%" : "0%",
+          transition: holding ? `width ${HOLD_MS}ms linear` : "width 120ms ease-out",
+        }}
+      />
+      <span className="relative">{shown}</span>
+    </Button>
+  );
+}
+
 /** Renders one dialog at a time from `useConfirm()` calls anywhere below it. */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -230,12 +330,16 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               <Button variant="outline" onClick={() => settle(false)}>
                 {pending.options.cancelLabel ?? "Cancel"}
               </Button>
-              <Button
-                variant={pending.options.destructive ? "destructive" : "default"}
-                onClick={() => settle(true)}
-              >
-                {pending.options.confirmLabel ?? "Confirm"}
-              </Button>
+              {pending.options.destructive ? (
+                <HoldToConfirmButton
+                  label={pending.options.confirmLabel ?? "Confirm"}
+                  onConfirm={() => settle(true)}
+                />
+              ) : (
+                <Button onClick={() => settle(true)}>
+                  {pending.options.confirmLabel ?? "Confirm"}
+                </Button>
+              )}
             </>
           }
         >

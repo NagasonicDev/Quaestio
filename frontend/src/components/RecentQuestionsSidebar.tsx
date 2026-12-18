@@ -40,7 +40,7 @@ export function RecentQuestionsSidebar({ variant }: { variant: "rail" | "inline"
       )}
       {courseId && (!recent || recent.length === 0) && (
         <p className="px-1 text-xs text-muted-foreground">
-          Nothing yet &mdash; questions you practise or open will show up here.
+          Nothing yet &mdash; open a question or start a practice session and it will show up here.
         </p>
       )}
 

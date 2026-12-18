@@ -66,7 +66,7 @@ export function QuestionAnswerInput({
         canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
         const ctx = canvas.getContext("2d");
         if (!ctx) {
-          setImageError("Could not read this image.");
+          setImageError("Could not read this image. Try choosing a JPEG or PNG instead.");
           return;
         }
         // JPEG has no alpha channel; a white fill keeps scans readable.
@@ -76,7 +76,7 @@ export function QuestionAnswerInput({
         canvas.toBlob(
           (blob) => {
             if (!blob) {
-              setImageError("Could not read this image.");
+              setImageError("Could not read this image. Try choosing a JPEG or PNG instead.");
               return;
             }
             if (blob.size > 2 * 1024 * 1024) {
@@ -88,9 +88,9 @@ export function QuestionAnswerInput({
             const reader = new FileReader();
             reader.onload = () => {
               if (typeof reader.result === "string") onImageChange(reader.result);
-              else setImageError("Could not read this image.");
+              else setImageError("Could not read this image. Try choosing a different file.");
             };
-            reader.onerror = () => setImageError("Could not read this image.");
+            reader.onerror = () => setImageError("Could not read this image. Try choosing a different file.");
             reader.readAsDataURL(blob);
           },
           "image/jpeg",
@@ -102,7 +102,7 @@ export function QuestionAnswerInput({
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      setImageError("Could not read this image.");
+      setImageError("Could not read this image. Try choosing a JPEG or PNG instead.");
     };
     img.src = url;
   };
@@ -119,7 +119,10 @@ export function QuestionAnswerInput({
       {modes.map(({ value, label, Icon }) => <button key={value} type="button" role="tab" aria-selected={mode === value} aria-label={value === "text" ? "Type your answer" : value === "notebook" ? "Handwrite in notebook" : "Upload an image"} title={label} disabled={(disabled && value !== "notebook") || (value === "notebook" && !notebookAttemptId)} onClick={() => selectMode(value)} className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors", mode === value ? "border-primary/35 bg-background text-foreground shadow-sm" : "border-transparent text-muted-foreground hover:border-border hover:bg-background/70", (disabled && value !== "notebook") || (value === "notebook" && !notebookAttemptId) ? "opacity-50" : "")}><Icon className="size-4" /><span>{label}</span></button>)}
     </div>}
     {mode === "text" && <div className="p-3">
-      <Textarea aria-label="Your typed answer" value={text} onChange={(event) => onTextChange(event.target.value)} disabled={disabled} rows={5} placeholder={placeholder} className="bg-background" />
+      <label className="block">
+        <span className="label mb-1.5 block">Your answer</span>
+        <Textarea aria-label="Your typed answer" value={text} onChange={(event) => onTextChange(event.target.value)} disabled={disabled} rows={5} placeholder={placeholder} className="bg-background" />
+      </label>
       <p className="mt-2 text-xs text-muted-foreground">{captureResponse ? "Your work stays on this device and is saved with your attempt." : "Response saving is turned off in settings, so this text will not be saved with your attempt."}</p>
     </div>}
     {notebookVisited && notebookAttemptId && <div hidden={mode !== "notebook"} className={notebookOnly ? "" : "p-3"}><DrawingNotebook questionId={questionId} attemptId={notebookAttemptId} onChange={onNotebookChange} /></div>}

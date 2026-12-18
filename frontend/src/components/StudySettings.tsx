@@ -58,7 +58,7 @@ function ReviewIntervals() {
       notify("Review intervals saved", "success");
       await queryClient.invalidateQueries({ queryKey: ["review-policy"] });
     },
-    onError: (e) => notify("Could not save review intervals", "error", e instanceof Error ? e.message : "Could not save the intervals."),
+    onError: (e) => notify("Could not save review intervals", "error", `${e instanceof Error ? e.message : "Could not save the intervals."} Check every step is a whole number of days, then try again.`),
   });
 
   if (!stored || !ladder || againMinutes == null) {
@@ -123,7 +123,7 @@ function ReviewIntervals() {
           />
         </div>
 
-        <p className="text-xs text-muted-foreground">
+        <p className="max-w-prose text-xs text-muted-foreground">
           &ldquo;Got it&rdquo; moves a question one step along the ladder, &ldquo;Easy&rdquo; moves it two, and
           &ldquo;Hard&rdquo; or &ldquo;Not sure&rdquo; keeps it where it is. &ldquo;Again&rdquo; restarts the ladder and
           brings the question back in the minutes set above. Changes apply from the next review
@@ -137,12 +137,13 @@ function ReviewIntervals() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={submit} disabled={save.isPending}>
+          <Button onClick={submit} loading={save.isPending} disabled={save.isPending}>
             Save intervals
           </Button>
           <Button
             variant="outline"
             disabled={save.isPending}
+            disabledReason="Wait for the current save to finish."
             onClick={() => {
               setLadder([...DEFAULT_REVIEW_POLICY.ladder.slice(1)]);
               setAgainMinutes(DEFAULT_REVIEW_POLICY.againMinutes);
@@ -175,6 +176,7 @@ function QueuePause({ courseId }: { courseId: string | null }) {
       await queryClient.invalidateQueries({ queryKey: ["due-queue"] });
       await queryClient.invalidateQueries({ queryKey: ["study-progress"] });
     },
+    onError: (e) => notify("Could not update the queue", "error", `${e instanceof Error ? e.message : "The change was not saved."} Check the queue setting and try again.`),
   });
 
   return (
@@ -192,19 +194,19 @@ function QueuePause({ courseId }: { courseId: string | null }) {
                 ? `${queue.due_count} question${queue.due_count === 1 ? " is" : "s are"} due and waiting.`
                 : "Nothing is due yet."}
             </p>
-            <Button size="sm" variant="outline" onClick={() => write.mutate(null)}>
+            <Button size="sm" variant="outline" loading={write.isPending} disabled={write.isPending} onClick={() => write.mutate(null)}>
               <RotateCcw /> Resume the queue
             </Button>
           </>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground">
+            <p className="max-w-prose text-sm text-muted-foreground">
               The queue is running. Pausing it for a while is fine if you are busy — the review dates
               stay exactly as they are and the questions pick up where they left off.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                <BellOff className="size-3.5" /> Pause for
+                <BellOff className="size-3.5" /> {write.isPending ? "Saving…" : "Pause for"}
               </span>
               {PAUSE_OPTIONS.map((option) => (
                 <Button
@@ -212,6 +214,7 @@ function QueuePause({ courseId }: { courseId: string | null }) {
                   size="sm"
                   variant="outline"
                   disabled={write.isPending}
+                  disabledReason="Wait for the current change to finish."
                   onClick={() => write.mutate(formatSqlUtc(Date.now() + option.days * 86400000))}
                 >
                   {option.label}
@@ -246,6 +249,7 @@ function CaptureSettings() {
       await queryClient.invalidateQueries({ queryKey: ["practice-response-capture"] });
       await queryClient.invalidateQueries({ queryKey: ["practice-timer"] });
     },
+    onError: (e) => notify("Could not save this practice setting", "error", `${e instanceof Error ? e.message : "The change was not saved."} Try flipping the switch again.`),
   });
 
   return (
@@ -255,8 +259,13 @@ function CaptureSettings() {
         note="What the app is allowed to keep about an attempt. Both of these stay on this device."
       />
       <div className="divide-y divide-border">
+        {write.isPending && (
+          <p role="status" className="px-5 py-2 text-xs text-muted-foreground">
+            Saving…
+          </p>
+        )}
         <div className="flex items-start justify-between gap-4 p-5">
-          <div>
+          <div className="max-w-prose">
             <p className="font-medium">Keep the answers I type</p>
             <p className="mt-1 text-sm text-muted-foreground">
               When this is on, the text you type for a free-response question is stored with that
@@ -272,7 +281,7 @@ function CaptureSettings() {
           />
         </div>
         <div className="flex items-start justify-between gap-4 p-5">
-          <div>
+          <div className="max-w-prose">
             <p className="flex items-center gap-1.5 font-medium">
               <Clock className="size-4" /> Show a timer while I answer
             </p>
@@ -304,7 +313,7 @@ function LocalData() {
         title="Your data on this device"
         note="Quaestio has no account and no server. Everything below is stored by this browser, on this device only."
       />
-      <div className="space-y-3 p-5 text-sm text-muted-foreground">
+      <div className="space-y-3 p-5 text-sm text-muted-foreground [&>p]:max-w-prose">
         <p className="flex items-start gap-2">
           <HardDrive className="mt-0.5 size-4 shrink-0" />
           <span>

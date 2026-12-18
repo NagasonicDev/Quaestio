@@ -1,15 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BookOpen, ChevronDown, Layers, Plus, Search } from "lucide-react";
+import { BookOpen, ChevronDown, Layers, Plus } from "lucide-react";
 import { LoadingOverlay, PageHeader } from "../components/system.tsx";
 import { Button } from "../components/ui/button.tsx";
-import { Input } from "../components/ui/input.tsx";
+import { SearchInput } from "../components/ui/input.tsx";
 import { cn } from "../lib/utils.ts";
 import { templateStats, templatesByCategory } from "../lib/courseTemplates.ts";
 import { useInstallTemplate } from "../hooks/useInstallTemplate.ts";
 
 /** Cards shown per category before "View all" expands the group. */
 const PREVIEW_COUNT = 3;
+
+/** Tolerant match: case-, diacritic-, punctuation- and spacing-insensitive. */
+function normalizeSearch(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
 
 /**
  * Browsable catalog of base course templates, grouped by category. Adding one
@@ -23,17 +33,33 @@ export function Templates() {
   const [open, setOpen] = useState<Set<string>>(new Set());
 
   // Filter within each category so results stay grouped by category.
-  const q = query.trim().toLowerCase();
+  const q = normalizeSearch(query);
   const groups = templatesByCategory()
     .map(({ category, templates }) => ({
       category,
       templates: q
         ? templates.filter(
-            (t) => t.name.toLowerCase().includes(q) || (t.description ?? "").toLowerCase().includes(q)
+            (t) =>
+              normalizeSearch(t.name).includes(q) ||
+              normalizeSearch(t.description ?? "").includes(q)
           )
         : templates,
     }))
     .filter((g) => g.templates.length > 0);
+
+  // Cmd/Ctrl+K focuses search (standard palette chord; only that chord is intercepted).
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        const input = document.getElementById("templates-search-input");
+        input?.focus();
+        if (input instanceof HTMLInputElement) input.select();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const toggle = (category: string) =>
     setOpen((current) => {
@@ -57,18 +83,18 @@ export function Templates() {
         title="Start from a template"
         description="Ready-made course banks you can add straight to your library. Each one installs as a new course you can then shape freely."
       />
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-        <Input
-          className="pl-9"
-          placeholder="Search templates"
-          aria-label="Search templates"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </div>
+      <SearchInput
+        id="templates-search-input"
+        className="max-w-md"
+        placeholder="Search templates"
+        aria-label="Search templates"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       {groups.length === 0 && (
-        <p className="text-sm text-muted-foreground">No templates match “{query.trim()}”.</p>
+        <p className="text-sm text-muted-foreground">
+          No templates match “{query.trim()}”. Try a shorter or different search term.
+        </p>
       )}
       {groups.map(({ category, templates }) => {
         if (templates.length === 0) return null;
@@ -124,6 +150,7 @@ export function Templates() {
                       <Button
                         size="sm"
                         disabled={install.isPending}
+                        disabledReason="Wait for the current template to finish installing."
                         className="shrink-0 gap-1.5"
                         onClick={() => install.mutate(t, { onSuccess: () => navigate("/") })}
                       >

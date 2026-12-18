@@ -46,9 +46,14 @@ function newPart(label: string): EditablePart {
   return { label, marks: "", body: [emptyBlock("text")], hint: [], answer: [], solution: [], markingCriteria: [], parts: [] };
 }
 
+/** Accept comma decimals and stray spaces ("1,5", " 2 ") in numeric fields. */
+function parseLooseNumber(raw: string): number {
+  return Number(raw.replace(/\s+/g, "").replace(",", "."));
+}
+
 function partToPayload(part: EditablePart, typeKey: string): Record<string, unknown> {
   return {
-    question_id: part.questionId, type_key: typeKey, part_label: part.label, marks: part.marks ? Number(part.marks) : null,
+    question_id: part.questionId, type_key: typeKey, part_label: part.label, marks: part.marks.trim() ? parseLooseNumber(part.marks) : null,
     body: blocksToPayload(part.body), hint: blocksToPayload(part.hint), answer: blocksToPayload(part.answer),
     solution: blocksToPayload(part.solution), marking_criteria: blocksToPayload(part.markingCriteria),
     parts: part.parts.map((child) => partToPayload(child, typeKey)),
@@ -72,7 +77,7 @@ function PartEditor({ parts, path = [], setParts, markChanged }: {
     {parts.map((part, index) => <div key={part.questionId ?? [...path, index].join("-")} className="space-y-4 rounded-md border border-border p-4">
       <div className="flex items-end gap-3">
         <Field label="Part label"><Input value={part.label} onChange={(e) => update(index, (p) => ({ ...p, label: e.target.value }))} placeholder={path.length ? "i" : "a"} /></Field>
-        <Field label="Marks"><Input type="number" step="0.5" value={part.marks} onChange={(e) => update(index, (p) => ({ ...p, marks: e.target.value }))} /></Field>
+        <Field label="Marks"><Input type="text" inputMode="decimal" value={part.marks} onChange={(e) => update(index, (p) => ({ ...p, marks: e.target.value }))} /></Field>
         <Button type="button" variant="outline" size="sm" onClick={() => { markChanged(); setParts((current) => updatePartTree(current, [...path, index], (p) => ({ ...p, parts: [...p.parts, newPart(["i", "ii", "iii", "iv", "v"][p.parts.length] ?? String(p.parts.length + 1))] }))); }}><Plus /> Add sub-part</Button>
         <Button type="button" variant="ghost" size="icon" aria-label={`Remove part ${part.label || index + 1}`} onClick={() => { markChanged(); setParts((current) => { if (!path.length) return current.filter((_, i) => i !== index); return updatePartTree(current, path, (p) => ({ ...p, parts: p.parts.filter((_, i) => i !== index) })); }); }}><Trash2 /></Button>
       </div>
@@ -284,30 +289,30 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
     e.preventDefault();
     const nextErrors: { body?: string; marks?: string; mcq?: string } = {};
     if (!body.some(blockHasContent)) {
-      nextErrors.body = "Add at least one non-empty body block.";
+      nextErrors.body = "Add at least one non-empty body block — a text block with the question wording is enough.";
     }
     if (marks.trim()) {
-      const marksNumber = Number(marks);
+      const marksNumber = parseLooseNumber(marks);
       if (!Number.isFinite(marksNumber) || marksNumber < 0) {
-        nextErrors.marks = "Marks must be a finite non-negative number.";
+        nextErrors.marks = "Marks must be a number of 0 or more — for example 3 or 1.5.";
       }
     }
     const hasInvalidPartMarks = (items: EditablePart[]): boolean =>
       items.some((part) => {
         const value = part.marks.trim();
-        if (value && (!Number.isFinite(Number(value)) || Number(value) < 0)) return true;
+        if (value && (!Number.isFinite(parseLooseNumber(value)) || parseLooseNumber(value) < 0)) return true;
         return hasInvalidPartMarks(part.parts);
       });
     if (!nextErrors.marks && hasInvalidPartMarks(parts)) {
-      nextErrors.marks = "Marks must be a finite non-negative number.";
+      nextErrors.marks = "Every part's marks must be a number of 0 or more — for example 3 or 1.5.";
     }
     if (typeKey === "multiple_choice") {
       if (options.length < 2) {
-        nextErrors.mcq = "Multiple choice questions need at least 2 choices.";
+        nextErrors.mcq = "Add at least two answer choices below.";
       } else {
         const correctCount = options.filter((option) => option.isCorrect).length;
         if (correctCount !== 1) {
-          nextErrors.mcq = "Select exactly one correct choice.";
+          nextErrors.mcq = "Tick exactly one choice as the correct answer.";
         }
       }
     }
@@ -322,7 +327,7 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
       const payload: Record<string, any> = {
         type_key: typeKey,
         difficulty: difficulty,
-        marks: marks ? Number(marks) : null,
+        marks: marks.trim() ? parseLooseNumber(marks) : null,
         node_ids: Array.from(nodeIds),
         tag_names: tags,
         body: blocksToPayload(body),
@@ -337,7 +342,7 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
         parts: parts.map((part) => partToPayload(part, typeKey)),
         review_status: reviewStatus,
         source_name: sourceName.trim() || null,
-        source_year: sourceYear ? Number(sourceYear) : null,
+        source_year: sourceYear.trim() ? parseLooseNumber(sourceYear) : null,
         source_institution: sourceInstitution.trim() || null,
         source_original_question_no: sourceOriginalNo.trim() || null,
       };
@@ -452,7 +457,7 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
     }}>
       <div className="space-y-5">
         <div className="mb-1 flex items-center gap-3">
-          <Button type="button" size="icon" variant="outline" data-dismiss-editor onClick={() => requestLeave(onCancel)}>
+          <Button type="button" size="icon" variant="outline" data-dismiss-editor aria-label="Back to previous page" onClick={() => requestLeave(onCancel)}>
             <ArrowLeft />
           </Button>
           <div>
@@ -513,7 +518,7 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
                   </Select>
                 </Field>
                 <Field label="Marks">
-                  <Input type="number" step="0.5" value={marks} onChange={(e) => { setMarks(e.target.value); setErrors((prev) => ({ ...prev, marks: undefined })); }} />
+                  <Input type="text" inputMode="decimal" value={marks} onChange={(e) => { setMarks(e.target.value); setErrors((prev) => ({ ...prev, marks: undefined })); }} />
                   {errors.marks && <p role="alert" className="mt-1 text-sm text-destructive">{errors.marks}</p>}
                 </Field>
               </div>
@@ -538,10 +543,10 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
                   {options.map((option, index) => (
                     <div key={index} className="rounded-md border border-border p-4">
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
+                        <label className="-my-2.5 flex cursor-pointer items-center gap-2 py-2.5">
                           <Checkbox checked={option.isCorrect} onCheckedChange={(checked) => setOptions((items) => items.map((item, i) => ({ ...item, isCorrect: i === index ? checked === true : false })))} aria-label={`Mark choice ${String.fromCharCode(65 + index)} as correct`} />
                           <span className="text-sm font-medium">Choice {String.fromCharCode(65 + index)} {option.isCorrect ? "· Correct answer" : ""}</span>
-                        </div>
+                        </label>
                         <Button type="button" variant="ghost" size="icon" aria-label={`Remove choice ${String.fromCharCode(65 + index)}`} onClick={() => setOptions((items) => items.filter((_, i) => i !== index))}><Trash2 /></Button>
                       </div>
                       <BlockEditor label={`Choice ${String.fromCharCode(65 + index)} content`} blocks={option.blocks} onChange={(blocks) => setOptions((items) => items.map((item, i) => i === index ? { ...item, blocks } : item))} />
@@ -678,8 +683,8 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
               </div>
               {existing && (
                 <div className="border-t border-border p-5">
-                  <Button type="button" variant="destructive" disabled={deleting || saving} onClick={handleDelete}>
-                    <Trash2 /> {deleting ? "Deleting…" : "Delete question"}
+                  <Button type="button" variant="destructive" loading={deleting} disabled={deleting || saving} onClick={handleDelete}>
+                    <Trash2 /> Delete question
                   </Button>
                 </div>
               )}
@@ -687,20 +692,20 @@ export function QuestionEditor({ config, existing, onSaved, onCancel }: Question
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div className="sticky bottom-3 z-30 flex flex-wrap justify-end gap-2 rounded-lg border border-border bg-surface/95 p-3 shadow-lg backdrop-blur">
           <Button type="button" variant="outline" data-dismiss-editor onClick={() => requestLeave(onCancel)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={saving || deleting}>
-            {saving ? "Saving…" : existing ? "Save changes" : "Create question"}
+          <Button type="submit" loading={saving} disabled={saving || deleting}>
+            {existing ? "Save changes" : "Create question"}
           </Button>
         </div>
       </div>
       {hasUnsavedChanges && (
-        <div role="status" className="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-4 rounded-lg border border-warning/40 bg-surface p-3 shadow-lg sm:bottom-6 sm:right-6">
+        <div role="status" className="fixed bottom-20 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-4 rounded-lg border border-warning/40 bg-surface p-3 shadow-lg sm:bottom-24 sm:right-6">
           <p className="text-sm font-medium">You have unsaved changes</p>
-          <Button type="button" size="sm" data-editor-save disabled={saving || deleting} onClick={() => formRef.current?.requestSubmit()}>
-            <Save />{saving ? "Saving…" : "Save now"}
+          <Button type="button" size="sm" loading={saving} data-editor-save disabled={saving || deleting} onClick={() => formRef.current?.requestSubmit()}>
+            <Save />Save now
           </Button>
         </div>
       )}

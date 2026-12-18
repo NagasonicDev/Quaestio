@@ -48,7 +48,7 @@ export function Settings() {
 
       <Panel>
         <div className="flex items-center justify-between p-5">
-          <div>
+          <div className="max-w-prose">
             <p className="font-medium">Dark theme</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Reduce glare while practising long sessions.
@@ -60,7 +60,7 @@ export function Settings() {
 
       <Panel>
         <div className="flex items-center justify-between gap-4 p-5">
-          <div>
+          <div className="max-w-prose">
             <p className="font-medium">Replay the tour</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Walk through the main features again — hands-on, starting from the Overview.
@@ -74,7 +74,7 @@ export function Settings() {
 
       <Panel>
         <div className="flex items-center justify-between gap-4 p-5">
-          <div>
+          <div className="max-w-prose">
             <p className="font-medium">Replay the import tutorial</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Walk through how to turn a past paper into questions for this course.
@@ -87,9 +87,9 @@ export function Settings() {
       </Panel>
 
       <Panel>
-         <div className="p-5">
+         <div className="max-w-prose p-5">
            <p className="font-medium">Storage persistence</p>
-           <p className="mt-1 text-sm text-muted-foreground">{describeStoragePersistence(persistence)}</p>
+           <p className="mt-1 max-w-prose text-sm text-muted-foreground">{describeStoragePersistence(persistence)}</p>
            {dbBytes > 0 && (
              <p className="mt-1 text-sm text-muted-foreground">
                Database size: {(dbBytes / 1048576).toFixed(1)} MB
@@ -100,21 +100,12 @@ export function Settings() {
        </Panel>
 
        <Panel>
-         <div className="p-5 text-sm text-muted-foreground">
-         </div>
-       </Panel>
-
-       <StudySettings courseId={courseId} />
-
-      <InstitutionManager courseId={courseId} />
-
-      <Panel>
-        <div className="p-5">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground">
-              <BookOpen className="size-5" />
-            </div>
-            <div>
+         <div className="p-5">
+           <div className="flex items-center gap-3">
+             <div className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground">
+               <BookOpen className="size-5" />
+             </div>
+            <div className="max-w-prose">
               <p className="font-medium">{config?.name ?? "None selected"}</p>
               <p className="text-xs text-muted-foreground">
                 {config ? config.hierarchy.map((l) => l.label).join(" → ") : "No active course"}
@@ -138,7 +129,11 @@ export function Settings() {
         </div>
       </Panel>
 
-      <p className="text-xs text-muted-foreground">
+      <StudySettings courseId={courseId} />
+
+      <InstitutionManager courseId={courseId} />
+
+      <p className="max-w-prose text-xs text-muted-foreground">
         Appearance, the review schedule, and what practice keeps are above. Your course data stays on
         this device and is never shared; the app may send anonymous usage statistics, but there is no
         account to configure and no sync to wait for.
@@ -147,7 +142,7 @@ export function Settings() {
       <Panel>
         <div className="divide-y divide-border">
           <div className="flex items-center justify-between gap-4 p-5">
-            <div>
+            <div className="max-w-prose">
               <p className="font-medium text-destructive">Clear questions for this course</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Questions and attempts for this course, images, imports and generated tests are
@@ -175,7 +170,7 @@ export function Settings() {
                   await flush();
                   window.location.reload();
                 } catch (err) {
-                  notify("Could not clear questions", "error", err instanceof Error ? err.message : String(err));
+                  notify("Could not clear questions", "error", `${err instanceof Error ? err.message : String(err)} Nothing was cleared — try again.`);
                 }
               }}
             >
@@ -184,7 +179,7 @@ export function Settings() {
             </Button>
           </div>
           <div className="flex items-center justify-between gap-4 p-5">
-            <div>
+            <div className="max-w-prose">
               <p className="font-medium text-destructive">Clear everything</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Deletes all local data, including courses, course structure, questions and files. This
@@ -208,7 +203,7 @@ export function Settings() {
                   queryClient.clear();
                   navigate("/");
                 } catch (err) {
-                  notify("Could not clear local data", "error", err instanceof Error ? err.message : String(err));
+                  notify("Could not clear local data", "error", `${err instanceof Error ? err.message : String(err)} Nothing was removed — try again.`);
                 }
               }}
             >
@@ -260,7 +255,7 @@ function InstitutionManager({ courseId }: { courseId: string | null }) {
       ]);
       notify("Institution renamed", "success", `${currentName} → ${nextName}`);
     } catch (err) {
-      notify("Could not rename institution", "error", err instanceof Error ? err.message : "Could not rename the institution.");
+      notify("Could not rename institution", "error", `${err instanceof Error ? err.message : "Could not rename the institution."} The name was not changed — check the course is selected, then try again.`);
     } finally {
       setSavingName(null);
     }
@@ -270,14 +265,26 @@ function InstitutionManager({ courseId }: { courseId: string | null }) {
     <Panel>
       <div className="p-5">
         <h2 className="font-display text-lg font-semibold">Institutions</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Rename an institution to update every source and question currently grouped under it.</p>
-        {!courseId ? <p className="mt-4 text-sm text-muted-foreground">Select a course to manage its institutions.</p> : !data?.institutions.length ? <p className="mt-4 text-sm text-muted-foreground">No institutions found for this course.</p> : <div className="mt-4 divide-y divide-border">{data.institutions.map(({ name, years }) => {
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">Rename an institution to update every source and question currently grouped under it. Renaming only changes the label — question counts and review history stay attached.</p>
+        {!courseId ? <p className="mt-4 max-w-prose text-sm text-muted-foreground">Select a course to manage its institutions. Choose one from the course menu in the header.</p> : !data?.institutions.length ? <p className="mt-4 max-w-prose text-sm text-muted-foreground">No institutions found yet. Institutions appear here once questions in this course record a source school — import with source details or edit a question&rsquo;s source, then return to rename it.</p> : <div className="mt-4 divide-y divide-border">{data.institutions.map(({ name, years }, index) => {
           const value = drafts[name] ?? name;
+          const inputId = `institution-rename-${index}`;
+          const disabled = savingName !== null || !value.trim() || value.trim() === name;
+          const reason = savingName !== null
+            ? "Saving the new name — wait for it to finish."
+            : !value.trim()
+              ? "Type a name to rename this institution."
+              : value.trim() === name
+                ? "Type a different name to enable renaming."
+                : undefined;
           return <div key={name} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1"><p className="text-sm font-medium">{name}</p><p className="text-xs text-muted-foreground">{years.length ? years.join(", ") : "Year not recorded"}</p></div>
-            <Input aria-label={`Rename ${name}`} value={value} onChange={(event) => setDrafts((prev) => ({ ...prev, [name]: event.target.value }))} className="sm:max-w-xs" />
-            <Button size="sm" variant="outline" disabled={savingName !== null || !value.trim() || value.trim() === name} onClick={() => void rename(name)}>
-              <Pencil />{savingName === name ? "Saving…" : "Rename"}
+            <div className="min-w-0 flex-1 max-w-prose"><p className="text-sm font-medium">{name}</p><p className="text-xs text-muted-foreground">{years.length ? years.join(", ") : "Year not recorded"}</p></div>
+            <div className="flex flex-col gap-1 sm:max-w-xs">
+              <label className="label" htmlFor={inputId}>Rename to</label>
+              <Input id={inputId} value={value} onChange={(event) => setDrafts((prev) => ({ ...prev, [name]: event.target.value }))} />
+            </div>
+            <Button size="sm" variant="outline" disabled={disabled} disabledReason={reason} loading={savingName === name} onClick={() => void rename(name)}>
+              <Pencil />Rename
             </Button>
           </div>;
         })}</div>}

@@ -72,11 +72,11 @@ export function Dashboard() {
         />
         <Panel className="p-5">
           <h2 className="font-display text-lg font-semibold">Couldn't load this course</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
             The course data or question counts failed to load. Check your connection and try again.
           </p>
           <div className="mt-4">
-            <Button onClick={() => { configQuery.refetch(); countsQuery.refetch(); }}>Retry</Button>
+            <Button onClick={() => { configQuery.refetch(); countsQuery.refetch(); }} loading={configQuery.isFetching || countsQuery.isFetching}>Retry</Button>
           </div>
         </Panel>
       </div>
@@ -96,7 +96,7 @@ export function Dashboard() {
         <div className="mb-6 space-y-3">
           <Panel className="p-5">
             <h2 className="font-display text-lg font-semibold">This course has no questions yet</h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            <p className="mt-1 max-w-prose text-sm text-muted-foreground">
               Practice needs questions to draw from. Bring in a question file, or write one by
               hand &mdash; either works, and you do not need a large bank to get value from it.
             </p>
@@ -165,7 +165,7 @@ export function Dashboard() {
           <div className="p-5">
             {config && <NodeTree checks={false} nodes={config.nodes} counts={flatCounts} />}
             {config?.nodes.length === 0 && (
-              <p className="text-sm text-muted-foreground">This course has no categories yet.</p>
+              <p className="max-w-prose text-sm text-muted-foreground">This course has no categories yet. Add them in the course structure settings to organise your topics.</p>
             )}
           </div>
         </Panel>

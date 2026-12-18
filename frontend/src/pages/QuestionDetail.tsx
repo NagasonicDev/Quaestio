@@ -7,9 +7,11 @@ import { formatQuestionType } from "../lib/questionTypes.ts";
 import { LoadingState, PageHeader, Panel } from "../components/system.tsx";
 import { QuestionSurface } from "../components/QuestionReader.tsx";
 import { Button } from "../components/ui/button.tsx";
+import { LiquidHeart } from "../components/ui/liquid-heart.tsx";
 import { QuestionEditor } from "../components/QuestionEditor.tsx";
 import { DrawingNotebook } from "../components/drawing/DrawingNotebook.tsx";
 import { useCourseConfig } from "../hooks/useCourseConfig.ts";
+import { readFavourites, toggleFavourite } from "../lib/favourites.ts";
 import type { Question } from "../api/types.ts";
 
 export function QuestionDetail() {
@@ -17,6 +19,9 @@ export function QuestionDetail() {
   const [searchParams] = useSearchParams();
   const [showAnswer, setShowAnswer] = useState(() => searchParams.get("revealed") === "1");
   const [isEditing, setIsEditing] = useState(false);
+  const [favourite, setFavourite] = useState(() =>
+    questionId ? readFavourites().includes(questionId) : false
+  );
   const queryClient = useQueryClient();
 
   const { data: question, isLoading, isError, error, refetch } = useQuery({
@@ -78,6 +83,16 @@ export function QuestionDetail() {
         description="Complete question, source record and reviewed solution."
         actions={
           <>
+            <Button
+              variant="outline"
+              aria-pressed={favourite}
+              title={favourite ? "Remove from favourites" : "Save to favourites on this device"}
+              className={favourite ? "border-primary bg-primary/10" : undefined}
+              onClick={() => questionId && setFavourite(toggleFavourite(questionId))}
+            >
+              <LiquidHeart filled={favourite} className="size-4" />
+              {favourite ? "Favourited" : "Favourite"}
+            </Button>
             <Button variant="outline" onClick={() => setIsEditing(true)}>
               <Pencil />
               Edit question

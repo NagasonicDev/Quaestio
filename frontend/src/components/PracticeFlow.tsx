@@ -324,6 +324,8 @@ export function PracticeFlow({
           </p>
           <Button
             disabled={!canAttempt || busy}
+            disabledReason={!canAttempt ? "Choose an option to continue." : busy ? "Saving your attempt…" : undefined}
+            loading={busy}
             onClick={() => run(async () => {
               await callbacks.onConfirmAttempt(draft());
             })}
@@ -346,6 +348,8 @@ export function PracticeFlow({
           </p>
           <Button
             disabled={busy}
+            disabledReason={busy ? "Saving your attempt…" : undefined}
+            loading={busy}
             onClick={() =>
               run(async () => {
                 // The marking guide is offered on its own, before the answer.
@@ -380,16 +384,22 @@ export function PracticeFlow({
              return (
                <div key={part.question_id} className="rounded-md border border-border bg-surface/40 p-3">
                  <p className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Part {label}{part.marks != null ? ` [${part.marks} marks]` : ""}</p>
-                 <Textarea value={partAnswers[part.question_id] ?? ""} onChange={(e) => setPartAnswers((s) => ({ ...s, [part.question_id]: e.target.value }))} disabled={stage !== "prompt" || submitted} rows={4} placeholder="Write your answer for this part…" className="mt-2 bg-background" aria-label={`Your answer for part ${label}`} />
+                 <label className="mt-2 block">
+                   <span className="label mb-1.5 block">Your answer for part {label}</span>
+                   <Textarea value={partAnswers[part.question_id] ?? ""} onChange={(e) => setPartAnswers((s) => ({ ...s, [part.question_id]: e.target.value }))} disabled={stage !== "prompt" || submitted} rows={4} placeholder="Write your answer for this part…" className="bg-background" aria-label={`Your answer for part ${label}`} />
+                 </label>
                  {!submitted ? (
-                   <Button className="mt-2" size="sm" onClick={() => setPartSubmitted((s) => { const n = new Set(s); n.add(part.question_id); return n; })} disabled={stage !== "prompt" || !(partAnswers[part.question_id] ?? "").trim()}>
+                   <Button className="mt-2" size="sm" onClick={() => setPartSubmitted((s) => { const n = new Set(s); n.add(part.question_id); return n; })} disabled={stage !== "prompt" || !(partAnswers[part.question_id] ?? "").trim()} disabledReason={!(partAnswers[part.question_id] ?? "").trim() ? "Write your answer for this part first." : undefined}>
                      Submit part
                    </Button>
                  ) : (
                    <div className="mt-3 space-y-3">
-                     <div className="flex flex-wrap items-center gap-2">
-                       <Input type="number" min={0} max={part.marks ?? undefined} step={0.5} value={partMarks[part.question_id] ?? ""} onChange={(e) => setPartMarks((s) => ({ ...s, [part.question_id]: e.target.value }))} disabled={busy} className="w-24" aria-label={`Mark you think you got for part ${label}`} />
-                       {part.marks != null && <span className="text-sm text-muted-foreground">out of {part.marks}</span>}
+                     <div className="flex flex-wrap items-end gap-2">
+                       <label className="block">
+                         <span className="label mb-1.5 block">Your mark</span>
+                         <Input type="number" min={0} max={part.marks ?? undefined} step={0.5} value={partMarks[part.question_id] ?? ""} onChange={(e) => setPartMarks((s) => ({ ...s, [part.question_id]: e.target.value }))} disabled={busy} className="w-24" aria-label={`Mark you think you got for part ${label}`} />
+                       </label>
+                       {part.marks != null && <span className="pb-2 text-sm text-muted-foreground">out of {part.marks}</span>}
                      </div>
                      {part.marking_criteria.length > 0 && (
                        <div>
@@ -425,6 +435,7 @@ export function PracticeFlow({
               size="sm"
               onClick={showHint}
               disabled={hintsShown >= hints.length}
+              disabledReason={hintsShown >= hints.length ? "All hints for this question are already shown." : undefined}
             >
               <Lightbulb />
               {hintsShown >= hints.length
@@ -503,7 +514,7 @@ export function PracticeFlow({
             question.answer.length === 0 &&
             question.solution.length === 0 && (
               <p className="border-t border-border px-5 py-4 text-sm italic text-muted-foreground sm:px-6">
-                No marking guide, answer, or solution is recorded for this question yet.
+                No marking guide, answer, or solution is recorded for this question. You can still work through it and mark yourself against the syllabus.
               </p>
             )}
 
@@ -586,6 +597,8 @@ export function PracticeFlow({
                      )}
                      <Button
                        disabled={busy || selfMark.trim() === "" || !Number.isFinite(Number(selfMark)) || Number(selfMark) < 0 || (question.marks != null && Number(selfMark) > question.marks)}
+                        disabledReason={busy ? "Saving your mark…" : selfMark.trim() === "" ? "Enter the mark you would award yourself." : !Number.isFinite(Number(selfMark)) || Number(selfMark) < 0 || (question.marks != null && Number(selfMark) > question.marks) ? `Enter a number from 0 to ${question.marks ?? "the marks available"}.` : undefined}
+                        loading={busy}
                        onClick={() =>
                          run(async () => {
                            const rating = ratingFromSelfMark(
@@ -613,7 +626,7 @@ export function PracticeFlow({
             {footerNote ?? "Saved. This question will come back based on what you chose."}
           </p>
           {onNext && (
-            <Button onClick={onNext} disabled={nextDisabled || busy}>
+            <Button onClick={onNext} disabled={nextDisabled || busy} loading={busy}>
               {nextLabel ?? "Next question"}
             </Button>
           )}

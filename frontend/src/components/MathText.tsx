@@ -38,12 +38,12 @@ function GlossaryWord({ term, definition }: { term: string; definition: string }
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="rounded-sm bg-accent/70 px-1 font-medium text-accent-foreground decoration-2 underline underline-offset-2 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative rounded-sm bg-accent/70 px-1 font-medium text-accent-foreground decoration-2 underline underline-offset-2 transition-colors after:absolute after:inset-x-0 after:-inset-y-2 after:content-[''] hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {term}
       </button>
       {open && (
-        <span role="status" className="absolute left-0 top-full z-50 mt-2 block w-64 max-w-[min(18rem,80vw)] rounded-xl border border-border bg-popover p-3 text-left text-sm font-normal leading-relaxed text-popover-foreground shadow-lg">
+        <span role="status" className="absolute left-0 top-full z-50 mt-2 block w-64 max-w-[min(18rem,80vw)] origin-top-left rounded-xl border border-border bg-popover p-3 text-left text-sm font-normal leading-relaxed text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95 duration-150">
           <span className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Glossary</span>
           {definition}
         </span>

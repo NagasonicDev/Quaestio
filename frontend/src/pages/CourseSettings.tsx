@@ -196,10 +196,6 @@ export function CourseSettings() {
               <Download />
               Export questions
             </Button>
-            <Button variant="destructive" onClick={() => setDeleteQuestionsOpen(true)} title="Choose which questions to delete.">
-              <Trash2 />
-              Delete questions
-            </Button>
             <Button
               variant="outline"
               onClick={handleSkill}
@@ -209,9 +205,20 @@ export function CourseSettings() {
               <ExternalLink />
               Download skill file
             </Button>
-            <Button variant="destructive" onClick={() => void handleDeleteCourse()} disabled={deleting} title="Permanently delete this course and its data.">
+            <span className="mx-1 hidden w-px self-stretch bg-border sm:block" aria-hidden="true" />
+            <Button variant="destructive" onClick={() => setDeleteQuestionsOpen(true)} title="Choose which questions to delete.">
               <Trash2 />
-              {deleting ? "deleting..." : "Delete course"}
+              Delete questions
+            </Button>
+            <Button
+              variant="destructive"
+              loading={deleting}
+              onClick={() => void handleDeleteCourse()}
+              disabled={deleting}
+              title="Permanently delete this course and its data."
+            >
+              <Trash2 />
+              Delete course
             </Button>
           </>
         }
@@ -265,7 +272,7 @@ export function CourseSettings() {
         footer={
           <>
             <Button variant="outline" disabled={bulkDeleting} onClick={() => { setExportTypes([]); setExportDifficulties([]); setExportInstitutions([]); setExportTags([]); }}>Reset</Button>
-            <div className="ml-auto flex gap-2"><Button variant="outline" disabled={bulkDeleting} onClick={() => setDeleteQuestionsOpen(false)}>Cancel</Button><Button variant="destructive" disabled={bulkDeleting || (exportInstitutions.length > 0 && !sourceOptions)} onClick={() => void handleBulkDelete()}><Trash2 />{bulkDeleting ? "Deleting…" : "Delete matching questions"}</Button></div>
+            <div className="ml-auto flex gap-2"><Button variant="outline" disabled={bulkDeleting} onClick={() => setDeleteQuestionsOpen(false)}>Cancel</Button><Button variant="destructive" loading={bulkDeleting} disabled={bulkDeleting || (exportInstitutions.length > 0 && !sourceOptions)} disabledReason={exportInstitutions.length > 0 && !sourceOptions ? "Wait for the institution list to load." : "Wait for the current delete to finish."} onClick={() => void handleBulkDelete()}><Trash2 />Delete matching questions</Button></div>
           </>
         }
       >
@@ -334,13 +341,13 @@ function ExportScope({
       </label>
       {includeQuestions && <>
       <p className="label mb-1">Always included in a .qb export</p>
-      <ul className="space-y-1.5 text-sm text-muted-foreground">
+      <ul className="max-w-prose space-y-1.5 text-sm text-muted-foreground">
         <li>• Course structure, hierarchy levels, difficulty bands and allowed tags</li>
         <li>• Every question matching your filters, with answers, marking guides and hints</li>
         <li>• Images and diagrams used by those questions</li>
       </ul>
       <p className="label mb-1">Not included</p>
-      <ul className="space-y-1.5 text-sm text-muted-foreground">
+      <ul className="max-w-prose space-y-1.5 text-sm text-muted-foreground">
         <li>• Generated tests and their files — regenerate them from the questions</li>
         <li>• Your review intervals and queue settings, which are preferences on this device</li>
       </ul>
@@ -349,7 +356,7 @@ function ExportScope({
           <Switch checked={includeLearning} onCheckedChange={onIncludeLearningChange} />
           <span className="min-w-0">
             <span className="block text-sm font-medium">Include practice history</span>
-            <span className="mt-0.5 block text-xs text-muted-foreground">
+            <span className="mt-0.5 block max-w-prose text-xs text-muted-foreground">
               The review schedule for each question and every practice attempt: when it was
               seen, whether you attempted or reviewed it, how you rated it, and how long it took.
               Without this, an imported course starts with an empty schedule.
@@ -381,6 +388,7 @@ function CourseNameSettings({ courseId, name }: { courseId: string; name: string
   const qc = useQueryClient();
   const [draft, setDraft] = useState(name);
   const [saving, setSaving] = useState(false);
+  const nameEmpty = !draft.trim();
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -405,10 +413,20 @@ function CourseNameSettings({ courseId, name }: { courseId: string; name: string
       <PanelHead title="Course name" note="Rename this course wherever it appears in Quaestio." />
       <form onSubmit={(event) => void save(event)} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
-          <Input aria-label="Course name" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} />
+          <Input aria-label="Course name" aria-invalid={nameEmpty || undefined} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} />
+          {nameEmpty && (
+            <p role="alert" className="mt-1 text-sm text-destructive">
+              Enter a course name — it can't be blank.
+            </p>
+          )}
         </div>
-        <Button type="submit" disabled={saving || !draft.trim() || draft.trim() === name}>
-          {saving ? "Saving…" : "Save name"}
+        <Button
+          type="submit"
+          loading={saving}
+          disabled={saving || !draft.trim() || draft.trim() === name}
+          disabledReason={!draft.trim() ? "Enter a course name first." : draft.trim() === name ? "Change the name to enable saving." : undefined}
+        >
+          Save name
         </Button>
       </form>
     </Panel>
@@ -419,13 +437,14 @@ function ExportOptionGroup<T extends string | number>({ title, values, selected,
   title: string; values: T[]; selected: T[]; onChange: (values: T[]) => void; labels?: Record<string, string>; emptyLabel?: string;
 }) {
   const toggle = (value: T) => onChange(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
-  return <div><p className="label mb-2">{title}</p>{values.length === 0 ? <p className="text-sm text-muted-foreground">{emptyLabel ?? `No ${title.toLowerCase()} values defined.`}</p> : <div className="space-y-1.5">{values.map((value) => <ToggleButton key={value} enabled={selected.includes(value)} onClick={() => toggle(value)}>{labels?.[String(value)] ?? String(value)}</ToggleButton>)}</div>}</div>;
+  return <div><p className="label mb-2">{title}</p>{values.length === 0 ? <p className="text-sm text-muted-foreground">{emptyLabel ?? `No ${title.toLowerCase()} values defined yet — add them in this course's settings first.`}</p> : <div className="space-y-1.5">{values.map((value) => <ToggleButton key={value} enabled={selected.includes(value)} onClick={() => toggle(value)}>{labels?.[String(value)] ?? String(value)}</ToggleButton>)}</div>}</div>;
 }
 
 function CourseTagSettings({ courseId, tags }: { courseId: string; tags: string[] }) {
   const qc = useQueryClient();
   const [draft, setDraft] = useState<string[] | null>(null);
   const [input, setInput] = useState("");
+  const [tagError, setTagError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const values = draft ?? tags;
 
@@ -445,7 +464,16 @@ function CourseTagSettings({ courseId, tags }: { courseId: string; tags: string[
 
   function add() {
     const name = input.trim();
-    if (name && !values.includes(name)) setDraft([...values, name]);
+    if (!name) {
+      setTagError("Enter a tag name first.");
+      return;
+    }
+    if (values.includes(name)) {
+      setTagError(`“${name}” is already in the list.`);
+      return;
+    }
+    setTagError(null);
+    setDraft([...values, name]);
     setInput("");
   }
 
@@ -457,16 +485,26 @@ function CourseTagSettings({ courseId, tags }: { courseId: string; tags: string[
           {values.map((tag) => (
             <span key={tag} className="inline-flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-sm">
               {tag}
-              {tag !== "action_required" && <button type="button" aria-label={`Remove ${tag}`} className="text-muted-foreground hover:text-foreground" onClick={() => setDraft(values.filter((item) => item !== tag))}>×</button>}
+              {tag !== "action_required" && <button type="button" aria-label={`Remove ${tag}`} className="-my-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-background/70 hover:text-foreground" onClick={() => setDraft(values.filter((item) => item !== tag))}>×</button>}
             </span>
           ))}
         </div>
-        <form className="flex max-w-lg gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
-          <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Add an allowed tag" aria-label="New allowed tag" />
-          <Button type="submit" variant="outline">Add</Button>
+        <form className="max-w-lg" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <div className="flex gap-2">
+            <Input value={input} aria-invalid={tagError !== null || undefined} onChange={(e) => { setInput(e.target.value); setTagError(null); }} placeholder="Add an allowed tag" aria-label="New allowed tag" />
+            <Button type="submit" variant="outline">Add</Button>
+          </div>
+          {tagError && <p role="alert" className="mt-1 text-sm text-destructive">{tagError}</p>}
         </form>
         <div className="flex items-center gap-2">
-          <Button disabled={saving || draft === null} onClick={() => void save(values)}>{saving ? "Saving…" : "Save tag list"}</Button>
+          <Button
+            loading={saving}
+            disabled={saving || draft === null}
+            disabledReason={saving ? undefined : "Add or remove a tag to enable saving."}
+            onClick={() => void save(values)}
+          >
+            Save tag list
+          </Button>
           {draft !== null && <Button variant="ghost" disabled={saving} onClick={() => setDraft(null)}>Discard</Button>}
         </div>
       </div>
@@ -479,6 +517,7 @@ function CourseGlossarySettings({ courseId, glossary }: { courseId: string; glos
   const [draft, setDraft] = useState<GlossaryTerm[] | null>(null);
   const [termInput, setTermInput] = useState("");
   const [defInput, setDefInput] = useState("");
+  const [glossaryError, setGlossaryError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const values = draft ?? glossary;
 
@@ -499,12 +538,15 @@ function CourseGlossarySettings({ courseId, glossary }: { courseId: string; glos
   function add() {
     const term = termInput.trim();
     const definition = defInput.trim();
-    if (!term || !definition) return;
-    if (values.some((g) => g.term.toLowerCase() === term.toLowerCase())) {
-      setTermInput("");
-      setDefInput("");
+    if (!term || !definition) {
+      setGlossaryError("Enter both a term and its definition.");
       return;
     }
+    if (values.some((g) => g.term.toLowerCase() === term.toLowerCase())) {
+      setGlossaryError(`“${term}” is already in the glossary.`);
+      return;
+    }
+    setGlossaryError(null);
     setDraft([...values, { term, definition }]);
     setTermInput("");
     setDefInput("");
@@ -545,17 +587,27 @@ function CourseGlossarySettings({ courseId, glossary }: { courseId: string; glos
                 onChange={(e) => updateDefinition(g.term, e.target.value)}
                 aria-label={`Definition for ${g.term}`}
               />
-              <button type="button" aria-label={`Remove ${g.term}`} className="text-muted-foreground hover:text-foreground" onClick={() => remove(g.term)}>×</button>
+              <button type="button" aria-label={`Remove ${g.term}`} className="-my-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-background/70 hover:text-foreground" onClick={() => remove(g.term)}>×</button>
             </div>
           ))}
         </div>
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add(); }}>
-          <Input value={termInput} onChange={(e) => setTermInput(e.target.value)} placeholder="Term" aria-label="New glossary term" />
-          <Input value={defInput} onChange={(e) => setDefInput(e.target.value)} placeholder="Definition" aria-label="New glossary definition" className="min-w-[240px] flex-1" />
-          <Button type="submit" variant="outline">Add</Button>
+        <form onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <div className="flex flex-wrap gap-2">
+            <Input value={termInput} aria-invalid={glossaryError !== null || undefined} onChange={(e) => { setTermInput(e.target.value); setGlossaryError(null); }} placeholder="Term" aria-label="New glossary term" />
+            <Input value={defInput} aria-invalid={glossaryError !== null || undefined} onChange={(e) => { setDefInput(e.target.value); setGlossaryError(null); }} placeholder="Definition" aria-label="New glossary definition" className="min-w-[240px] flex-1" />
+            <Button type="submit" variant="outline">Add</Button>
+          </div>
+          {glossaryError && <p role="alert" className="mt-1 text-sm text-destructive">{glossaryError}</p>}
         </form>
         <div className="flex items-center gap-2">
-          <Button disabled={saving || draft === null} onClick={() => void save(values)}>{saving ? "Saving…" : "Save glossary"}</Button>
+          <Button
+            loading={saving}
+            disabled={saving || draft === null}
+            disabledReason={saving ? undefined : "Add, edit or remove a term to enable saving."}
+            onClick={() => void save(values)}
+          >
+            Save glossary
+          </Button>
           {draft !== null && <Button variant="ghost" disabled={saving} onClick={() => setDraft(null)}>Discard</Button>}
           <Button variant="outline" onClick={() => void loadDefaults()}>Load default directive verbs</Button>
         </div>
@@ -655,10 +707,10 @@ function QuestionManager({ config }: { config: NonNullable<ReturnType<typeof use
               )}
             </div>
             <div className="flex gap-1">
-              <Button size="icon" variant="ghost" onClick={() => openEdit(item.question_id)}>
+              <Button size="icon" variant="ghost" aria-label="Edit question" onClick={() => openEdit(item.question_id)}>
                 <Pencil />
               </Button>
-              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => handleDelete(item.question_id)}>
+              <Button size="icon" variant="ghost" className="text-destructive" aria-label="Delete question" onClick={() => handleDelete(item.question_id)}>
                 <Trash2 />
               </Button>
             </div>

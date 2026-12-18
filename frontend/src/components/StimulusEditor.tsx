@@ -80,11 +80,11 @@ export function StimulusEditor({ existing, onSave, onCancel, saving = false }: S
       />
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving} disabledReason="Saving — wait for it to finish.">
           Cancel
         </Button>
-        <Button type="submit" disabled={isSaving}>
-          {isSaving ? "Saving…" : existing ? "Save changes" : "Create stimulus"}
+        <Button type="submit" loading={isSaving} disabled={isSaving}>
+          {existing ? "Save changes" : "Create stimulus"}
         </Button>
       </div>
     </form>

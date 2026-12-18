@@ -61,13 +61,13 @@ export function DueQueueCard({
             Practise something instead
           </Link>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
           {queue.paused
             ? "The queue is paused. Resume it when you want these questions to come back."
             : "Nothing is due for review. Questions appear here after you finish one, based on how your answer went."}
         </p>
         {queue.paused && (
-          <Button className="mt-3" variant="outline" size="sm" onClick={() => pause.mutate()}>
+          <Button className="mt-3" variant="outline" size="sm" onClick={() => pause.mutate()} disabled={pause.isPending} loading={pause.isPending}>
             <RotateCcw />
             Resume the queue
           </Button>
@@ -146,7 +146,7 @@ export function DueQueueCard({
           </Button>
         )}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className="mt-3 max-w-prose text-xs text-muted-foreground">
         A question is only reviewed once you have finished it, so nothing moves in the
         schedule until you say how it went.
       </p>

@@ -203,12 +203,14 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
       <Button
         variant="ghost"
         size="sm"
+        loading={importing}
         disabled={importing}
+        disabledReason="Wait for the current import to finish."
         onClick={() => fileInputRef.current?.click()}
-        title="Import a course from a .qb bundle exported on another device"
+        title={importing ? undefined : "Import a course from a .qb bundle exported on another device"}
       >
         <Upload />
-        {importing ? "Importing…" : "Import course"}
+        Import course
       </Button>
       <input
         ref={fileInputRef}
@@ -246,9 +248,10 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition",
-                    index === activeIndex ? "bg-accent" : "hover:bg-accent/60",
-                    isActive && "text-accent-foreground"
+                    "flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition",
+                    isActive
+                      ? "bg-primary/10 text-accent-foreground"
+                      : index === activeIndex ? "bg-accent" : "hover:bg-accent/60"
                   )}
                 >
                   <span
@@ -275,7 +278,7 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
               setOpen(false);
               fileInputRef.current?.click();
             }}
-            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
+            className="flex min-h-10 w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
           >
             <Upload className="size-4" />
             Import course
@@ -286,7 +289,7 @@ export function CourseSelector({ inMenu = false, compact = false }: { inMenu?: b
               setOpen(false);
               navigate("/add-course");
             }}
-            className="flex w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
+            className="flex min-h-10 w-full items-center gap-2 rounded-md border-t border-border px-2.5 py-2 text-left text-sm font-medium text-accent-foreground transition hover:bg-accent"
           >
             <Plus className="size-4" />
             New course

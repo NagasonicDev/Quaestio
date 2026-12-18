@@ -76,7 +76,7 @@ export function ToggleButton({
       onClick={onClick}
       aria-pressed={enabled}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm font-medium text-foreground transition",
+        "flex w-full cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm font-medium text-foreground transition active:scale-[0.99]",
         enabled
           ? "border-primary bg-primary/10"
           : "border-border bg-surface/40 hover:bg-surface"
@@ -189,7 +189,7 @@ export function FilterMenu({
     onInstitutionYearsChange?.({ ...institutionYears, [institution]: nextYears });
   }
   function renderInstitutions() {
-    return institutions.length === 0 ? <p className="text-sm text-muted-foreground">No institution information available.</p> : <div className="space-y-1.5">{institutions.map(({ name, years }) => {
+    return institutions.length === 0 ? <p className="text-sm text-muted-foreground">No institution information yet — it appears once questions carry source details.</p> : <div className="space-y-1.5">{institutions.map(({ name, years }) => {
       const enabled = name in institutionYears;
       const chosenYears = institutionYears[name] ?? [];
       const counts = institutionCounts?.[name];
@@ -225,7 +225,7 @@ export function FilterMenu({
     <div className={inline ? "grid gap-4 md:grid-cols-4" : "min-h-0 flex-1 overflow-y-auto p-5"}>
       <div>
         <p className="label mb-2">Course structure</p>
-        {nodes.length === 0 ? <p className="text-sm text-muted-foreground">No course structure yet.</p> : <div className="space-y-1.5">{nodes.map((n) => renderNode(n, 0))}</div>}
+        {nodes.length === 0 ? <p className="text-sm text-muted-foreground">No course structure yet. Add levels and topics in Course Settings → Structure.</p> : <div className="space-y-1.5">{nodes.map((n) => renderNode(n, 0))}</div>}
       </div>
       <div><p className="label mb-2">Institution & year</p>{renderInstitutions()}</div>
       <div>
@@ -248,7 +248,7 @@ export function FilterMenu({
 
   return (
     <>
-      <Button variant="outline" size="sm" className="bg-surface/60" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" className="min-h-10 bg-surface/60" onClick={() => setOpen(true)}>
         <SlidersHorizontal className="size-4" />
         Filters
         {activeCount > 0 && (
@@ -306,7 +306,7 @@ export function FilterMenu({
                     onClick={() => setTab(t.key)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition",
+                      "flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm font-medium transition",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-surface hover:text-foreground"
@@ -339,7 +339,7 @@ export function FilterMenu({
                   Enabling a branch includes everything beneath it.
                 </p>
                 {nodes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No course structure yet.</p>
+                  <p className="text-sm text-muted-foreground">No course structure yet. Add levels and topics in Course Settings → Structure.</p>
                 ) : (
                   <div className="space-y-1.5">{nodes.map((n) => renderNode(n, 0))}</div>
                 )}
@@ -353,7 +353,7 @@ export function FilterMenu({
                   Pick any number of difficulty bands — every selected band matches.
                 </p>
                 {difficultyLevels.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No difficulty bands defined.</p>
+                  <p className="text-sm text-muted-foreground">No difficulty bands defined yet — add them in Course Settings → Structure.</p>
                 ) : (
                   <div className="space-y-1.5">
                     {difficultyLevels.map((d) => (
@@ -382,7 +382,7 @@ export function FilterMenu({
                   Pick any number of question types — every selected type matches.
                 </p>
                 {questionTypes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No question types defined.</p>
+                  <p className="text-sm text-muted-foreground">No question types defined for this course yet.</p>
                 ) : (
                   <div className="space-y-1.5">
                     {questionTypes.map((t) => (
@@ -431,7 +431,7 @@ export function FilterMenu({
                       <Input
                         type="number"
                         min={1}
-                        className="h-8 w-20"
+                        className="h-8 min-h-10 w-20"
                         value={avoidRecentDays ?? 7}
                         onChange={(e) => onAvoidRecentChange?.(Number(e.target.value))}
                       />

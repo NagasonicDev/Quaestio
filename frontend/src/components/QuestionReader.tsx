@@ -41,7 +41,7 @@ function Block({ block }: { block: ContentBlock }) {
   const c = block.content;
   switch (block.block_type) {
     case "text":
-      return <p className="text-[15px] leading-7"><MathText text={String(c.text ?? "")} /></p>;
+      return <p className="max-w-prose text-[15px] leading-7"><MathText text={String(c.text ?? "")} /></p>;
 
     case "heading":
       return <h4 className="font-display mt-2 font-semibold"><MathText text={String(c.text ?? "")} /></h4>;
@@ -173,7 +173,7 @@ export function BlockList({ blocks, interactiveChoices, selectedChoice, onSelect
                   const chosen = selectedChoice === label;
                   const correct = correctChoice === label;
                   const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-primary/10" : "border-border hover:border-primary/60";
-                  return <button key={i} type="button" disabled={submitted} onClick={() => onSelectChoice?.(label)} className={`flex items-start gap-3 rounded-md border-2 p-3 text-left transition-colors ${style}`}>
+                  return <button key={i} type="button" disabled={submitted} aria-pressed={chosen} onClick={() => onSelectChoice?.(label)} className={`flex items-start gap-3 rounded-md border-2 p-3 text-left transition-colors ${style}`}>
                     <span className="grid size-7 shrink-0 place-items-center rounded-full border font-mono text-xs font-semibold">{label}</span>
                     <span className="pt-0.5"><MathText text={match?.[2] ?? String(item)} /></span>
                   </button>;
@@ -223,7 +223,7 @@ export function QuestionReader({ question, selectedChoice, onSelectChoice, submi
           const correct = correctChoice === label;
           const style = submitted && correct ? "border-success bg-success/15 text-success" : submitted && chosen ? "border-destructive bg-destructive/15 text-destructive" : chosen ? "border-primary bg-primary/10" : "border-border hover:border-primary/60";
           const optionBlocks = option.content.map((block, j) => ({ ...block, block_id: `practice-option-${i}-${j}`, slot: "body" as const, position: j }));
-          return <button key={i} type="button" disabled={submitted} onClick={() => onSelectChoice?.(label)} className={`flex w-full min-w-0 items-start gap-3 overflow-hidden rounded-md border-2 p-3 text-left transition-colors ${style}`}>
+          return <button key={i} type="button" disabled={submitted} aria-pressed={chosen} onClick={() => onSelectChoice?.(label)} className={`flex w-full min-w-0 items-start gap-3 overflow-hidden rounded-md border-2 p-3 text-left transition-colors ${style}`}>
             <span className="grid size-7 shrink-0 place-items-center rounded-full border font-mono text-xs font-semibold">{label}</span>
             <span className="mcq-option-content min-w-0 flex-1 pt-0.5"><BlockList blocks={optionBlocks} /></span>
           </button>;
@@ -243,7 +243,7 @@ function AnswerPart({ n, title, children }: { n: string; title: string; children
       <span className="font-mono text-[11px] text-accent-foreground">{n}</span>
       <div>
         <h3 className="font-display font-semibold">{title}</h3>
-        <div className="mt-2 text-sm leading-6 text-muted-foreground">{children}</div>
+        <div className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">{children}</div>
       </div>
     </div>
   );
@@ -287,7 +287,7 @@ export function AnswerReveal({ question }: { question: Question }) {
     return (
       <div className="answer-reveal border-t border-border bg-surface/60 px-6 py-5">
         <p className="text-sm italic text-muted-foreground">
-          No marking guide, answer, or solution recorded for this question yet.
+          No marking guide, answer, or solution is recorded for this question. You can still work through it and mark yourself against the syllabus.
         </p>
       </div>
     );

@@ -103,7 +103,7 @@ export function StimulusSideMenu({
   return createPortal(
     <div className="fixed inset-0 z-50">
       <div
-        className="absolute inset-0 bg-foreground/25 animate-in fade-in-0"
+        className="absolute inset-0 bg-foreground/25 backdrop-blur-[2px] animate-in fade-in-0"
         aria-hidden
         onClick={onClose}
       />
@@ -114,6 +114,8 @@ export function StimulusSideMenu({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
+          // Inline shadow: .panel's unlayered box-shadow beats layered shadow-lg.
+          style={{ boxShadow: "-18px 0 44px rgb(0 0 0 / 0.22)" }}
           className={cn(
             "panel flex h-full w-full max-w-lg flex-col overflow-hidden rounded-none border-0 border-l border-border shadow-lg animate-in slide-in-from-right duration-200",
             className

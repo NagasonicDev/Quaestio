@@ -91,7 +91,7 @@ function NextActionCard({ progress }: { progress: StudyProgress }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 className="font-display text-2xl font-semibold leading-tight">{action.title}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{action.detail}</p>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">{action.detail}</p>
         </div>
         <Button asChild className="shrink-0">
           <Link to={to}>
@@ -185,7 +185,7 @@ function TopicActivity({ topics }: { topics: TopicProgress[] }) {
           </tbody>
         </table>
       </div>
-      <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
+      <p className="max-w-prose border-t border-border px-5 py-3 text-xs text-muted-foreground">
         &ldquo;Needs another review&rdquo; means a third or more of this topic&rsquo;s questions are due again,
         or most reviews there ended with a self-rated &ldquo;again&rdquo; or &ldquo;hard&rdquo;. It is a prompt
         to look again, not a judgement about ability. Anything below {MIN_EVIDENCE} reviews shows its

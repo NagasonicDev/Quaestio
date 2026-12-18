@@ -183,7 +183,7 @@ function Sidebar({
             <Button
               variant="ghost"
               size="icon"
-              className="sidebar-theme-button"
+              className="sidebar-theme-button size-10!"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
               title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
@@ -254,7 +254,7 @@ export function Layout() {
         <button
           ref={menuButtonRef}
           type="button"
-          className="mobile-menu-button"
+          className="mobile-menu-button min-h-10!"
           aria-expanded={mobileOpen}
           aria-controls="site-sidebar"
           onClick={() => setMobileOpen((open) => !open)}
@@ -270,7 +270,7 @@ export function Layout() {
           <Button
             variant="ghost"
             size="icon"
-            className="mobile-theme-button"
+            className="mobile-theme-button size-10!"
             onClick={toggle}
             aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
           >
@@ -360,7 +360,7 @@ export function Layout() {
           const isProgress = item.tone === "progress";
           const Icon = item.tone === "error" ? AlertCircle : item.tone === "success" ? Check : Info;
           return (
-            <div key={item.id} className={`overflow-hidden rounded-xl border bg-card shadow-xl ${item.tone === "error" ? "border-destructive/60" : "border-border"}`} role={item.tone === "error" ? "alert" : "status"} aria-live={item.tone === "error" ? "assertive" : "polite"}>
+            <div key={item.id} className={`overflow-hidden rounded-xl border bg-card shadow-xl ${item.tone === "error" ? "border-destructive/60 animate-shake" : "border-border"}`} role={item.tone === "error" ? "alert" : "status"} aria-live={item.tone === "error" ? "assertive" : "polite"}>
               <div className="flex items-start gap-3 p-4">
                 <Icon className={`mt-0.5 size-4 shrink-0 ${item.tone === "error" ? "text-destructive" : item.tone === "success" ? "text-success" : "text-muted-foreground"}`} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export function Layout() {
                   {item.message && <p className="mt-1 whitespace-pre-line text-xs text-muted-foreground">{item.message}</p>}
                   {isProgress && <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{Math.round(item.progress ?? 0)}%</p>}
                 </div>
-                {!isProgress && <button type="button" aria-label="Dismiss notification" onClick={() => dismissNotification(item.id)} className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>}
+                {!isProgress && <button type="button" aria-label="Dismiss notification" onClick={() => dismissNotification(item.id)} className="-m-2 rounded-md p-3 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="size-4" /></button>}
               </div>
               {isProgress && (
                 <div className="h-1.5 w-full bg-muted" role="progressbar" aria-label={`${item.title} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(item.progress ?? 0)}>

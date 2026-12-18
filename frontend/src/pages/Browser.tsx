@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Search } from "lucide-react";
 import { api } from "../api/client.ts";
 import { formatQuestionType } from "../lib/questionTypes.ts";
 import { useActiveCourse } from "../hooks/useActiveCourse.tsx";
 import { useCourseConfig } from "../hooks/useCourseConfig.ts";
-import { LoadingState, PageHeader, Panel, Meta, Pagination } from "../components/system.tsx";
+import { PageHeader, Panel, Meta, Pagination } from "../components/system.tsx";
 import { FilterMenu } from "../components/FilterMenu.tsx";
-import { Input } from "../components/ui/input.tsx";
+import { SearchInput } from "../components/ui/input.tsx";
+import { QuestionCardSkeleton } from "../components/ui/skeleton.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select.tsx";
 import { flattenCounts } from "../components/NodeTree.tsx";
 import { MathText } from "../components/MathText.tsx";
@@ -101,9 +101,22 @@ export function Browser() {
   // only after typing pauses, instead of a query and a write per keystroke.
   useEffect(() => {
     if (searchInput === search) return;
-    const timer = window.setTimeout(() => updateState({ page: 1, search: searchInput }), 250);
+    const timer = window.setTimeout(() => updateState({ page: 1, search: searchInput }), 150);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
+  // Cmd/Ctrl+K focuses search (standard palette chord; only that chord is intercepted).
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        const input = document.getElementById("browse-search-input");
+        input?.focus();
+        if (input instanceof HTMLInputElement) input.select();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   useEffect(() => {
     setSearchInput(search);
   }, [courseId, search]);
@@ -138,11 +151,14 @@ export function Browser() {
       difficulty: difficulties.length ? difficulties : undefined,
       tag: selectedTag || undefined,
       source_filters: Object.entries(institutionYears).map(([institution, years]) => ({ institution, years })),
-      q: search || undefined,
+      q: search.trim().replace(/\s+/g, " ") || undefined,
       sort,
       page,
       page_size: PAGE_SIZE,
     }),
+    // Keep the previous page on screen while the next one loads, so changing a
+    // filter or page doesn't collapse the list and lose the scroll position.
+    placeholderData: (previous) => previous,
     enabled: !!courseId,
   });
 
@@ -156,6 +172,8 @@ export function Browser() {
   }
 
   const totalPages = results ? Math.max(1, Math.ceil(results.total / PAGE_SIZE)) : 1;
+  const hasFilters = selectedNodes.size > 0 || typeKeys.length > 0 || difficulties.length > 0 || !!selectedTag
+    || Object.keys(institutionYears).length > 0 || !!search.trim();
 
   return (
     <>
@@ -199,15 +217,13 @@ export function Browser() {
         <div data-tour="browse-search">
         <Panel className="p-4">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px]">
-            <div className="relative">
-              <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-              <Input
-                className="pl-9"
-                placeholder="Search question text, code or source number"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-              />
-            </div>
+            <SearchInput
+              id="browse-search-input"
+              placeholder="Search question text, code or source number"
+              aria-label="Search questions"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
             <Select value={sort} onValueChange={(value) => updateState({ sort: value, page: 1 })}>
               <SelectTrigger>
                 <SelectValue />
@@ -231,18 +247,21 @@ export function Browser() {
         </Panel>
         </div>
 
-        <div className="mt-3 space-y-2" data-tour="browse-results">
+        <div key={isLoading ? "loading" : "ready"} className="answer-reveal mt-3 space-y-2" data-tour="browse-results">
           {isLoading && (
-            <Panel className="grid min-h-48 place-items-center p-8">
-              <div role="status"><LoadingState label="Consulting the ledger…" /></div>
-            </Panel>
+            <div role="status" aria-label="Loading questions" className="space-y-2">
+              <span className="sr-only">Consulting the ledger…</span>
+              <QuestionCardSkeleton />
+              <QuestionCardSkeleton />
+              <QuestionCardSkeleton />
+            </div>
           )}
           {isError && (
             <Panel className="grid min-h-48 place-items-center gap-3 p-8 text-center">
               <div role="alert" className="contents">
               <p className="font-display text-lg font-semibold">Couldn't load questions</p>
               <p className="text-sm text-muted-foreground">
-                {error instanceof Error ? error.message : "The question bank didn't load. Retry to try again."}
+                {error instanceof Error ? error.message : "The question bank didn't load. Retry to load the questions again."}
               </p>
               <Button variant="outline" onClick={() => void refetch()}>Retry</Button>
               </div>
@@ -288,7 +307,14 @@ export function Browser() {
 
         {results && results.items.length === 0 && !isLoading && !isError && (
           <Panel className="p-10 text-center text-sm text-muted-foreground">
-            No questions match these filters.
+            {hasFilters ? (
+              <div className="space-y-3">
+                <p>No questions match these filters. Clear them, or try a broader search term.</p>
+                <Button variant="outline" size="sm" onClick={handleReset}>Clear filters and search</Button>
+              </div>
+            ) : (
+              <p>No questions in this course yet. Import a file or add one in Course Settings.</p>
+            )}
           </Panel>
         )}
 

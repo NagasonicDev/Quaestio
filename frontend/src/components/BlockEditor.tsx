@@ -6,14 +6,14 @@ import type { BlockType } from "../api/types.ts";
 import { api, assetUrl } from "../api/client.ts";
 import { ensureAssetUrl } from "../lib/assets.ts";
 import { pdfToImageBlocks } from "../lib/pdf.ts";
-import { Meta, Panel, PanelHead } from "./system.tsx";
+import { Field, Meta, Panel, PanelHead } from "./system.tsx";
 import { Button } from "./ui/button.tsx";
 import { notify } from "../lib/notifications.ts";
 import { Checkbox } from "./ui/checkbox.tsx";
 import { Input } from "./ui/input.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select.tsx";
 import { Textarea } from "./ui/textarea.tsx";
-import { normalizeEquationLatex } from "./MathText.tsx";
+import { MathText, normalizeEquationLatex } from "./MathText.tsx";
 import { FunctionGraphPreview } from "./FunctionGraphPreview.tsx";
 import { StemFigure } from "./StemFigure.tsx";
 import { DEFAULT_FUNCTION_GRAPH } from "../lib/functionGraph.ts";
@@ -159,7 +159,9 @@ export function BlockEditor({ label, blocks, onChange, note }: BlockEditorProps)
       />
       <div className="p-4">
         {blocks.length === 0 && (
-          <p className="text-xs italic text-muted-foreground">No content yet.</p>
+          <p className="text-xs italic text-muted-foreground">
+            No content yet. Add a block below, or attach a PDF of the question.
+          </p>
         )}
         {blocks.length > 0 && insertionControl(0, "before the first block")}
         {blocks.map((block, i) => (
@@ -169,15 +171,15 @@ export function BlockEditor({ label, blocks, onChange, note }: BlockEditorProps)
                 <Meta>{block.block_type.replace(/_/g, " ")}</Meta>
                 <div className="flex gap-1">
                   <Button type="button" variant="ghost" size="icon" disabled={i === 0} onClick={() => move(block.tempId, -1)}
-                    className="h-7 w-7" title="Move up">
+                    className="h-7 w-7" title="Move up" aria-label="Move block up">
                     <ArrowUp />
                   </Button>
                   <Button type="button" variant="ghost" size="icon" disabled={i === blocks.length - 1} onClick={() => move(block.tempId, 1)}
-                    className="h-7 w-7" title="Move down">
+                    className="h-7 w-7" title="Move down" aria-label="Move block down">
                     <ArrowDown />
                   </Button>
                   <Button type="button" variant="ghost" size="icon" onClick={() => remove(block.tempId)}
-                    className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive" title="Remove block">
+                    className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive" title="Remove block" aria-label="Remove block">
                     <Trash2 />
                   </Button>
                 </div>
@@ -188,8 +190,16 @@ export function BlockEditor({ label, blocks, onChange, note }: BlockEditorProps)
           </div>
         ))}
         <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5 border-t border-border pt-3">
-          <Button type="button" size="sm" variant="outline" disabled={pdfUploading} onClick={() => pdfInput.current?.click()}>
-            <FileText /> {pdfUploading ? "Adding PDF…" : "Attach PDF"}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            loading={pdfUploading}
+            disabled={pdfUploading}
+            disabledReason="Wait for the current PDF to finish."
+            onClick={() => pdfInput.current?.click()}
+          >
+            <FileText /> Attach PDF
           </Button>
           <input
             ref={pdfInput}
@@ -261,8 +271,12 @@ function ImageBlockFields({ content, onChange }: { content: Record<string, any>;
           <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={(e) => handleFile(e.target.files?.[0] ?? null)} />
         </label>
       )}
-      <Input value={content.alt_text ?? ""} onChange={(e) => onChange({ alt_text: e.target.value })} placeholder="Alt text (for accessibility)" />
-      <Input value={content.caption ?? ""} onChange={(e) => onChange({ caption: e.target.value })} placeholder="Caption (optional)" />
+      <Field label="Alt text (for accessibility)">
+        <Input value={content.alt_text ?? ""} onChange={(e) => onChange({ alt_text: e.target.value })} placeholder="Describe the image for screen readers" />
+      </Field>
+      <Field label="Caption (optional)">
+        <Input value={content.caption ?? ""} onChange={(e) => onChange({ caption: e.target.value })} />
+      </Field>
     </div>
   );
 }
@@ -274,32 +288,44 @@ function BlockFields({ block, onChange }: { block: EditableBlock; onChange: (con
   switch (block.block_type) {
     case "text":
       return (
-        <AutoResizeTextarea
-          value={c.text ?? ""}
-          onChange={(e) => set({ text: e.target.value })}
-          rows={3}
-          placeholder="Question text…"
-        />
+        <div className="space-y-2">
+          <AutoResizeTextarea
+            value={c.text ?? ""}
+            onChange={(e) => set({ text: e.target.value })}
+            rows={3}
+            placeholder="Question text…"
+          />
+          {String(c.text ?? "").trim() && (
+            <div className="rounded-md bg-muted/60 px-3 py-2 text-sm" aria-live="polite">
+              <MathText text={String(c.text ?? "")} />
+            </div>
+          )}
+        </div>
       );
 
     case "heading":
       return (
-        <div className="flex gap-2">
-          <Input value={c.text ?? ""} onChange={(e) => set({ text: e.target.value })} placeholder="Heading text" />
-          <Input type="number" min={1} max={6} value={c.level ?? 3} onChange={(e) => set({ level: Number(e.target.value) })}
-            className="w-20" />
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_90px]">
+          <Field label="Heading text">
+            <Input value={c.text ?? ""} onChange={(e) => set({ text: e.target.value })} />
+          </Field>
+          <Field label="Level">
+            <Input type="number" min={1} max={6} value={c.level ?? 3} onChange={(e) => set({ level: Number(e.target.value) })} />
+          </Field>
         </div>
       );
 
     case "equation":
       return (
         <div className="space-y-2">
-          <Input
-            value={c.latex ?? ""}
-            onChange={(e) => set({ latex: e.target.value })}
-            className="font-mono"
-            placeholder="$x^2 - 5x + 6 = 0$ or 5 × 10^3"
-          />
+          <Field label="Equation">
+            <Input
+              value={c.latex ?? ""}
+              onChange={(e) => set({ latex: e.target.value })}
+              className="font-mono"
+              placeholder="$x^2 - 5x + 6 = 0$ or 5 × 10^3"
+            />
+          </Field>
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Checkbox checked={c.display ?? true} onCheckedChange={(v) => set({ display: v === true })} />
             Display (block) equation
@@ -320,7 +346,9 @@ function BlockFields({ block, onChange }: { block: EditableBlock; onChange: (con
       return c.figure_type ? (
         <div className="space-y-2">
           <StemFigure content={c} editable onChange={onChange} />
-          <Input value={c.caption ?? ""} onChange={(e) => set({ caption: e.target.value })} placeholder="Caption (optional)" />
+          <Field label="Caption (optional)">
+            <Input value={c.caption ?? ""} onChange={(e) => set({ caption: e.target.value })} />
+          </Field>
         </div>
       ) : <ImageBlockFields content={c} onChange={set} />;
 
@@ -341,7 +369,9 @@ function BlockFields({ block, onChange }: { block: EditableBlock; onChange: (con
             <label className="space-y-1"><span className="label">Vertical axis label</span><Input value={c.y_label ?? "y"} onChange={(e) => set({ y_label: e.target.value })} /></label>
           </div>
           <div className="overflow-x-auto rounded-md border border-border bg-white p-1"><FunctionGraphPreview content={c} className="min-w-[480px]" /></div>
-          <Input value={c.caption ?? ""} onChange={(e) => set({ caption: e.target.value })} placeholder="Caption (optional)" />
+          <Field label="Caption (optional)">
+            <Input value={c.caption ?? ""} onChange={(e) => set({ caption: e.target.value })} />
+          </Field>
         </div>
       );
 
@@ -376,20 +406,25 @@ function BlockFields({ block, onChange }: { block: EditableBlock; onChange: (con
             <Checkbox checked={c.ordered ?? false} onCheckedChange={(v) => set({ ordered: v === true })} />
             Ordered list
           </label>
-          <Textarea
-            value={(c.items ?? []).join("\n")}
-            onChange={(e) => set({ items: e.target.value.split("\n") })}
-            rows={3}
-            placeholder="One item per line"
-          />
+          <Field label="List items (one per line)">
+            <Textarea
+              value={(c.items ?? []).join("\n")}
+              onChange={(e) => set({ items: e.target.value.split("\n") })}
+              rows={3}
+            />
+          </Field>
         </div>
       );
 
     case "code":
       return (
         <div className="space-y-2">
-          <Input value={c.language ?? ""} onChange={(e) => set({ language: e.target.value })} placeholder="Language (e.g. python)" />
-          <Textarea value={c.code ?? ""} onChange={(e) => set({ code: e.target.value })} rows={3} className="font-mono" />
+          <Field label="Language (optional)">
+            <Input value={c.language ?? ""} onChange={(e) => set({ language: e.target.value })} placeholder="e.g. python" />
+          </Field>
+          <Field label="Code">
+            <Textarea value={c.code ?? ""} onChange={(e) => set({ code: e.target.value })} rows={3} className="font-mono" />
+          </Field>
         </div>
       );
 

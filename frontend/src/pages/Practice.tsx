@@ -187,11 +187,11 @@ export function Practice() {
       try {
         await loadQuestion(summary.session_id, summary.next_question_id);
       } catch (e) {
-        notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question.");
+        notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question. Try again, or reset the session to reload from the start.");
       }
     },
     onError: (e) =>
-      notify("Could not start session", "error", e instanceof Error ? e.message : "Could not start that session."),
+      notify("Could not start session", "error", e instanceof Error ? e.message : "Could not start that session. Check your connection and try again."),
   });
 
   const loadQuestion = useCallback(
@@ -222,7 +222,7 @@ export function Practice() {
           // Stimulus is optional: practice continues without it.
         }
       } catch (e) {
-        notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question.");
+        notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question. Choose Change mode or filters and start again, or reset the session.");
         setCurrent(null);
       } finally {
         setLoading(false);
@@ -239,7 +239,7 @@ export function Practice() {
         try {
           await loadQuestion(summary.session_id, summary.next_question_id);
         } catch (e) {
-          notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question.");
+          notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question. Choose Change mode or filters and start again, or reset the session.");
         }
       }
     },
@@ -251,7 +251,7 @@ export function Practice() {
     try {
       summary = await api.getPracticeSession(sessionId);
     } catch (e) {
-      notify("Could not load session", "error", e instanceof Error ? e.message : "Could not load that session.");
+      notify("Could not load session", "error", e instanceof Error ? e.message : "Could not load that session. Check your connection and try the next question again.");
       return;
     }
     if (!summary) {
@@ -263,7 +263,7 @@ export function Practice() {
       setCurrent(null);
       setSessionNote(
         summary.planned_count === 0
-          ? "Nothing was in that session."
+          ? "Nothing was in that session. Change your filters or mode to find questions."
           : `That is all ${summary.planned_count} question${summary.planned_count === 1 ? "" : "s"} in this session done.`
       );
       invalidate();
@@ -272,7 +272,7 @@ export function Practice() {
     try {
       await loadQuestion(sessionId, summary.next_question_id);
     } catch (e) {
-      notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question.");
+      notify("Could not load question", "error", e instanceof Error ? e.message : "Could not load that question. Choose Change mode or filters and start again, or reset the session.");
     }
   }, [sessionId, loadQuestion, invalidate]);
 
@@ -424,13 +424,23 @@ export function Practice() {
                   {mode === "due_review"
                     ? dueTotal > 0
                       ? `${dueTotal} due, roughly ${queue?.estimated_minutes ?? 0} minutes.`
-                      : "Nothing is due yet."
+                      : "Nothing is due yet. Start a focused session; finished questions come back here on schedule."
                     : "Questions are drawn in order and the list is kept, so a half-finished session survives a reload."}
                 </p>
                 <span data-tour="practice-start">
                   <Button
                     onClick={() => start.mutate({ mode })}
                     disabled={loading || (counts?.total ?? 0) === 0 || (mode === "due_review" && dueTotal === 0)}
+                    disabledReason={
+                      loading
+                        ? "A question is loading…"
+                        : (counts?.total ?? 0) === 0
+                          ? "This course has no questions yet. Add questions to start a session."
+                          : mode === "due_review" && dueTotal === 0
+                            ? "Nothing is due for review yet. Pick another mode."
+                            : undefined
+                    }
+                    loading={start.isPending}
                   >
                     <Play />
                     Start session
@@ -457,6 +467,8 @@ export function Practice() {
                   variant="ghost"
                   size="sm"
                   onClick={() => resetSession.mutate(session.session_id)}
+                  disabled={resetSession.isPending}
+                  loading={resetSession.isPending}
                   title="Clear which questions have been shown and start the same list again"
                 >
                   Reset session
@@ -475,6 +487,7 @@ export function Practice() {
               <SessionExhausted
                 pool={pool}
                 session={session}
+                busy={resetSession.isPending}
                 onRepeat={() => resetSession.mutate(session.session_id)}
                 onResetSession={() => resetSession.mutate(session.session_id)}
                 onBroaden={handleResetFilters}
@@ -494,7 +507,7 @@ export function Practice() {
                     : "Nothing has been reviewed yet, so nothing has been scheduled."}
                 </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Button onClick={() => resetSession.mutate(session.session_id)}>
+                  <Button onClick={() => resetSession.mutate(session.session_id)} disabled={resetSession.isPending} loading={resetSession.isPending}>
                     <Shuffle />
                     Do them again
                   </Button>
@@ -518,7 +531,7 @@ export function Practice() {
             {current && (
               <>
                 {planItem?.reason_text && (
-                  <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                  <p className="max-w-prose rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                     Why you are seeing this: {planItem.reason_text}
                   </p>
                 )}

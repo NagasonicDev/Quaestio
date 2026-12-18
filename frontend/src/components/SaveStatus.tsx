@@ -61,7 +61,7 @@ export function SaveStatusIndicator() {
         aria-describedby="save-status-tooltip"
         aria-live="polite"
         className={cn(
-          "inline-flex size-7 items-center justify-center rounded-full outline-none transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex size-10 -m-1.5 items-center justify-center rounded-full outline-none transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring",
           isSaving ? "text-muted-foreground" : "text-success"
         )}
       >
@@ -74,7 +74,7 @@ export function SaveStatusIndicator() {
       <span
         id="save-status-tooltip"
         role="tooltip"
-        className="pointer-events-none absolute right-0 top-full z-50 mt-2 hidden whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-md group-hover:block group-focus-within:block"
+        className="pointer-events-none absolute right-0 top-full z-50 mt-2 hidden origin-top-right whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-xs font-medium text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 duration-150 group-hover:block group-focus-within:block"
       >
         {isSaving
           ? "Saving to this device…"
@@ -113,7 +113,7 @@ export function SaveFailureBanner() {
     >
       <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-3 gap-y-2">
         <AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />
-        <p className="min-w-0 flex-1 text-sm text-destructive">
+        <p className="min-w-0 max-w-prose flex-1 text-sm text-destructive">
           {snapshot.message} Your latest changes are still in this tab, but they are not on this
           device yet.
         </p>

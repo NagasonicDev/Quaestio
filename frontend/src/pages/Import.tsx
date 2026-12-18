@@ -59,7 +59,7 @@ export function Import() {
           if (parsed?.assetIds?.length) await deleteUnclaimedAssetBlobs(parsed.assetIds);
           nextErrors.push({
             name: file.name,
-            error: e instanceof Error ? e.message : "Import failed — check the file is valid JSON in the expected format",
+            error: e instanceof Error ? e.message : "Import failed — check the file is valid JSON or a .qbx bundle in the expected format",
           });
         }
       }

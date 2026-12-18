@@ -90,7 +90,7 @@ export function CourseOnboarding() {
           imported.push(result.course_id);
           importTask.succeed("Course imported", result.course_name);
         } catch (e) {
-          const message = e instanceof Error ? e.message : "could not be imported";
+          const message = e instanceof Error ? e.message : "could not be read as a .qb course bundle";
           failures.push(`${file.name}: ${message}`);
           importTask.fail("Course import failed", `${file.name}: ${message}`);
         }

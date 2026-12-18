@@ -109,7 +109,7 @@ export function Quiz() {
     setAttemptInstance(null);
     void api.recordAttempt({ question_id: current.question_id, status: "seen" })
       .then(({ attempt_id }) => { if (active) setAttemptInstance({ key: `${index}:${current.question_id}`, id: attempt_id }); })
-      .catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record the seen attempt."); });
+      .catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record the seen attempt. Check your connection and try again."); });
     return () => { active = false; };
   }, [phase, index, current?.question_id]);
   const notebookAttemptId = attemptInstance?.key === attemptKey ? attemptInstance.id : undefined;
@@ -213,7 +213,7 @@ export function Quiz() {
       setPhase(picked.length ? "run" : "setup");
       if (!picked.length) notify("No matching questions", "info", "Adjust the filters and try again.");
     } catch (cause) {
-      notify("Could not generate quiz", "error", cause instanceof Error ? cause.message : "Could not generate a quiz.");
+      notify("Could not generate quiz", "error", cause instanceof Error ? cause.message : "Could not generate a quiz. Check your connection and try again.");
       setPhase("setup");
     } finally {
       startingRef.current = false;
@@ -243,7 +243,7 @@ export function Quiz() {
         response_text: answerDraft || null,
         response_image: answerImage || null,
         time_spent_sec: elapsed,
-      }).catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record this attempt."); });
+      }).catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record this attempt. Check your connection and try again."); });
     } else {
       setRevealed(true);
     }
@@ -266,7 +266,7 @@ export function Quiz() {
       response_text: answerDraft || null,
       response_image: answerImage || null,
       time_spent_sec: elapsed,
-    }).catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record this attempt."); });
+    }).catch((cause) => { notify("Practice attempt not saved", "error", cause instanceof Error ? cause.message : "Could not record this attempt. Check your connection and try again."); });
   }
 
   async function advance() {
@@ -325,7 +325,18 @@ export function Quiz() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <Meta>{matchingCount} matching · {Math.min(requestedCount, matchingCount)} will be drawn</Meta>
             <span data-tour="quiz-generate">
-              <Button onClick={startQuiz} disabled={matchingCount === 0 || phase === "loading"}>{phase === "run" ? "Restart quiz" : "Generate quiz"}</Button>
+              <Button
+                onClick={startQuiz}
+                disabled={matchingCount === 0 || phase === "loading"}
+                disabledReason={
+                  phase === "loading"
+                    ? "Generating your quiz…"
+                    : matchingCount === 0
+                      ? "No questions match these filters. Adjust the filters to enable this button."
+                      : undefined
+                }
+                loading={phase === "loading"}
+              >{phase === "run" ? "Restart quiz" : "Generate quiz"}</Button>
             </span>
           </div>
           {matchingQuestions && matchingCount === 0 && (
@@ -369,9 +380,14 @@ export function Quiz() {
           </div>}
           {!revealed && <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground"><Clock3 className="size-3.5" />Elapsed {formatDuration(elapsedSeconds)}</span>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={advance}><SkipForward />Skip</Button>
-              <Button onClick={submitAnswer} disabled={current.type_key === "multiple_choice" && !selectedChoice}>{current.type_key === "multiple_choice" ? <Check /> : null}{current.type_key === "multiple_choice" ? "Submit answer" : "Reveal marking guide"}</Button>
+              <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
+              <Button
+                onClick={submitAnswer}
+                disabled={current.type_key === "multiple_choice" && !selectedChoice}
+                disabledReason={current.type_key === "multiple_choice" && !selectedChoice ? "Pick an answer choice first." : undefined}
+              >{current.type_key === "multiple_choice" ? <Check /> : null}{current.type_key === "multiple_choice" ? "Submit answer" : "Reveal marking guide"}</Button>
             </div>
           </div>}
           <div>
@@ -390,12 +406,25 @@ export function Quiz() {
           </div>
           {revealed && current.type_key !== "multiple_choice" && <div className="flex flex-wrap items-end gap-3 rounded-md border border-border bg-surface/50 p-3">
             <label className="block w-36"><span className="label mb-1.5 block">Marks awarded</span><Input type="number" min={0} max={maxMarks || undefined} step="0.5" value={marksDraft} onChange={(event) => setMarksDraft(event.target.value)} placeholder={`0–${maxMarks}`} aria-label="Marks awarded" /></label>
-            <Button size="sm" onClick={saveMark} disabled={marksDraft === ""}>Save score</Button>
-            <span className="pb-2 text-xs text-muted-foreground">Compare your work with the guide above, then enter your score. This mark is self-marked, so it is kept separate from app-marked multiple choice.</span>
+            <Button
+              size="sm"
+              onClick={saveMark}
+              disabled={marksDraft === ""}
+              disabledReason={marksDraft === "" ? "Enter the marks you awarded to enable saving." : undefined}
+            >Save score</Button>
+            <span className="max-w-prose pb-2 text-xs text-muted-foreground">Compare your work with the guide above, then enter your score. This mark is self-marked, so it is kept separate from app-marked multiple choice.</span>
           </div>}
           {revealed && <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
             <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground"><Clock3 className="size-3.5" />Time taken {formatDuration(elapsedSeconds)}</span>
-            <Button onClick={advance} disabled={current.type_key !== "multiple_choice" && !results.some((item) => item.question.question_id === current.question_id)}>{index + 1 >= deck.length ? "Finish quiz" : "Next question"} →</Button>
+            <Button
+              onClick={advance}
+              disabled={current.type_key !== "multiple_choice" && !results.some((item) => item.question.question_id === current.question_id)}
+              disabledReason={
+                current.type_key !== "multiple_choice" && !results.some((item) => item.question.question_id === current.question_id)
+                  ? "Save your self-mark first to continue."
+                  : undefined
+              }
+            >{index + 1 >= deck.length ? "Finish quiz" : "Next question"} →</Button>
           </div>}
         </div>}
       />}
